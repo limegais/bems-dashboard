@@ -17,18 +17,23 @@
   // State Utama
   const state = {
     activeMode: "manual", // manual | adaptive | scheduling | ml
+    userAcTouched: false,
+    userLampTouched: false,
     ac: {
       power: true,
-      setpoint: 24.0,
-      fan: "auto",
+      setpoint: 24,
+      fan: "med",
       mode: "cool",
       swing: true,
+      turbo: false,
       status: "running"
     },
     lighting: {
       power: true,
       zone1: 55, // %
       zone2: 70, // %
+      lastNonZero1: 55,
+      lastNonZero2: 70,
       preset: "custom"
     },
     adaptive: {
@@ -120,10 +125,68 @@
     usePointStyle: true
   };
 
+  const SCHED_STORAGE_KEY = "bems_schedules_v1";
+  let adaptiveTimer = null;
+  let scheduleTimer = null;
+  let lastAppliedScheduleKey = null;
+
+  function loadStoredSchedules() {
+    try {
+      const raw = localStorage.getItem(SCHED_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          state.scheduleEntries = parsed;
+          state.scheduleIdCounter = Math.max(...parsed.map(s => Number(s.id) || 0), 0) + 1;
+        }
+      }
+    } catch (e) {}
+  }
+
+  function saveStoredSchedules() {
+    try {
+      localStorage.setItem(SCHED_STORAGE_KEY, JSON.stringify(state.scheduleEntries));
+    } catch (e) {}
+  }
+
+  function getLiveContext() {
+    const sht = window.liveData?.sht || {};
+    const nnzn = window.liveData?.nnzn || {};
+    const cam = window.liveData?.camera || {};
+    const srAc = window.liveData?.smartroom?.ac || {};
+
+    const temps = [];
+    const hums = [];
+    Object.values(sht).forEach(n => {
+      if (n && n.temperature !== null && !isNaN(n.temperature)) temps.push(parseFloat(n.temperature));
+      if (n && n.humidity !== null && !isNaN(n.humidity)) hums.push(parseFloat(n.humidity));
+    });
+
+    const tIndoor = temps.length
+      ? temps.reduce((a, b) => a + b, 0) / temps.length
+      : (srAc.temperature !== null && srAc.temperature !== undefined ? parseFloat(srAc.temperature) : state.liveTelemetry.indoorTemp);
+    const rhIndoor = hums.length
+      ? hums.reduce((a, b) => a + b, 0) / hums.length
+      : (srAc.humidity !== null && srAc.humidity !== undefined ? parseFloat(srAc.humidity) : state.liveTelemetry.indoorHum);
+    const tOutdoor = nnzn.th_out_temperature?.value !== null && nnzn.th_out_temperature?.value !== undefined
+      ? parseFloat(nnzn.th_out_temperature.value)
+      : 32.0;
+    const luxOutdoor = nnzn.lx_out_lux?.value !== null && nnzn.lx_out_lux?.value !== undefined
+      ? parseFloat(nnzn.lx_out_lux.value)
+      : state.liveTelemetry.outdoorLux;
+    const headcount = cam.lastSeen ? Number(cam.person_count ?? 0) : state.liveTelemetry.personCount;
+
+    return { tIndoor, rhIndoor, tOutdoor, luxOutdoor, headcount, noPersonElapsed: Number(cam.no_person_elapsed ?? 0) };
+  }
+
   // ── Mode Switcher ─────────────────────────────────────────────────────────────
-  function setMode(mode) {
+  function setMode(mode, shouldPublish = true) {
     if (!["manual", "adaptive", "scheduling", "ml"].includes(mode)) return;
     state.activeMode = mode;
+
+    // Bersihkan timer mode otomatis sebelumnya
+    if (adaptiveTimer) { clearInterval(adaptiveTimer); adaptiveTimer = null; }
+    if (scheduleTimer) { clearInterval(scheduleTimer); scheduleTimer = null; }
 
     // Update active tab buttons
     document.querySelectorAll(".mode-tab-btn").forEach(btn => {
@@ -172,76 +235,301 @@
       }
     }
 
-    addAuditLog(mode.toUpperCase(), "Strategy Switch", `Beralih ke mode ${mode.toUpperCase()}`);
+    if (shouldPublish && window.SmartroomControl && (mode === "manual" || mode === "adaptive")) {
+      const targetMode = mode === "adaptive" ? "ADAPTIVE" : "MANUAL";
+      const okAc = window.SmartroomControl.setAcMode(targetMode);
+      const okLamp = window.SmartroomControl.setLampMode(targetMode);
+      addAuditLog(mode.toUpperCase(), "Strategy Switch", `Mode ${targetMode} (${okAc && okLamp ? "MQTT OK" : "MQTT Offline"})`, okAc && okLamp);
+    }
+
+    if (mode === "adaptive") {
+      runAdaptiveCycle(false);
+      adaptiveTimer = setInterval(() => runAdaptiveCycle(false), 15000);
+    } else if (mode === "scheduling") {
+      lastAppliedScheduleKey = null;
+      renderScheduleTable();
+      evaluateScheduleNow(shouldPublish);
+      scheduleTimer = setInterval(() => evaluateScheduleNow(true), 30000);
+    } else if (mode === "ml" && shouldPublish) {
+      addAuditLog("AI ENGINE", "Strategy Switch", `Mode Optimasi ${state.ml.algorithm.toUpperCase()} dibuka`, true);
+    }
     updateSimulationChart();
   }
 
+  // ── Mode 2: Adaptive Closed-Loop Runner ───────────────────────────────────────
+  function runAdaptiveCycle(shouldPublish = false) {
+    if (!window.BemsOptEngine || typeof window.BemsOptEngine.computeAdaptiveStep !== "function") return;
+    const ctx = getLiveContext();
+    const res = window.BemsOptEngine.computeAdaptiveStep(ctx, {
+      targetLux: state.adaptive.targetLux,
+      pmvMin: state.adaptive.pmvMin,
+      pmvMax: state.adaptive.pmvMax,
+      currentSetpoint: state.ac.setpoint,
+      respectOccupancy: true
+    });
+
+    setEl("adaptive-live-pmv", `${res.pmv >= 0 ? "+" : ""}${res.pmv.toFixed(2)} PMV (${res.ppd.toFixed(1)}%)`);
+    setEl("adaptive-live-lux", `${res.pwmZ1}% / ${res.pwmZ2}% (${res.deskLux} Lux)`);
+    setEl("adaptive-live-occ", `${ctx.headcount} Orang`);
+    setEl("adaptive-live-reason", res.reason);
+    setEl("adaptive-live-cmd", `AC ${res.tset}°C · Z1 ${res.pwmZ1}% · Z2 ${res.pwmZ2}%`);
+
+    if (shouldPublish) {
+      if (!window.SmartroomControl) return;
+      const okModeAc = window.SmartroomControl.setAcMode("ADAPTIVE");
+      const okModeLamp = window.SmartroomControl.setLampMode("ADAPTIVE");
+      const okAc = window.SmartroomControl.sendAcSettings({
+        temperature: res.tset,
+        fan: res.fan,
+        mode: "COOL",
+        power: res.acPower,
+        ensureManual: false
+      });
+      const okLamp = window.SmartroomControl.sendLampBrightness(res.pwmZ1, res.pwmZ2, {
+        source: "adaptive",
+        ensureManual: false
+      });
+      const ok = okModeAc && okModeLamp && okAc && okLamp;
+      addAuditLog("ADAPTIVE", "Closed-Loop Step", `AC ${res.tset}°C · Z1 ${res.pwmZ1}% · Z2 ${res.pwmZ2}% (PMV ${res.pmv})`, ok);
+      if (ok) showToast(`Siklus Adaptif dijalankan: AC ${res.tset}°C, Z1 ${res.pwmZ1}%, Z2 ${res.pwmZ2}%`, "success");
+      else showToast("MQTT belum terhubung ke broker!", "error");
+    }
+  }
+
+  // ── Mode 3: Scheduled Operation Runner ────────────────────────────────────────
+  function getWibClock() {
+    const now = new Date();
+    const wibStr = now.toLocaleString("en-GB", { timeZone: "Asia/Jakarta", hour12: false });
+    // Format "DD/MM/YYYY, HH:MM:SS"
+    const timePart = wibStr.split(", ")[1] || "00:00:00";
+    const [hh, mm] = timePart.split(":").map(Number);
+    const dayStr = now.toLocaleDateString("en-US", { timeZone: "Asia/Jakarta", weekday: "short" });
+    const dayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+    return { minutes: (hh * 60) + mm, hhmm: `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`, dow: dayMap[dayStr] ?? now.getDay() };
+  }
+
+  function parseHm(hm) {
+    const [h, m] = String(hm || "00:00").split(":").map(Number);
+    return (h * 60) + m;
+  }
+
+  function isDayMatch(daysLabel, dow) {
+    if (daysLabel === "Setiap Hari" || daysLabel === "Custom") return true;
+    if (daysLabel === "Senin–Jumat") return dow >= 1 && dow <= 5;
+    if (daysLabel === "Senin–Sabtu") return dow >= 1 && dow <= 6;
+    if (daysLabel === "Sabtu–Minggu") return dow === 0 || dow === 6;
+    return true;
+  }
+
+  function isScheduleActiveNow(entry, clock) {
+    if (!isDayMatch(entry.days, clock.dow)) return false;
+    const s = parseHm(entry.start);
+    const e = parseHm(entry.end);
+    if (s <= e) return clock.minutes >= s && clock.minutes < e;
+    return clock.minutes >= s || clock.minutes < e; // overnight e.g. 17:00 - 07:30
+  }
+
+  function renderScheduleTable() {
+    const tbody = document.getElementById("sched-table-body");
+    if (!tbody) return;
+    const clock = getWibClock();
+
+    tbody.innerHTML = state.scheduleEntries.map(entry => {
+      const active = isScheduleActiveNow(entry, clock);
+      const rowCls = active ? "bg-purple-50/70" : "hover:bg-slate-50/80";
+      const acBadge = entry.acPower === "on"
+        ? `<span class="px-2 py-0.5 rounded font-mono font-bold bg-blue-50 text-blue-800 border border-blue-200">ON ${Math.round(entry.acSp)}°C</span>`
+        : `<span class="px-2 py-0.5 rounded font-mono font-bold bg-slate-100 text-slate-600 border border-slate-200">OFF</span>`;
+      const statusBadge = active
+        ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">Aktif Sekarang</span>`
+        : `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500">Terjadwal</span>`;
+      return `
+        <tr class="${rowCls} transition-colors">
+          <td class="py-2.5 px-3 font-semibold text-slate-800">${entry.name}</td>
+          <td class="py-2.5 px-3 font-mono text-slate-600">${entry.start} – ${entry.end}</td>
+          <td class="py-2.5 px-3 text-slate-600">${entry.days}</td>
+          <td class="py-2.5 px-3">${acBadge}</td>
+          <td class="py-2.5 px-3 font-mono uppercase text-slate-600">${entry.acFan}</td>
+          <td class="py-2.5 px-3 font-mono font-semibold text-amber-800">${entry.z1}%</td>
+          <td class="py-2.5 px-3 font-mono font-semibold text-blue-800">${entry.z2}%</td>
+          <td class="py-2.5 px-3">${statusBadge}</td>
+          <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
+            <button onclick="window.ExperimentService.applyScheduleEntry(${entry.id})" class="px-2 py-1 rounded bg-purple-50 hover:bg-purple-100 text-purple-700 font-semibold text-[11px] cursor-pointer" title="Terapkan sesi ini sekarang">Run</button>
+            <button onclick="window.ExperimentService.deleteScheduleEntry(${entry.id})" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-[11px] cursor-pointer" title="Hapus jadwal">🗑</button>
+          </td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function addScheduleEntry() {
+    const name = (document.getElementById("sched-name")?.value || "").trim() || `Sesi #${state.scheduleIdCounter}`;
+    const start = document.getElementById("sched-start")?.value || "08:00";
+    const end = document.getElementById("sched-end")?.value || "12:00";
+    const days = document.getElementById("sched-days")?.value || "Senin–Jumat";
+    const acPower = document.getElementById("sched-ac-off")?.checked ? "off" : "on";
+    const acSp = Math.max(16, Math.min(30, Math.round(parseFloat(document.getElementById("sched-ac-sp")?.value || 24))));
+    const acFan = document.getElementById("sched-ac-fan")?.value || "auto";
+    const z1 = Math.max(0, Math.min(100, parseInt(document.getElementById("sched-z1")?.value || 0, 10)));
+    const z2 = Math.max(0, Math.min(100, parseInt(document.getElementById("sched-z2")?.value || 0, 10)));
+
+    state.scheduleEntries.push({
+      id: state.scheduleIdCounter++,
+      name, start, end, days, acPower, acSp, acFan, z1, z2
+    });
+    saveStoredSchedules();
+    renderScheduleTable();
+    evaluateScheduleNow(false);
+    addAuditLog("SCHEDULING", "Tambah Jadwal", `${name} (${start}-${end}, AC ${acPower.toUpperCase()} ${acSp}°C, Z1 ${z1}%, Z2 ${z2}%)`, true);
+    showToast(`Jadwal "${name}" berhasil ditambahkan.`, "success");
+  }
+
+  function deleteScheduleEntry(id) {
+    state.scheduleEntries = state.scheduleEntries.filter(s => s.id !== id);
+    saveStoredSchedules();
+    renderScheduleTable();
+    evaluateScheduleNow(false);
+    showToast("Jadwal dihapus.", "success");
+  }
+
+  function applyScheduleEntry(id, labelPrefix = "Jadwal") {
+    const entry = state.scheduleEntries.find(s => s.id === id);
+    if (!entry) return;
+    if (!window.SmartroomControl) return;
+
+    const acOn = entry.acPower === "on";
+    const okAc = acOn
+      ? (window.SmartroomControl.sendAcPower(true, { temperature: entry.acSp, fan: entry.acFan, mode: "COOL" }) &&
+         window.SmartroomControl.sendAcSettings({ temperature: entry.acSp, fan: entry.acFan, mode: "COOL", power: true }))
+      : window.SmartroomControl.sendAcPower(false, { temperature: entry.acSp, fan: entry.acFan, mode: "COOL" });
+    const okLamp = window.SmartroomControl.sendLampBrightness(entry.z1, entry.z2, { source: "dashboard" });
+    const ok = okAc && okLamp;
+
+    addAuditLog("SCHEDULING", `${labelPrefix}: ${entry.name}`, `AC ${acOn ? `ON ${entry.acSp}°C` : "OFF"} · Z1 ${entry.z1}% · Z2 ${entry.z2}%`, ok);
+    if (ok) showToast(`Jadwal "${entry.name}" diterapkan ke AC & Lampu.`, "success");
+    else showToast("MQTT belum terhubung ke broker!", "error");
+  }
+
+  function evaluateScheduleNow(shouldPublish = false) {
+    renderScheduleTable();
+    const clock = getWibClock();
+    const active = state.scheduleEntries.find(e => isScheduleActiveNow(e, clock));
+    const statusEl = document.getElementById("sched-active-status");
+    const vacRule = document.getElementById("sched-occupancy-rule")?.checked;
+    const ctx = getLiveContext();
+
+    if (!active) {
+      if (statusEl) statusEl.textContent = `WIB ${clock.hhmm} · Tidak ada sesi aktif`;
+      return;
+    }
+
+    const vacantTriggered = vacRule && ctx.headcount === 0 && ctx.noPersonElapsed >= 900;
+    const effectiveKey = `${active.id}:${vacantTriggered ? "vacant" : "occ"}`;
+
+    if (statusEl) {
+      statusEl.textContent = vacantTriggered
+        ? `WIB ${clock.hhmm} · ${active.name} (Vacant Setback 27°C / 20%)`
+        : `WIB ${clock.hhmm} · Aktif: ${active.name}`;
+    }
+
+    if (shouldPublish && (lastAppliedScheduleKey !== effectiveKey || shouldPublish === true)) {
+      lastAppliedScheduleKey = effectiveKey;
+      if (vacantTriggered && window.SmartroomControl) {
+        const okAc = window.SmartroomControl.sendAcSettings({ temperature: 27, fan: 1, mode: "COOL", power: true });
+        const okLamp = window.SmartroomControl.sendLampBrightness(20, 20, { source: "dashboard" });
+        addAuditLog("SCHEDULING", "Vacant Space Rule", "Tidak ada orang >15m: AC 27°C, Lampu 20%", okAc && okLamp);
+      } else {
+        applyScheduleEntry(active.id, "Jadwal Aktif");
+      }
+    }
+  }
+
   // ── AC Actuator Controls ──────────────────────────────────────────────────────
-  function setAcPower(on) {
-    state.ac.power = on;
+  function renderAcPowerUi(on) {
+    state.ac.power = !!on;
     const btnOn = document.getElementById("btn-ac-power-on");
     const btnOff = document.getElementById("btn-ac-power-off");
     const badge = document.getElementById("ac-actuator-badge");
 
-    if (on) {
-      if (btnOn) btnOn.className = "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white shadow-xs";
-      if (btnOff) btnOff.className = "px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-500 hover:bg-slate-100";
+    if (state.ac.power) {
+      if (btnOn) btnOn.className = "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white shadow-xs transition-all";
+      if (btnOff) btnOff.className = "px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-500 hover:bg-slate-100 transition-all";
       if (badge) {
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Kompresor Running (Daya Terkendali)`;
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> AC ON (Aktif)`;
         badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 inline-flex items-center gap-1.5";
       }
     } else {
-      if (btnOn) btnOn.className = "px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-500 hover:bg-slate-100";
-      if (btnOff) btnOff.className = "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-rose-600 text-white shadow-xs";
+      if (btnOn) btnOn.className = "px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-500 hover:bg-slate-100 transition-all";
+      if (btnOff) btnOff.className = "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-rose-600 text-white shadow-xs transition-all";
       if (badge) {
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-400"></span> Kompresor Standby / Matang`;
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-400"></span> AC OFF (Standby)`;
         badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 inline-flex items-center gap-1.5";
       }
     }
+  }
 
-    publishActuatorCommand("ac/power", on ? "ON" : "OFF");
-    addAuditLog(state.activeMode, "AC Power", on ? "ON" : "OFF");
+  function setAcPower(on, shouldPublish = true) {
+    state.userAcTouched = true;
+    renderAcPowerUi(on);
+
+    if (shouldPublish) {
+      const ok = window.SmartroomControl
+        ? window.SmartroomControl.sendAcPower(on, { temperature: state.ac.setpoint, fan: state.ac.fan, mode: state.ac.mode })
+        : false;
+      addAuditLog(state.activeMode.toUpperCase(), "AC Power", on ? "POWER_ON" : "POWER_OFF", ok);
+      if (!ok) showToast("MQTT belum terhubung ke broker. Jalankan bridge.py!", "error");
+      else showToast(`Perintah AC ${on ? "ON" : "OFF"} dikirim ke Smartroom`, "success");
+    }
     updateSimulationChart();
   }
 
-  function setAcSetpoint(val) {
-    let t = parseFloat(val);
-    if (isNaN(t)) t = 24.0;
-    if (t < 16.0) t = 16.0;
-    if (t > 30.0) t = 30.0;
-    t = Math.round(t * 10) / 10;
+  function renderAcSetpointUi(val) {
+    let t = Math.round(parseFloat(val));
+    if (isNaN(t)) t = 24;
+    if (t < 16) t = 16;
+    if (t > 30) t = 30;
     state.ac.setpoint = t;
 
-    setEl("ac-setpoint-val", t.toFixed(1) + " °C");
-    setEl("ac-setpoint-display-big", t.toFixed(1));
+    const slider = document.getElementById("ac-setpoint-slider");
+    if (slider) slider.value = t;
+    setEl("ac-setpoint-val", `${t} °C`);
+    setEl("ac-setpoint-display-big", String(t));
 
-    // Calculate delta to room temp
     const delta = (t - state.liveTelemetry.indoorTemp).toFixed(1);
     const deltaEl = document.getElementById("ac-setpoint-delta");
     if (deltaEl) {
       if (Math.abs(delta) < 0.3) {
         deltaEl.textContent = "Suhu Setpoint setara Suhu Ruangan aktual";
-        deltaEl.className = "text-xs text-teal-700 font-medium";
+        deltaEl.className = "text-xs text-teal-700 font-medium mt-1";
       } else if (delta < 0) {
         deltaEl.textContent = `Pendinginan aktif: ${Math.abs(delta)} °C di bawah suhu ruangan`;
-        deltaEl.className = "text-xs text-blue-700 font-medium";
+        deltaEl.className = "text-xs text-blue-700 font-medium mt-1";
       } else {
-        deltaEl.textContent = `Pemanasan/Setback: +${delta} °C di atas suhu ruangan`;
-        deltaEl.className = "text-xs text-amber-700 font-medium";
+        deltaEl.textContent = `Setback: +${delta} °C di atas suhu ruangan`;
+        deltaEl.className = "text-xs text-amber-700 font-medium mt-1";
       }
     }
-
-    publishActuatorCommand("ac/setpoint", t.toFixed(1));
     updatePendingSummary();
     updateSimulationChart();
   }
 
-  function adjustAcSetpoint(step) {
-    setAcSetpoint(state.ac.setpoint + step);
-    addAuditLog(state.activeMode, "AC Setpoint Stepper", `${state.ac.setpoint.toFixed(1)} °C`);
+  function setAcSetpoint(val, shouldPublish = true) {
+    state.userAcTouched = true;
+    renderAcSetpointUi(val);
+    if (shouldPublish) {
+      const ok = window.SmartroomControl
+        ? window.SmartroomControl.sendAcSettings({ temperature: state.ac.setpoint, fan: state.ac.fan, mode: state.ac.mode, power: state.ac.power })
+        : false;
+      addAuditLog(state.activeMode.toUpperCase(), "AC Setpoint", `${state.ac.setpoint} °C`, ok);
+      if (!ok) showToast("MQTT belum terhubung ke broker!", "error");
+    }
   }
 
-  function setAcFan(speed) {
+  function adjustAcSetpoint(step) {
+    setAcSetpoint(state.ac.setpoint + step, true);
+  }
+
+  function renderAcFanUi(speed) {
     state.ac.fan = speed;
     document.querySelectorAll(".ac-fan-btn").forEach(btn => {
       if (btn.getAttribute("data-fan") === speed) {
@@ -250,12 +538,22 @@
         btn.className = "ac-fan-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors";
       }
     });
-    publishActuatorCommand("ac/fan", speed);
-    addAuditLog(state.activeMode, "AC Fan Speed", speed.toUpperCase());
     updatePendingSummary();
   }
 
-  function setAcMode(acMode) {
+  function setAcFan(speed, shouldPublish = true) {
+    state.userAcTouched = true;
+    renderAcFanUi(speed);
+    if (shouldPublish) {
+      const ok = window.SmartroomControl
+        ? window.SmartroomControl.sendAcSettings({ temperature: state.ac.setpoint, fan: state.ac.fan, mode: state.ac.mode, power: state.ac.power })
+        : false;
+      addAuditLog(state.activeMode.toUpperCase(), "AC Fan Speed", speed.toUpperCase(), ok);
+      if (!ok) showToast("MQTT belum terhubung ke broker!", "error");
+    }
+  }
+
+  function renderAcModeUi(acMode) {
     state.ac.mode = acMode;
     document.querySelectorAll(".ac-mode-btn").forEach(btn => {
       if (btn.getAttribute("data-mode") === acMode) {
@@ -264,9 +562,39 @@
         btn.className = "ac-mode-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors";
       }
     });
-    publishActuatorCommand("ac/mode", acMode);
-    addAuditLog(state.activeMode, "AC Mode", acMode.toUpperCase());
     updatePendingSummary();
+  }
+
+  function setAcMode(acMode, shouldPublish = true) {
+    state.userAcTouched = true;
+    renderAcModeUi(acMode);
+    if (shouldPublish) {
+      const ok = window.SmartroomControl
+        ? window.SmartroomControl.sendAcSettings({ temperature: state.ac.setpoint, fan: state.ac.fan, mode: state.ac.mode, power: state.ac.power })
+        : false;
+      addAuditLog(state.activeMode.toUpperCase(), "AC Mode", acMode.toUpperCase(), ok);
+      if (!ok) showToast("MQTT belum terhubung ke broker!", "error");
+    }
+  }
+
+  function toggleAcSwing() {
+    state.userAcTouched = true;
+    const ok = window.SmartroomControl
+      ? window.SmartroomControl.sendAcAction("SWING_TOGGLE", { temperature: state.ac.setpoint, fan: state.ac.fan, mode: state.ac.mode, power: state.ac.power })
+      : false;
+    addAuditLog(state.activeMode.toUpperCase(), "AC Swing", "SWING_TOGGLE", ok);
+    if (!ok) showToast("MQTT belum terhubung ke broker!", "error");
+    else showToast("Perintah Swing Toggle dikirim", "success");
+  }
+
+  function toggleAcTurbo() {
+    state.userAcTouched = true;
+    const ok = window.SmartroomControl
+      ? window.SmartroomControl.sendAcAction("TURBO", { temperature: state.ac.setpoint, fan: state.ac.fan, mode: state.ac.mode, power: state.ac.power })
+      : false;
+    addAuditLog(state.activeMode.toUpperCase(), "AC Turbo", "TURBO", ok);
+    if (!ok) showToast("MQTT belum terhubung ke broker!", "error");
+    else showToast("Perintah Turbo Mode dikirim", "success");
   }
 
   // ── Pending Summary Bar & Apply Manual Setting ─────────────────────────────
@@ -274,7 +602,7 @@
     const ac = state.ac;
     const lt = state.lighting;
     const setEl2 = (id, val) => { const e = document.getElementById(id); if (e) e.textContent = val; };
-    setEl2("pending-ac",     `${ac.setpoint.toFixed(1)} °C`);
+    setEl2("pending-ac",     `${ac.setpoint} °C`);
     setEl2("pending-fan",    ac.fan.charAt(0).toUpperCase() + ac.fan.slice(1));
     setEl2("pending-acmode", ac.mode.charAt(0).toUpperCase() + ac.mode.slice(1));
     setEl2("pending-z1",     `${lt.zone1}%`);
@@ -288,89 +616,136 @@
       btn.innerHTML = `<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg> Mengirim...`;
     }
 
-    // Kirim semua perintah sekaligus
-    publishActuatorCommand("ac/setpoint", state.ac.setpoint.toFixed(1));
-    publishActuatorCommand("ac/fan",      state.ac.fan);
-    publishActuatorCommand("ac/mode",     state.ac.mode);
-    publishActuatorCommand("lamp/zone1/pwm", Math.round((state.lighting.zone1 / 100) * 255));
-    publishActuatorCommand("lamp/zone2/pwm", Math.round((state.lighting.zone2 / 100) * 255));
+    const okAc = window.SmartroomControl
+      ? window.SmartroomControl.sendAcSettings({ temperature: state.ac.setpoint, fan: state.ac.fan, mode: state.ac.mode, power: state.ac.power })
+      : false;
+    const z1 = state.lighting.power ? state.lighting.zone1 : 0;
+    const z2 = state.lighting.power ? state.lighting.zone2 : 0;
+    const okLamp = window.SmartroomControl
+      ? window.SmartroomControl.sendLampBrightness(z1, z2, { source: "dashboard" })
+      : false;
+    const allOk = okAc && okLamp;
 
     addAuditLog("MANUAL", "Apply Setting",
-      `AC ${state.ac.setpoint.toFixed(1)}°C | Fan: ${state.ac.fan} | Mode: ${state.ac.mode} | Z1: ${state.lighting.zone1}% | Z2: ${state.lighting.zone2}%`);
+      `AC ${state.ac.power ? "ON" : "OFF"} ${state.ac.setpoint}°C | Fan: ${state.ac.fan} | Mode: ${state.ac.mode} | Z1: ${z1}% | Z2: ${z2}%`, allOk);
 
     setTimeout(() => {
       if (btn) {
         btn.disabled = false;
         btn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Apply Setting`;
       }
-      showToast(
-        `✅ Setting diterapkan — AC: ${state.ac.setpoint.toFixed(1)}°C, Fan: ${state.ac.fan.toUpperCase()}, Z1: ${state.lighting.zone1}%, Z2: ${state.lighting.zone2}%`,
-        "#1d4ed8"
-      );
-    }, 800);
+      if (allOk) {
+        showToast(
+          `Setting diterapkan — AC: ${state.ac.setpoint}°C (${state.ac.fan.toUpperCase()}), Z1: ${z1}%, Z2: ${z2}%`,
+          "success"
+        );
+      } else {
+        showToast("Gagal mengirim: koneksi MQTT WebSocket ke broker belum aktif.", "error");
+      }
+    }, 350);
   }
 
   // ── Lighting Actuator Controls ────────────────────────────────────────────────
-  function setLightPower(on) {
-    state.lighting.power = on;
+  function renderLightPowerUi(on) {
+    state.lighting.power = !!on;
     const btnOn = document.getElementById("btn-light-power-on");
     const btnOff = document.getElementById("btn-light-power-off");
     const badge = document.getElementById("light-actuator-badge");
 
-    if (on) {
-      if (btnOn) btnOn.className = "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-amber-600 text-white shadow-xs";
-      if (btnOff) btnOff.className = "px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-500 hover:bg-slate-100";
+    if (state.lighting.power) {
+      if (btnOn) btnOn.className = "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-amber-600 text-white shadow-xs transition-all";
+      if (btnOff) btnOff.className = "px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-500 hover:bg-slate-100 transition-all";
       if (badge) {
         badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span> 4 Fixture Aktif (PWM Dimming)`;
         badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 inline-flex items-center gap-1.5";
       }
     } else {
-      if (btnOn) btnOn.className = "px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-500 hover:bg-slate-100";
-      if (btnOff) btnOff.className = "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-rose-600 text-white shadow-xs";
+      if (btnOn) btnOn.className = "px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-500 hover:bg-slate-100 transition-all";
+      if (btnOff) btnOff.className = "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-rose-600 text-white shadow-xs transition-all";
       if (badge) {
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-400"></span> Seluruh Fixture Padam (0 W)`;
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-400"></span> Seluruh Fixture Padam (0%)`;
         badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 inline-flex items-center gap-1.5";
       }
     }
-
-    publishActuatorCommand("lamp/power", on ? "ON" : "OFF");
-    addAuditLog(state.activeMode, "Master Lighting", on ? "ON" : "OFF");
     updateLightingFeedback();
   }
 
-  function setLightZone1(val) {
-    const pct = parseInt(val, 10);
-    state.lighting.zone1 = isNaN(pct) ? 50 : Math.max(0, Math.min(100, pct));
-    const slider = document.getElementById("light-z1-slider");
-    if (slider) slider.value = state.lighting.zone1;
-    setEl("light-z1-val", `${state.lighting.zone1}%`);
-    const pwm = Math.round((state.lighting.zone1 / 100) * 255);
-    setEl("light-z1-pwm", `PWM ${pwm}/255`);
-    const watts = Math.round((state.lighting.zone1 / 100) * 140);
-    setEl("light-z1-watt", `${watts} W`);
+  function setLightPower(on, shouldPublish = true) {
+    state.userLampTouched = true;
+    if (!on) {
+      if (state.lighting.zone1 > 0) state.lighting.lastNonZero1 = state.lighting.zone1;
+      if (state.lighting.zone2 > 0) state.lighting.lastNonZero2 = state.lighting.zone2;
+      renderLightZoneUi(1, 0);
+      renderLightZoneUi(2, 0);
+    } else {
+      const z1 = state.lighting.zone1 > 0 ? state.lighting.zone1 : (state.lighting.lastNonZero1 || 55);
+      const z2 = state.lighting.zone2 > 0 ? state.lighting.zone2 : (state.lighting.lastNonZero2 || 70);
+      renderLightZoneUi(1, z1);
+      renderLightZoneUi(2, z2);
+    }
+    renderLightPowerUi(on);
 
-    publishActuatorCommand("lamp/zone1/pwm", pwm);
+    if (shouldPublish) {
+      const b1 = on ? state.lighting.zone1 : 0;
+      const b2 = on ? state.lighting.zone2 : 0;
+      const ok = window.SmartroomControl
+        ? window.SmartroomControl.sendLampBrightness(b1, b2, { source: "dashboard" })
+        : false;
+      addAuditLog(state.activeMode.toUpperCase(), "Master Lighting", on ? `ON (Z1: ${b1}%, Z2: ${b2}%)` : "OFF (0% / 0%)", ok);
+      if (!ok) showToast("MQTT belum terhubung ke broker!", "error");
+      else showToast(`Lampu ${on ? "dinyalakan" : "dimatikan"} (${b1}% / ${b2}%)`, "success");
+    }
+  }
+
+  function renderLightZoneUi(zone, val) {
+    const pct = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+    if (zone === 1) {
+      state.lighting.zone1 = pct;
+      if (pct > 0) state.lighting.lastNonZero1 = pct;
+    } else {
+      state.lighting.zone2 = pct;
+      if (pct > 0) state.lighting.lastNonZero2 = pct;
+    }
+    const slider = document.getElementById(`light-z${zone}-slider`);
+    if (slider) slider.value = pct;
+    setEl(`light-z${zone}-val`, `${pct}%`);
+    const pwm = Math.round((pct / 100) * 255);
+    setEl(`light-z${zone}-pwm`, `PWM ${pwm}/255`);
+    const watts = Math.round((pct / 100) * 140);
+    setEl(`light-z${zone}-watt`, `${watts} W`);
+    state.lighting.power = state.lighting.zone1 > 0 || state.lighting.zone2 > 0;
     updateLightingFeedback();
     updatePendingSummary();
   }
 
-  function setLightZone2(val) {
-    const pct = parseInt(val, 10);
-    state.lighting.zone2 = isNaN(pct) ? 50 : Math.max(0, Math.min(100, pct));
-    const slider = document.getElementById("light-z2-slider");
-    if (slider) slider.value = state.lighting.zone2;
-    setEl("light-z2-val", `${state.lighting.zone2}%`);
-    const pwm = Math.round((state.lighting.zone2 / 100) * 255);
-    setEl("light-z2-pwm", `PWM ${pwm}/255`);
-    const watts = Math.round((state.lighting.zone2 / 100) * 140);
-    setEl("light-z2-watt", `${watts} W`);
+  function setLightZone1(val, shouldPublish = true) {
+    state.userLampTouched = true;
+    renderLightZoneUi(1, val);
+    renderLightPowerUi(state.lighting.zone1 > 0 || state.lighting.zone2 > 0);
+    if (shouldPublish) {
+      const ok = window.SmartroomControl
+        ? window.SmartroomControl.sendLampBrightness(state.lighting.zone1, state.lighting.zone2, { source: "dashboard" })
+        : false;
+      addAuditLog(state.activeMode.toUpperCase(), "Lighting Zona 1", `${state.lighting.zone1}% (Z2: ${state.lighting.zone2}%)`, ok);
+      if (!ok) showToast("MQTT belum terhubung ke broker!", "error");
+    }
+  }
 
-    publishActuatorCommand("lamp/zone2/pwm", pwm);
-    updateLightingFeedback();
-    updatePendingSummary();
+  function setLightZone2(val, shouldPublish = true) {
+    state.userLampTouched = true;
+    renderLightZoneUi(2, val);
+    renderLightPowerUi(state.lighting.zone1 > 0 || state.lighting.zone2 > 0);
+    if (shouldPublish) {
+      const ok = window.SmartroomControl
+        ? window.SmartroomControl.sendLampBrightness(state.lighting.zone1, state.lighting.zone2, { source: "dashboard" })
+        : false;
+      addAuditLog(state.activeMode.toUpperCase(), "Lighting Zona 2", `${state.lighting.zone2}% (Z1: ${state.lighting.zone1}%)`, ok);
+      if (!ok) showToast("MQTT belum terhubung ke broker!", "error");
+    }
   }
 
   function applyLightPreset(preset) {
+    state.userLampTouched = true;
     state.lighting.preset = preset;
     const presets = {
       daylight: { z1: 30, z2: 75, name: "Daylight Harvesting" },
@@ -381,9 +756,15 @@
     };
     const p = presets[preset];
     if (p) {
-      setLightZone1(p.z1);
-      setLightZone2(p.z2);
-      addAuditLog(state.activeMode, "Preset Pencahayaan", `${p.name} (Z1: ${p.z1}%, Z2: ${p.z2}%)`);
+      renderLightZoneUi(1, p.z1);
+      renderLightZoneUi(2, p.z2);
+      renderLightPowerUi(true);
+      const ok = window.SmartroomControl
+        ? window.SmartroomControl.sendLampBrightness(p.z1, p.z2, { source: "dashboard" })
+        : false;
+      addAuditLog(state.activeMode.toUpperCase(), "Preset Pencahayaan", `${p.name} (Z1: ${p.z1}%, Z2: ${p.z2}%)`, ok);
+      if (!ok) showToast("MQTT belum terhubung ke broker!", "error");
+      else showToast(`Preset ${p.name} diterapkan`, "success");
     }
 
     document.querySelectorAll(".light-preset-btn").forEach(btn => {
@@ -467,13 +848,13 @@
       hyperparams: "Horizon Prediksi: 30m | Hidden Units: 64 | Sequence: 12 Timesteps"
     },
     fuzzy: {
-      name: "Adaptive Neuro-Fuzzy (ANFIS / Sugeno)",
+      name: "Takagi-Sugeno Fuzzy Inference (FIS)",
       tag: "Rule-Based Fuzzy",
       badgeClass: "bg-rose-50 text-rose-800 border-rose-200",
-      description: "Sistem inferensi logika fuzzy dengan fungsi keanggotaan gaussian yang memetakan masukan sensor suhu, kelembapan, radiasi surya, dan okupansi ke nilai kontrol setpoint dan PWM.",
-      advantages: "Sangat transparan, mudah diinterpretasikan oleh engineer, dan tidak memerlukan model matematika gedung.",
+      description: "Sistem inferensi fuzzy Takagi-Sugeno dengan fungsi keanggotaan Gaussian yang memetakan deviasi suhu netral tropis, iluminansi outdoor, dan okupansi ke setpoint AC & PWM.",
+      advantages: "Sangat transparan, respon halus bebas osilasi, dan cepat dievaluasi di edge.",
       typicalSavings: "16% – 22%",
-      hyperparams: "Rules: 27 IF-THEN | Input Variables: 4 | Defuzzifier: Centroid"
+      hyperparams: "Gaussian Membership | Rules: 5 Thermal + 3 Daylight | Sugeno Weighted Avg"
     }
   };
 
@@ -497,7 +878,18 @@
     setEl("ml-selected-savings", algo.typicalSavings);
     setEl("ml-selected-params", algo.hyperparams);
 
-    addAuditLog(state.activeMode, "Pilih Algoritma AI", algo.name);
+    const runBtn = document.getElementById("btn-run-optimizer");
+    if (runBtn && !state.ml.isOptimizing) {
+      runBtn.innerHTML = `<svg class="w-4 h-4 mr-1.5 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg> Jalankan Optimasi ${algoKey.toUpperCase()}`;
+    }
+
+    if (state.activeMode === "ml") {
+      const topBadge = document.getElementById("active-mode-badge");
+      if (topBadge) {
+        topBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-current animate-pulse"></span> ${algoKey.toUpperCase()} AI Optimization Active`;
+      }
+      addAuditLog("AI ENGINE", "Pilih Algoritma AI", algo.name, true);
+    }
   }
 
   function setMlAlpha(val) {
@@ -540,18 +932,18 @@
     if (progContainer) progContainer.classList.remove("hidden");
 
     let currentStep = 0;
-    const totalSteps = 10;
+    const totalSteps = 8;
     const interval = setInterval(() => {
       currentStep++;
       const pct = Math.round((currentStep / totalSteps) * 100);
       if (progBar) progBar.style.width = `${pct}%`;
-      if (progText) progText.textContent = `Generasi ${Math.round((currentStep / totalSteps) * state.ml.iterations)} / ${state.ml.iterations} · Mengevaluasi Fitness & Pareto Archive (${pct}%)`;
+      if (progText) progText.textContent = `Iterasi ${Math.round((currentStep / totalSteps) * state.ml.iterations)} / ${state.ml.iterations} · Mengevaluasi Model & Pareto (${pct}%)`;
 
       if (currentStep >= totalSteps) {
         clearInterval(interval);
         finishOptimization();
       }
-    }, 180);
+    }, 100);
   }
 
   function finishOptimization() {
@@ -567,41 +959,28 @@
       setTimeout(() => progContainer.classList.add("hidden"), 1500);
     }
 
-    // Hitung solusi optimal berdasarkan alpha dan algoritma terpilih
-    const alpha = state.ml.tradeoffAlpha;
-    let baseTset = 24.2 + (alpha * 1.4); // 24.2 s/d 25.6
-    baseTset = Math.round(baseTset * 10) / 10;
-    
-    // Dimming zone 1 & 2
-    let z1 = Math.round(55 - (alpha * 25)); // 30% - 55%
-    let z2 = Math.round(80 - (alpha * 18)); // 62% - 80%
+    const ctx = getLiveContext();
+    let results;
+    if (window.BemsOptEngine && typeof window.BemsOptEngine.runExperimentAlgorithm === "function") {
+      results = window.BemsOptEngine.runExperimentAlgorithm(state.ml.algorithm, ctx, {
+        alpha: state.ml.tradeoffAlpha,
+        currentSetpoint: state.ac.setpoint
+      });
+    } else {
+      throw new Error("BemsOptEngine belum dimuat.");
+    }
 
-    let savings = Math.round((16.5 + (alpha * 14.5)) * 10) / 10;
-    let pmv = ((-0.15 + (alpha * 0.45))).toFixed(2);
-    let ppd = Math.round(5.0 + (Math.abs(pmv) * 8.5) * 10) / 10;
-
-    state.ml.lastRunResults = {
-      recommendedSetpoint: baseTset,
-      recommendedFan: alpha > 0.6 ? "Quiet" : "Auto",
-      recommendedZone1: z1,
-      recommendedZone2: z2,
-      energySavingsPct: savings,
-      predictedPmv: (pmv >= 0 ? `+${pmv}` : `${pmv}`),
-      predictedPpd: ppd,
-      comfortIndex: ppd <= 6.0 ? "Kelas A (Sangat Nyaman ISO 7730)" : "Kelas B (Memenuhi Standar)",
-      convergenceGen: Math.round(state.ml.iterations * 0.76),
-      objectiveValue: (0.12 + (1 - alpha) * 0.08).toFixed(3)
-    };
+    state.ml.lastRunResults = results;
 
     // Update UI Results Box
-    setEl("res-ai-setpoint", `${baseTset.toFixed(1)} °C`);
-    setEl("res-ai-fan", state.ml.lastRunResults.recommendedFan);
-    setEl("res-ai-z1", `${z1}% PWM`);
-    setEl("res-ai-z2", `${z2}% PWM`);
-    setEl("res-ai-savings", `${savings}%`);
-    setEl("res-ai-pmv", state.ml.lastRunResults.predictedPmv);
-    setEl("res-ai-ppd", `${ppd}%`);
-    setEl("res-ai-class", state.ml.lastRunResults.comfortIndex);
+    setEl("res-ai-setpoint", `${results.recommendedSetpoint} °C`);
+    setEl("res-ai-fan", results.recommendedFan);
+    setEl("res-ai-z1", `${results.recommendedZone1}% PWM`);
+    setEl("res-ai-z2", `${results.recommendedZone2}% PWM`);
+    setEl("res-ai-savings", `${results.energySavingsPct}%`);
+    setEl("res-ai-pmv", results.predictedPmv);
+    setEl("res-ai-ppd", `${results.predictedPpd}%`);
+    setEl("res-ai-class", results.comfortIndex);
     setEl("res-ai-algo", state.ml.algorithm.toUpperCase());
 
     const resultBox = document.getElementById("ml-results-card");
@@ -610,7 +989,8 @@
       resultBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
-    addAuditLog("AI ENGINE", `${state.ml.algorithm.toUpperCase()} Selesai`, `Solusi: ${baseTset}°C / Z1: ${z1}% (Hemat ${savings}%)`);
+    addAuditLog("AI ENGINE", `${state.ml.algorithm.toUpperCase()} Konvergen`,
+      `Solusi: ${results.recommendedSetpoint}°C / Fan ${results.recommendedFan} / Z1 ${results.recommendedZone1}% / Z2 ${results.recommendedZone2}% (Hemat ${results.energySavingsPct}%)`, true);
     updateParetoChart();
   }
 
@@ -619,13 +999,36 @@
     const res = state.ml.lastRunResults;
     if (!res) return;
 
-    setAcSetpoint(res.recommendedSetpoint);
-    setAcFan(res.recommendedFan.toLowerCase());
-    setLightZone1(res.recommendedZone1);
-    setLightZone2(res.recommendedZone2);
+    const fanKey = window.SmartroomControl
+      ? window.SmartroomControl.numberToFanLabel(res.recommendedFanNum || 2)
+      : "med";
+    renderAcPowerUi(true);
+    renderAcSetpointUi(res.recommendedSetpoint);
+    renderAcFanUi(fanKey);
+    renderLightZoneUi(1, res.recommendedZone1);
+    renderLightZoneUi(2, res.recommendedZone2);
+    renderLightPowerUi(res.recommendedZone1 > 0 || res.recommendedZone2 > 0);
 
-    addAuditLog("AI ENGINE", "Deploy Policy", `Rekomendasi ${state.ml.algorithm.toUpperCase()} diterapkan ke AC & Lampu`);
-    showToast(`Rekomendasi ${state.ml.algorithm.toUpperCase()} Berhasil Diterapkan ke Ruangan!`, "success");
+    let ok = false;
+    if (window.SmartroomControl) {
+      const okAcOn = window.SmartroomControl.sendAcPower(true, {
+        temperature: res.recommendedSetpoint,
+        fan: fanKey,
+        mode: state.ac.mode
+      });
+      const okAcSet = window.SmartroomControl.sendAcSettings({
+        temperature: res.recommendedSetpoint,
+        fan: fanKey,
+        mode: state.ac.mode,
+        power: true
+      });
+      const okLamp = window.SmartroomControl.sendLampBrightness(res.recommendedZone1, res.recommendedZone2, { source: "dashboard" });
+      ok = okAcOn && okAcSet && okLamp;
+    }
+
+    addAuditLog("AI ENGINE", "Deploy Policy", `Rekomendasi ${state.ml.algorithm.toUpperCase()}: AC ${res.recommendedSetpoint}°C, Z1 ${res.recommendedZone1}%, Z2 ${res.recommendedZone2}%`, ok);
+    if (ok) showToast(`Rekomendasi ${state.ml.algorithm.toUpperCase()} Berhasil Diterapkan ke Ruangan!`, "success");
+    else showToast("MQTT belum terhubung ke broker!", "error");
   }
 
   // ── Helper Toast ──────────────────────────────────────────────────────────────
@@ -647,15 +1050,17 @@
 
   // ── Emergency Stop ────────────────────────────────────────────────────────────
   function emergencyStop() {
-    setAcPower(false);
-    setLightZone1(20);
-    setLightZone2(20);
-    addAuditLog("SAFETY", "Emergency Override", "Shutdown Kompresor AC & Redupkan Lampu ke 20%");
-    showToast("EMERGENCY OVERRIDE DIAKTIFKAN: Kompresor AC dimatikan demi keselamatan!", "error");
+    setAcPower(false, true);
+    renderLightZoneUi(1, 20);
+    renderLightZoneUi(2, 20);
+    renderLightPowerUi(true);
+    const okLamp = window.SmartroomControl ? window.SmartroomControl.sendLampBrightness(20, 20, { source: "dashboard" }) : false;
+    addAuditLog("SAFETY", "Emergency Override", "Shutdown AC & Redupkan Lampu ke 20%", okLamp);
+    showToast("EMERGENCY OVERRIDE DIAKTIFKAN: AC dimatikan & lampu diredupkan ke 20%!", "error");
   }
 
   // ── Audit Log System ──────────────────────────────────────────────────────────
-  function addAuditLog(mode, target, val) {
+  function addAuditLog(mode, target, val, ok = true) {
     const now = new Date();
     const timeStr = now.toTimeString().split(" ")[0];
     const item = {
@@ -664,7 +1069,8 @@
       mode: mode,
       target: target,
       value: val,
-      status: "Terkirim (MQTT)"
+      status: ok ? "Terkirim (MQTT)" : "Gagal (MQTT Offline)",
+      ok: !!ok
     };
     state.auditLog.unshift(item);
     if (state.auditLog.length > 8) state.auditLog.pop();
@@ -674,26 +1080,68 @@
   function renderAuditLogTable() {
     const tbody = document.getElementById("audit-log-tbody");
     if (!tbody) return;
-    tbody.innerHTML = state.auditLog.map(row => `
+    tbody.innerHTML = state.auditLog.map(row => {
+      const badgeCls = row.ok === false
+        ? "bg-rose-50 text-rose-700 border-rose-200"
+        : "bg-emerald-50 text-emerald-700 border-emerald-200";
+      return `
       <tr class="hover:bg-slate-50/80 transition-colors">
         <td class="py-2 px-3 font-mono text-slate-500">${row.time}</td>
         <td class="py-2 px-3 font-bold text-slate-800">${row.mode}</td>
         <td class="py-2 px-3 font-medium text-slate-700">${row.target}</td>
         <td class="py-2 px-3 font-mono font-semibold text-teal-800">${row.value}</td>
         <td class="py-2 px-3">
-          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${badgeCls}">
             ${row.status}
           </span>
         </td>
       </tr>
-    `).join("");
+    `;
+    }).join("");
   }
 
-  // ── MQTT Command Publisher ────────────────────────────────────────────────────
-  function publishActuatorCommand(subtopic, value) {
-    const topic = `livinglab/control/${subtopic}`;
-    if (window.mqttManager && typeof window.mqttManager.publish === "function") {
-      window.mqttManager.publish(topic, value);
+  // ── Sync Hardware Feedback dari MQTT Smartroom ────────────────────────────────
+  function syncHardwareFeedback() {
+    const brokerStatus = window.liveData?.status?.broker || "connecting";
+    const mqttEl = document.getElementById("exp-mqtt-status");
+    if (mqttEl) {
+      if (brokerStatus === "online") {
+        mqttEl.textContent = "Terhubung (Online)";
+        mqttEl.className = "text-emerald-700 font-bold";
+      } else if (brokerStatus === "offline") {
+        mqttEl.textContent = "Terputus (Offline)";
+        mqttEl.className = "text-rose-700 font-bold";
+      } else {
+        mqttEl.textContent = "Menghubungkan...";
+        mqttEl.className = "text-amber-700 font-bold";
+      }
+    }
+
+    const ac = window.liveData?.smartroom?.ac;
+    if (ac && ac.lastSeen) {
+      const fanLbl = window.SmartroomControl ? window.SmartroomControl.numberToFanLabel(ac.fan_speed).toUpperCase() : ac.fan_speed;
+      setEl("ac-hw-feedback", `Aktual: ${ac.ac_state || "--"} · ${ac.ac_temp ?? "--"}°C · ${ac.ac_fan_mode || "--"} · Fan ${fanLbl} · ${ac.ac_mode || "MANUAL"}`);
+      if (!state.userAcTouched) {
+        if (ac.ac_state) renderAcPowerUi(ac.ac_state === "ON");
+        if (ac.ac_temp) renderAcSetpointUi(ac.ac_temp);
+        if (ac.fan_speed && window.SmartroomControl) renderAcFanUi(window.SmartroomControl.numberToFanLabel(ac.fan_speed));
+        if (ac.ac_fan_mode) renderAcModeUi(String(ac.ac_fan_mode).toLowerCase());
+      }
+    } else if (brokerStatus === "online") {
+      setEl("ac-hw-feedback", "MQTT Terhubung · Menunggu telemetri AC...");
+    } else if (brokerStatus === "offline") {
+      setEl("ac-hw-feedback", "MQTT Terputus (cek bridge.py port 9002)");
+    } else {
+      setEl("ac-hw-feedback", "Menghubungkan ke broker MQTT...");
+    }
+
+    const lamp = window.liveData?.smartroom?.lamp;
+    if (lamp && lamp.lastSeen && !state.userLampTouched) {
+      const b1 = parseInt(lamp.brightness1 ?? 0, 10);
+      const b2 = parseInt(lamp.brightness2 ?? 0, 10);
+      renderLightZoneUi(1, b1);
+      renderLightZoneUi(2, b2);
+      renderLightPowerUi(b1 > 0 || b2 > 0);
     }
   }
 
@@ -881,7 +1329,13 @@
   function updateParetoChart() {
     if (!charts.pareto) return;
     const res = state.ml.lastRunResults;
-    charts.pareto.data.datasets[2].data = [{ x: res.energySavingsPct, y: res.predictedPpd }];
+    if (res.paretoChart) {
+      if (res.paretoChart.dominated?.length) charts.pareto.data.datasets[0].data = res.paretoChart.dominated;
+      if (res.paretoChart.pareto?.length) charts.pareto.data.datasets[1].data = res.paretoChart.pareto;
+      charts.pareto.data.datasets[2].data = res.paretoChart.selected || [{ x: res.energySavingsPct, y: res.predictedPpd }];
+    } else {
+      charts.pareto.data.datasets[2].data = [{ x: res.energySavingsPct, y: res.predictedPpd }];
+    }
     charts.pareto.update();
   }
 
@@ -948,22 +1402,42 @@
   // ── Public API ────────────────────────────────────────────────────────────────
   window.ExperimentService = {
     start() {
-      setMode("manual");
-      setAcSetpoint(24.0);
-      setLightZone1(55);
-      setLightZone2(70);
+      loadStoredSchedules();
+      setMode("manual", false);
+      renderAcPowerUi(true);
+      renderAcSetpointUi(24);
+      renderAcFanUi("med");
+      renderAcModeUi("cool");
+      renderLightZoneUi(1, 55);
+      renderLightZoneUi(2, 70);
+      renderLightPowerUi(true);
       setMlAlgorithm("mopso");
       initCharts();
+      renderScheduleTable();
       renderAuditLogTable();
       syncLiveData();
-      setInterval(syncLiveData, 4000);
+      syncHardwareFeedback();
+      window.addEventListener("bems:mqtt-status", syncHardwareFeedback);
+      window.addEventListener("bems:smartroom-ac-update", syncHardwareFeedback);
+      window.addEventListener("bems:smartroom-lamp-update", syncHardwareFeedback);
+      setInterval(() => {
+        syncLiveData();
+        syncHardwareFeedback();
+      }, 4000);
     },
     setMode,
+    runAdaptiveCycle,
+    addScheduleEntry,
+    deleteScheduleEntry,
+    applyScheduleEntry,
+    evaluateScheduleNow,
     setAcPower,
     setAcSetpoint,
     adjustAcSetpoint,
     setAcFan,
     setAcMode,
+    toggleAcSwing,
+    toggleAcTurbo,
     setLightPower,
     setLightZone1,
     setLightZone2,

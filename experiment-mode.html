@@ -68,9 +68,9 @@
           </div>
 
           <div class="flex items-center gap-3 text-xs text-slate-500 font-mono">
-            <span>Broker MQTT: <strong class="text-slate-800">128.199.206.166</strong></span>
+            <span>Broker MQTT: <strong id="exp-mqtt-status" class="text-amber-700">Menghubungkan...</strong></span>
             <span>·</span>
-            <span>Database: <strong class="text-slate-800">iotlabun_sbms (Ch-1 &amp; Ch-3)</strong></span>
+            <span>Controller: <strong class="text-slate-800">smartroom/ac &amp; smartroom/lamp</strong></span>
           </div>
         </div>
       </section>
@@ -153,10 +153,10 @@
 
             <!-- Stepper Buttons -->
             <div class="flex items-center gap-2">
-              <button onclick="window.ExperimentService.adjustAcSetpoint(-0.5)" class="w-12 h-12 rounded-xl bg-white border border-slate-300 hover:border-blue-400 hover:bg-blue-50/50 text-slate-700 font-bold text-xl flex items-center justify-center shadow-2xs active:scale-95 transition-all" title="Turunkan 0.5 °C">
+              <button onclick="window.ExperimentService.adjustAcSetpoint(-1)" class="w-12 h-12 rounded-xl bg-white border border-slate-300 hover:border-blue-400 hover:bg-blue-50/50 text-slate-700 font-bold text-xl flex items-center justify-center shadow-2xs active:scale-95 transition-all" title="Turunkan 1 °C">
                 −
               </button>
-              <button onclick="window.ExperimentService.adjustAcSetpoint(+0.5)" class="w-12 h-12 rounded-xl bg-white border border-slate-300 hover:border-blue-400 hover:bg-blue-50/50 text-slate-700 font-bold text-xl flex items-center justify-center shadow-2xs active:scale-95 transition-all" title="Naikkan 0.5 °C">
+              <button onclick="window.ExperimentService.adjustAcSetpoint(+1)" class="w-12 h-12 rounded-xl bg-white border border-slate-300 hover:border-blue-400 hover:bg-blue-50/50 text-slate-700 font-bold text-xl flex items-center justify-center shadow-2xs active:scale-95 transition-all" title="Naikkan 1 °C">
                 +
               </button>
             </div>
@@ -165,11 +165,11 @@
           <!-- Slider Setpoint Rentang Halus -->
           <div>
             <div class="flex justify-between text-xs text-slate-500 font-mono mb-1.5">
-              <span>16.0 °C (Min)</span>
-              <span class="font-bold text-blue-900">Slider Presisi: <strong id="ac-setpoint-val">24.0 °C</strong></span>
-              <span>30.0 °C (Max)</span>
+              <span>16 °C (Min)</span>
+              <span class="font-bold text-blue-900">Target Setpoint: <strong id="ac-setpoint-val">24 °C</strong></span>
+              <span>30 °C (Max)</span>
             </div>
-            <input type="range" min="16.0" max="30.0" step="0.5" value="24.0" oninput="window.ExperimentService.setAcSetpoint(this.value)" class="w-full accent-blue-600 cursor-pointer h-2 bg-slate-200 rounded-lg" />
+            <input type="range" id="ac-setpoint-slider" min="16" max="30" step="1" value="24" oninput="window.ExperimentService.setAcSetpoint(this.value, false)" onchange="window.ExperimentService.setAcSetpoint(this.value, true)" class="w-full accent-blue-600 cursor-pointer h-2 bg-slate-200 rounded-lg" />
           </div>
 
           <!-- Fan Speed & AC Operating Mode -->
@@ -177,12 +177,11 @@
             <!-- Fan Speed -->
             <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
               <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-2 font-mono">Kecepatan Fan Blower</label>
-              <div class="grid grid-cols-5 gap-1 text-center">
-                <button onclick="window.ExperimentService.setAcFan('quiet')" data-fan="quiet" class="ac-fan-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">Quiet</button>
-                <button onclick="window.ExperimentService.setAcFan('low')" data-fan="low" class="ac-fan-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">Low</button>
-                <button onclick="window.ExperimentService.setAcFan('med')" data-fan="med" class="ac-fan-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">Med</button>
-                <button onclick="window.ExperimentService.setAcFan('high')" data-fan="high" class="ac-fan-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">High</button>
-                <button onclick="window.ExperimentService.setAcFan('auto')" data-fan="auto" class="ac-fan-btn px-2.5 py-1 text-xs font-bold rounded-lg bg-teal-800 text-white shadow-2xs">Auto</button>
+              <div class="grid grid-cols-4 gap-1 text-center">
+                <button onclick="window.ExperimentService.setAcFan('low')" data-fan="low" class="ac-fan-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">Low (1)</button>
+                <button onclick="window.ExperimentService.setAcFan('med')" data-fan="med" class="ac-fan-btn px-2.5 py-1 text-xs font-bold rounded-lg bg-teal-800 text-white shadow-2xs">Med (2)</button>
+                <button onclick="window.ExperimentService.setAcFan('high')" data-fan="high" class="ac-fan-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">High (3)</button>
+                <button onclick="window.ExperimentService.setAcFan('auto')" data-fan="auto" class="ac-fan-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">Auto (4)</button>
               </div>
             </div>
 
@@ -196,6 +195,15 @@
                 <button onclick="window.ExperimentService.setAcMode('auto')" data-mode="auto" class="ac-mode-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">Auto</button>
               </div>
             </div>
+          </div>
+
+          <!-- Swing & Turbo Quick Actions -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex items-center gap-2">
+              <button id="btn-ac-swing" onclick="window.ExperimentService.toggleAcSwing()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition-colors cursor-pointer">Swing Toggle</button>
+              <button id="btn-ac-turbo" onclick="window.ExperimentService.toggleAcTurbo()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition-colors cursor-pointer">Turbo Mode</button>
+            </div>
+            <span id="ac-hw-feedback" class="text-[11px] font-mono text-slate-500">Status Hardware: Menunggu MQTT...</span>
           </div>
         </div>
 
@@ -243,7 +251,7 @@
                 <span id="light-z1-val" class="px-2 py-0.5 rounded font-bold bg-amber-100 text-amber-900">55%</span>
               </div>
             </div>
-            <input type="range" id="light-z1-slider" min="0" max="100" step="1" value="55" oninput="window.ExperimentService.setLightZone1(this.value)" class="w-full accent-amber-600 cursor-pointer h-2 bg-slate-200 rounded-lg" />
+            <input type="range" id="light-z1-slider" min="0" max="100" step="1" value="55" oninput="window.ExperimentService.setLightZone1(this.value, false)" onchange="window.ExperimentService.setLightZone1(this.value, true)" class="w-full accent-amber-600 cursor-pointer h-2 bg-slate-200 rounded-lg" />
             <p class="text-[11px] text-amber-800/90 leading-relaxed">
               Otomatis sinkron dengan radiasi matahari jendela barat untuk menghemat listrik tanpa mengurangi standar 480 Lux.
             </p>
@@ -262,7 +270,7 @@
                 <span id="light-z2-val" class="px-2 py-0.5 rounded font-bold bg-blue-100 text-blue-900">70%</span>
               </div>
             </div>
-            <input type="range" id="light-z2-slider" min="0" max="100" step="1" value="70" oninput="window.ExperimentService.setLightZone2(this.value)" class="w-full accent-blue-600 cursor-pointer h-2 bg-slate-200 rounded-lg" />
+            <input type="range" id="light-z2-slider" min="0" max="100" step="1" value="70" oninput="window.ExperimentService.setLightZone2(this.value, false)" onchange="window.ExperimentService.setLightZone2(this.value, true)" class="w-full accent-blue-600 cursor-pointer h-2 bg-slate-200 rounded-lg" />
             <p class="text-[11px] text-blue-800/90 leading-relaxed">
               Area dalam membutuhkan fluks pencahayaan stabil untuk kenyamanan bekerja di depan layar monitor komputer.
             </p>
@@ -338,40 +346,48 @@
             <div>
               <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
                 <span class="w-3 h-3 rounded-full bg-emerald-600"></span>
-                Adaptive Closed-Loop Feedback
+                Adaptive Closed-Loop Feedback (ISO 7730 PMV + Daylight Harvesting)
               </h3>
-              <p class="text-xs text-slate-500">Sistem terus membaca umpan balik sensor suhu ruangan SHT31, model kenyamanan PMV ISO 7730, dan sensor lux meja kerja secara otonom.</p>
+              <p class="text-xs text-slate-500">Sistem membaca suhu ruangan aktual, model Fanger PMV/PPD ISO 7730, sensor lux, dan okupansi kamera untuk menghitung aksi kendali otonom.</p>
             </div>
-            <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Interval Loop: 30 Detik</span>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Loop: 30 Detik</span>
+              <button onclick="window.ExperimentService.runAdaptiveCycle(true)" class="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-xs cursor-pointer transition-all">Jalankan Siklus Adaptif Sekarang</button>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
             <div class="p-4 rounded-xl bg-emerald-50/50 border border-emerald-200/80 space-y-2">
-              <strong class="text-emerald-950 font-bold block">PMV Thermal Comfort Target</strong>
-              <p class="text-emerald-800 leading-relaxed">Target PMV is locked at nominal neutral comfort (-0.5 to +0.5)."font-mono text-emerald-900">-0.5 s/d +0.5</strong> (Kategori Kenyamanan Internasional). Setpoint AC dinaikkan saat cuaca dingin dan diturunkan saat beban panas bertambah.</p>
+              <strong class="text-emerald-950 font-bold block">Fanger PMV Thermal Comfort (ISO 7730)</strong>
+              <p class="text-emerald-800 leading-relaxed">Target PMV dikunci pada pita netral <strong class="font-mono text-emerald-900">-0.5 s/d +0.5</strong>. Setpoint AC disesuaikan otomatis berdasarkan PMV &amp; PPD aktual.</p>
               <div class="pt-2 border-t border-emerald-200/60 flex justify-between font-mono">
-                <span>Deadband Toleransi:</span>
-                <strong class="text-emerald-900">&plusmn; 0.5 °C</strong>
+                <span>PMV / PPD Aktual:</span>
+                <strong id="adaptive-live-pmv" class="text-emerald-900">-- PMV (--%)</strong>
               </div>
             </div>
 
             <div class="p-4 rounded-xl bg-amber-50/50 border border-amber-200/80 space-y-2">
               <strong class="text-amber-950 font-bold block">Daylight Harvesting Closed-Loop</strong>
-              <p class="text-amber-800 leading-relaxed">Sensor LX1–LX4 terus memantau fluks cahaya. Saat matahari siang bersinar terang dari jendela barat, PWM Zona 1 otomatis dipangkas hingga 30% untuk efisiensi listrik.</p>
+              <p class="text-amber-800 leading-relaxed">Kontrol proporsional menghitung PWM Zona 1 &amp; Zona 2 berdasarkan kontribusi cahaya matahari terhadap target SNI 480 Lux.</p>
               <div class="pt-2 border-t border-amber-200/60 flex justify-between font-mono">
-                <span>Target Iluminansi:</span>
-                <strong class="text-amber-900">480 Lux</strong>
+                <span>Target Z1 / Z2:</span>
+                <strong id="adaptive-live-lux" class="text-amber-900">--% / --%</strong>
               </div>
             </div>
 
             <div class="p-4 rounded-xl bg-blue-50/50 border border-blue-200/80 space-y-2">
               <strong class="text-blue-950 font-bold block">Dynamic AI Occupancy Response</strong>
-              <p class="text-blue-800 leading-relaxed">Raspberry Pi Edge camera vision tracks real-time occupant counts, automatically triggering eco-standby during vacancy.</p>
+              <p class="text-blue-800 leading-relaxed">Kamera Smartroom memantau jumlah penghuni. Jika ruangan kosong (0 orang), mode eco-standby (27°C / 0%) diaktifkan.</p>
               <div class="pt-2 border-t border-blue-200/60 flex justify-between font-mono">
                 <span>Occupancy Status:</span>
-                <strong class="text-blue-900">3 Orang Aktif</strong>
+                <strong id="adaptive-live-occ" class="text-blue-900">-- Orang</strong>
               </div>
             </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+            <span id="adaptive-live-reason" class="text-slate-700">Menunggu kalkulasi siklus adaptif...</span>
+            <span class="text-emerald-800 font-bold">Rekomendasi Loop: <strong id="adaptive-live-cmd">AC --°C · Z1 --% · Z2 --%</strong></span>
           </div>
         </div>
 
@@ -385,7 +401,10 @@
               </h3>
               <p class="text-xs text-slate-500">Atur kapan AC dan lampu menyala/mati berdasarkan rentang waktu. Klik tombol + untuk menambah jadwal baru.</p>
             </div>
-            <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-purple-50 text-purple-700 border border-purple-200">Profil: Senin – Jumat</span>
+            <div class="flex items-center gap-2">
+              <span id="sched-active-status" class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-purple-50 text-purple-700 border border-purple-200">Evaluasi Jadwal...</span>
+              <button onclick="window.ExperimentService.evaluateScheduleNow(true)" class="px-3 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold cursor-pointer transition-all">Terapkan Jadwal Aktif</button>
+            </div>
           </div>
 
           <!-- ── Form Add New Schedule ── -->
@@ -438,7 +457,7 @@
                 </div>
                 <div class="flex items-center gap-1.5">
                   <label class="text-[10px] text-slate-500 font-mono whitespace-nowrap">Setpoint:</label>
-                  <input id="sched-ac-sp" type="number" min="20" max="28" step="0.5" value="24.0" class="w-full px-2 py-1 text-xs rounded border border-blue-200 bg-blue-50 text-blue-900 font-mono focus:outline-none focus:border-blue-500" />
+                  <input id="sched-ac-sp" type="number" min="16" max="30" step="1" value="24" class="w-full px-2 py-1 text-xs rounded border border-blue-200 bg-blue-50 text-blue-900 font-mono focus:outline-none focus:border-blue-500" />
                   <span class="text-[10px] text-slate-500">°C</span>
                 </div>
               </div>
@@ -818,7 +837,7 @@
           <p class="font-medium text-slate-600">BEMS Living Lab · Departemen Teknik Elektro FT UNS</p>
           <p class="text-[11px] text-slate-400 mt-0.5">Multi-Strategy Smart Room Control System (Manual, Adaptive, Scheduled, AI Optimized) — BEMS Living Lab.</p>
         </div>
-        <p class="font-mono text-right text-[11px]">MQTT Control Topic: <span class="font-semibold text-slate-600">livinglab/control/#</span> · Edge Gateway: <span class="font-semibold text-slate-600">Raspberry Pi</span></p>
+        <p class="font-mono text-right text-[11px]">MQTT Control Topic: <span class="font-semibold text-slate-600">smartroom/ac/* · smartroom/lamp/*</span> · Edge Gateway: <span class="font-semibold text-slate-600">Raspberry Pi</span></p>
       </footer>
 
     </main>
@@ -826,15 +845,16 @@
 </div>
 
 <!-- Scripts -->
-<script src="assets/js/config/app-config.js"></script>
+<script src="assets/js/config/app-config.js?v=21"></script>
 <script src="assets/js/core/session.js"></script>
 <script src="assets/js/core/api-client.js"></script>
 <script src="assets/js/mock/page-data.js"></script>
 <script src="assets/js/services/page-data-service.js"></script>
 <script src="assets/js/services/export-service.js?v=17"></script>
 <script src="assets/js/components/layout.js?v=17"></script>
-<script src="assets/js/core/mqtt-client.js"></script>
-<script src="assets/js/services/experiment-service.js"></script>
+<script src="assets/js/core/mqtt-client.js?v=22"></script>
+<script src="assets/js/core/optimization-engine.js?v=22"></script>
+<script src="assets/js/services/experiment-service.js?v=22"></script>
 <script src="assets/js/pages/page-init.js"></script>
 
 <script>

@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Rangkuman Kontrol, Algoritma Optimasi &amp; Prediksi — BEMS Living Lab FT UNS</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 15mm 14mm 15mm 14mm;
+      @bottom-right {
+        content: "Halaman " counter(page);
+        font-size: 8pt;
+        color: #64748b;
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      color: #1e293b;
+      line-height: 1.44;
+      font-size: 9.2pt;
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+    }
+
+    .page-break {
+      page-break-after: always;
+      break-after: page;
+    }
+    .no-break {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    /* Cover */
+    .cover {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 93vh;
+      padding: 28px 22px 22px 22px;
+      border: 3px double #0f766e;
+      border-radius: 8px;
+      page-break-after: always;
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 55%, #f0fdfa 100%);
+    }
+    .cover-top {
+      text-align: center;
+      border-bottom: 2px solid #0f766e;
+      padding-bottom: 14px;
+    }
+    .cover-inst {
+      font-size: 11pt;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: #0f172a;
+      margin: 0;
+    }
+    .cover-dept {
+      font-size: 9.5pt;
+      font-weight: 600;
+      color: #475569;
+      margin-top: 4px;
+    }
+    .cover-mid {
+      text-align: center;
+      margin: auto 0;
+      padding: 18px 12px;
+    }
+    .cover-badge {
+      display: inline-block;
+      background: #ccfbf1;
+      color: #0f766e;
+      border: 1px solid #99f6e4;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 8.5pt;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .cover-title {
+      font-size: 20pt;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.25;
+      margin: 0 0 12px 0;
+    }
+    .cover-sub {
+      font-size: 10.5pt;
+      color: #475569;
+      max-width: 90%;
+      margin: 0 auto 20px auto;
+    }
+    .cover-grid {
+      display: table;
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      text-align: left;
+    }
+    .cover-cell {
+      display: table-cell;
+      width: 33.33%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      vertical-align: top;
+    }
+    .cover-cell strong {
+      display: block;
+      color: #0f766e;
+      font-size: 8.5pt;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+    .cover-cell span {
+      font-size: 8.5pt;
+      color: #334155;
+    }
+    .cover-foot {
+      border-top: 1px solid #cbd5e1;
+      padding-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 8.5pt;
+      color: #64748b;
+    }
+
+    /* Headings */
+    h1 {
+      font-size: 14pt;
+      font-weight: 800;
+      color: #0f172a;
+      border-bottom: 2px solid #0f766e;
+      padding-bottom: 5px;
+      margin: 0 0 10px 0;
+    }
+    h2 {
+      font-size: 11pt;
+      font-weight: 700;
+      color: #0f766e;
+      margin: 14px 0 6px 0;
+    }
+    h3 {
+      font-size: 9.8pt;
+      font-weight: 700;
+      color: #1e293b;
+      margin: 10px 0 4px 0;
+    }
+    p {
+      margin: 4px 0 8px 0;
+    }
+    ul, ol {
+      margin: 4px 0 8px 18px;
+      padding: 0;
+    }
+    li {
+      margin-bottom: 3px;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0 10px 0;
+      font-size: 8.3pt;
+    }
+    th {
+      background: #0f766e;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+      padding: 5px 7px;
+      border: 1px solid #0f766e;
+    }
+    td {
+      padding: 4.5px 7px;
+      border: 1px solid #cbd5e1;
+      vertical-align: top;
+    }
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    /* Callouts & Formula boxes */
+    .box {
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #0f766e;
+      background: #f8fafc;
+      padding: 8px 11px;
+      border-radius: 4px;
+      margin: 8px 0 10px 0;
+    }
+    .box-amber {
+      border-left-color: #d97706;
+      background: #fffbeb;
+    }
+    .box-blue {
+      border-left-color: #1d4ed8;
+      background: #eff6ff;
+    }
+    .formula {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 8.4pt;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 7px 10px;
+      border-radius: 5px;
+      margin: 5px 0 8px 0;
+      white-space: pre-wrap;
+      line-height: 1.45;
+    }
+    code {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 8.4pt;
+      background: #f1f5f9;
+      color: #0f766e;
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 7.8pt;
+      font-weight: 700;
+      font-family: 'Consolas', monospace;
+    }
+    .badge-teal { background: #ccfbf1; color: #0f766e; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-purple { background: #f3e8ff; color: #6b21a8; }
+  </style>
+</head>
+<body>
+
+  <!-- COVER PAGE -->
+  <section class="cover">
+    <div class="cover-top">
+      <p class="cover-inst">Building Energy Management System (BEMS) — Living Lab</p>
+      <p class="cover-dept">Departemen Teknik Elektro &amp; Mekatronika · Fakultas Teknik Universitas Sebelas Maret (FT UNS)</p>
+    </div>
+
+    <div class="cover-mid">
+      <div class="cover-badge">Dokumentasi Teknis Terpadu</div>
+      <h1 class="cover-title" style="border:none;">Rangkuman Sistem Kontrol, Algoritma Optimasi &amp; Prediksi Beban</h1>
+      <p class="cover-sub">
+        Panduan komprehensif arsitektur aktuasi MQTT Smartroom (AC &amp; Lampu), perbedaan fungsi algoritma pada menu <strong>Control</strong> vs <strong>Intelligence</strong>, serta perumusan matematis seluruh model kontrol, optimasi multi-objektif, dan peramalan deret waktu.
+      </p>
+
+      <div class="cover-grid">
+        <div class="cover-cell">
+          <strong>1. Menu Control</strong>
+          <span><code>ac-control.html</code>, <code>lighting-control.html</code>, &amp; <code>experiment-mode.html</code> (4 Mode Operasi + 5 Algoritma AI).</span>
+        </div>
+        <div class="cover-cell">
+          <strong>2. Menu Intelligence</strong>
+          <span><code>moga.html</code>, <code>mopso.html</code> (Optimasi Multi-Objektif &amp; Hybrid Subsistem), serta <code>prediction.html</code> (6 Model Forecasting).</span>
+        </div>
+        <div class="cover-cell">
+          <strong>3. Infrastruktur Real-Time</strong>
+          <span>MQTT Broker <code>128.199.206.166:1883</code> via WebSocket Bridge <code>:9002</code>, MySQL <code>api_energy.php</code>, dan PostgreSQL <code>bems_db</code>.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="cover-foot">
+      <span>Proyek: <code>bems-dashboard</code></span>
+      <span>Standar Acuan: ISO 7730 (PMV/PPD) · ASHRAE 55 · SNI 03-6197</span>
+      <span>Diperbarui: Desember 2026</span>
+    </div>
+  </section>
+
+  <!-- HALAMAN 2: PERBEDAAN CONTROL VS INTELLIGENCE & ARSITEKTUR KONTROL -->
+  <h1>1. Perbedaan Halaman Control vs Intelligence</h1>
+  <p>
+    Meskipun menu <strong>Control</strong> dan <strong>Intelligence</strong> sama-sama menggunakan mesin komputasi dari <code>optimization-engine.js</code> (<code>window.BemsOptEngine</code>) serta mengirim perintah ke aktuator yang sama, keduanya memiliki tujuan operasional, ruang keputusan, dan kedalaman analisis yang berbeda.
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:18%;">Aspek</th>
+        <th style="width:41%;">Menu Control (<code>experiment-mode.html</code>, <code>ac-control.html</code>, <code>lighting-control.html</code>)</th>
+        <th style="width:41%;">Menu Intelligence (<code>moga.html</code>, <code>mopso.html</code>, <code>prediction.html</code>)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Tujuan Utama</strong></td>
+        <td><strong>Eksekusi &amp; eksperimen kontrol langsung</strong> terhadap unit AC 2 PK dan 4 lampu LED (2 zona) melalui 4 strategi operasi ruangan.</td>
+        <td><strong>Analisis ilmiah mendalam</strong>: eksplorasi kurva Pareto front multi-objektif, komposisi algoritma per subsistem, serta peramalan beban masa depan.</td>
+      </tr>
+      <tr>
+        <td><strong>Halaman Terkait</strong></td>
+        <td>
+          • <code>ac-control.html</code>: Monitoring HVAC + kontrol manual AC.<br>
+          • <code>lighting-control.html</code>: Monitoring 5 parameter Lux + kontrol manual Lampu.<br>
+          • <code>experiment-mode.html</code>: Pusat 4 mode kontrol.
+        </td>
+        <td>
+          • <code>moga.html</code>: Analisis NSGA-II &amp; komposisi subsistem.<br>
+          • <code>mopso.html</code>: Analisis MOPSO &amp; konvergensi swarm.<br>
+          • <code>prediction.html</code>: Peramalan 24 jam &amp; 7 hari (6 model).
+        </td>
+      </tr>
+      <tr>
+        <td><strong>Algoritma yang Digunakan</strong></td>
+        <td>
+          • <strong>Mode 1</strong>: Manual (tanpa loop AI).<br>
+          • <strong>Mode 2</strong>: Adaptive Closed-Loop (Fanger PMV ISO 7730 + Daylight Harvesting).<br>
+          • <strong>Mode 3</strong>: Scheduled Operation + Vacant Rule.<br>
+          • <strong>Mode 4</strong>: 5 algoritma untuk 1 kebijakan siap-pakai (<strong>MOPSO, MOGA, PPO Deep RL, LSTM-MPC, Sugeno Fuzzy</strong>).
+        </td>
+        <td>
+          • <strong>MOGA/MOPSO</strong>: 4 mode kombinasi subsistem (<em>All MOGA</em>, <em>All MOPSO</em>, <em>AC:MOGA + Lamp:MOPSO</em>, <em>AC:MOPSO + Lamp:MOGA</em>) + backend Python <code>optimizer.py</code>.<br>
+          • <strong>Prediction</strong>: 6 model time-series (<strong>Seasonal Naive, SARIMA, Random Forest, XGBoost, 1D-CNN, LSTM</strong>).
+        </td>
+      </tr>
+      <tr>
+        <td><strong>Parameter Tuning User</strong></td>
+        <td>Bobot <em>Trade-off</em> tunggal <strong>&alpha; &isin; [0, 1]</strong> (0 = prioritas nyaman, 1 = hemat ekstrem) atau kontrol langsung setpoint/PWM.</td>
+        <td>Pemilihan metode AC &amp; Lampu secara terpisah, pemilihan kandidat Pareto (<em>Eco</em>, <em>Knee</em>, <em>Comfort</em>), dan horizon prediksi (<code>24h</code>/<code>7d</code>).</td>
+      </tr>
+      <tr>
+        <td><strong>Metrik Evaluasi</strong></td>
+        <td>Respon suhu dinamis, estimasi penghematan (%), PMV/PPD, dan <em>Audit Log</em> pengiriman perintah MQTT.</td>
+        <td>Pareto Front, <em>Hypervolume</em>, <em>Spacing Metric</em>, <em>Generational Distance</em>, <em>Breakdown kWh/hari</em>, serta metrik prediksi <strong>R&sup2;, MAPE, RMSE</strong>.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>2. Arsitektur Komunikasi &amp; Kontrol Perangkat Keras (MQTT Smartroom)</h2>
+  <p>
+    Seluruh kontrol aktuasi di browser dikirim melalui koneksi WebSocket MQTT (<code>ws://&lt;host&gt;:9002</code>) yang diteruskan oleh <code>bridge.py</code> ke broker TCP <code>128.199.206.166:1883</code> menggunakan helper bersama <code>window.SmartroomControl</code> di <code>assets/js/core/mqtt-client.js</code>.
+  </p>
+
+  <div class="box no-break">
+    <strong>Protokol Topik &amp; Payload Aktuator Smartroom Living Lab:</strong>
+    <ul>
+      <li><strong>AC Mode</strong> (<code>smartroom/ac/mode</code>): <code>{"mode": "MANUAL"}</code> atau <code>{"mode": "ADAPTIVE"}</code>.</li>
+      <li><strong>AC Control</strong> (<code>smartroom/ac/control</code>):
+        <ul>
+          <li>Power ON/OFF: <code>{"command":"POWER_ON"|"POWER_OFF", "action":..., "temperature":16..30, "fan_speed":1..4, "set_rh":50, "mode":"COOL"|"DRY"|"FAN"|"AUTO", "ac_state":"ON"|"OFF", "power":"ON"|"OFF"}</code>.</li>
+          <li>Set Parameter / Fitur: <code>command</code> = <code>"SET"</code>, <code>"SWING_TOGGLE"</code>, atau <code>"TURBO"</code>. Pemetaan Fan: <code>1=Low/Quiet</code>, <code>2=Med</code>, <code>3=High</code>, <code>4=Auto</code>.</li>
+        </ul>
+      </li>
+      <li><strong>AC Feedback Real-Time</strong>: <code>smartroom/ac/status</code>, <code>smartroom/ac/sensors</code>, dan <code>smartroom/ac/connection</code>.</li>
+      <li><strong>Lamp Mode</strong> (<code>smartroom/lamp/mode</code>): <code>{"mode": "MANUAL"}</code> atau <code>{"mode": "ADAPTIVE"}</code>.</li>
+      <li><strong>Lamp Control</strong> (<code>smartroom/lamp/control</code>): <code>{"brightness1": 0..100, "brightness2": 0..100, "source": "dashboard"|"adaptive"}</code>.</li>
+      <li><strong>Lamp Feedback Real-Time</strong>: <code>smartroom/lamp/sensors</code> (berisi <code>lux1..lux3</code>, <code>lux_avg</code>, <code>brightness1</code>, <code>brightness2</code>).</li>
+    </ul>
+  </div>
+
+  <div class="page-break"></div>
+
+  <!-- HALAMAN 3: DETAIL 4 MODE KONTROL & MODEL FISIKA -->
+  <h1>2. Rangkuman 4 Mode Kontrol (Menu Control)</h1>
+
+  <h2>Mode 1 — Manual Control</h2>
+  <p>
+    Operator mengendalikan aktuator secara langsung tanpa intervensi algoritma otomasi. Saat berpindah ke mode ini, timer otomatis Adaptive &amp; Scheduling dihentikan dan topik mode diset ke <code>MANUAL</code>. Tersedia pada <code>experiment-mode.html</code> (konsol terpadu + Swing/Turbo + Apply Setting), <code>ac-control.html</code>, dan <code>lighting-control.html</code>.
+  </p>
+
+  <h2>Mode 2 — Adaptive Closed-Loop (ISO 7730 + Daylight Harvesting)</h2>
+  <p>
+    Fungsi <code>computeAdaptiveStep(ctx, opts)</code> mengevaluasi kondisi ruangan setiap siklus berdasarkan pembacaan suhu indoor (<code>T_in</code>), kelembapan (<code>RH</code>), iluminansi outdoor (<code>Lux_out</code>), dan jumlah penghuni (<code>headcount</code>):
+  </p>
+  <div class="formula">1. Jika headcount == 0 (ruang kosong): Eco-Standby -> T_set = 27°C, Fan = 1 (Low), PWM_Z1 = 0%, PWM_Z2 = 0%.
+2. Evaluasi PMV Fanger (ISO 7730) pada kecepatan udara v_a = 0.25 m/s:
+   - Jika PMV > +0.5  (terlalu hangat): T_set diturunkan proporsional ΔT = max(1, round((PMV - 0.1)*2)), clamp [20, 26]°C.
+   - Jika PMV &lt; -0.5  (terlalu dingin): T_set dinaikkan proporsional ΔT = max(1, round((-0.1 - PMV)*2)), clamp [23, 27]°C.
+   - Jika -0.5 ≤ PMV ≤ +0.5: pertahankan setpoint dalam pita nyaman [22, 26]°C.
+3. Daylight Harvesting Proporsional (Target E_target = 480 Lux):
+   E_day_Z1 = min(250, 0.08 * Lux_out)    |  E_day_Z2 = min(80, 0.025 * Lux_out)
+   PWM_Z1 = clamp(round(((480 - E_day_Z1) / 300) * 100), 15, 100)
+   PWM_Z2 = clamp(round(((480 - E_day_Z2) / 350) * 100), 25, 100)</div>
+
+  <h2>Mode 3 — Scheduled Operation (Penjadwalan Waktu + Vacant Rule)</h2>
+  <p>
+    Menjalankan profil operasional berbasis waktu WIB (<code>Asia/Jakarta</code>) dan hari (<em>Senin–Jumat</em>, <em>Senin–Sabtu</em>, <em>Sabtu–Minggu</em>, <em>Setiap Hari</em>). Jadwal yang ditambahkan/dihapus tersimpan persisten pada <code>localStorage</code> (<code>bems_schedules_v1</code>) dan mendukung rentang waktu lintas tengah malam (misal <code>17:00–07:30</code>). Bila <strong>Vacant Space Rule</strong> aktif dan kamera mendeteksi <code>person_count == 0</code> selama &ge; 15 menit (<code>no_person_elapsed &ge; 900 s</code>), sistem otomatis melakukan <em>setback</em> AC ke <code>27°C</code> dan meredupkan lampu ke <code>20%</code>.
+  </p>
+
+  <h2>Mode 4 — Machine Learning / AI Engine (5 Algoritma di Control)</h2>
+  <p>
+    Semua 5 algoritma di Mode 4 menerima konteks sensor live dan bobot <em>trade-off</em> <strong>&alpha; &isin; [0, 1]</strong> melalui fungsi terpadu <code>runExperimentAlgorithm(algoKey, ctx, { alpha })</code>:
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:18%;">Algoritma</th>
+        <th style="width:22%;">Kelas / Implementasi</th>
+        <th style="width:60%;">Mekanisme &amp; Rumus Matematis Inti</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>MOPSO</strong></td>
+        <td><code>MOPSOEngine</code></td>
+        <td>Swarm 40 partikel, 36 iterasi, <code>w=0.72</code>, <code>c1=c2=1.49</code>. Memelihara arsip eksternal non-dominated Pareto, memilih solusi layak (<code>|PMV|&le;0.7</code>, <code>Lux&ge;320</code>) dengan skor terendah <code>S = &alpha;&middot;E_norm + (1-&alpha;)&middot;D_norm</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>MOGA / NSGA-II</strong></td>
+        <td><code>NSGA2Engine</code></td>
+        <td>Populasi 40 individu, 36 generasi. Menggunakan <em>Fast Non-Dominated Sorting</em>, <em>Crowding Distance</em>, seleksi turnamen, crossover SBX (<code>p_c=0.85</code>), dan mutasi polinomial (<code>p_m=0.08</code>).</td>
+      </tr>
+      <tr>
+        <td><strong>Deep RL (PPO)</strong></td>
+        <td><code>PPOEngine</code></td>
+        <td><em>Proximal Policy Optimization</em> kontinu (28 epoch &times; 16 rollout): kebijakan Gaussian <code>&pi;_&theta;(a|s) = N(&mu;, &sigma;)</code>, fungsi reward <code>R = -(&alpha;&middot;E/E_base + (1-&alpha;)&middot;D/100 + penalty)</code>, estimasi advantage <code>&Acirc; = R - V(s)</code>, dan pembaruan gradien <em>clipped surrogate</em> <code>clip(r, 1-&epsilon;, 1+&epsilon;)</code> (<code>&epsilon;=0.2</code>).</td>
+      </tr>
+      <tr>
+        <td><strong>LSTM-MPC</strong></td>
+        <td><code>LSTMMPCController</code></td>
+        <td><em>Receding-Horizon Model Predictive Control</em> (<code>H=6</code> langkah &times; 5 menit = 30 menit). Memprediksi evolusi suhu RC <code>T(k+1) = T(k) + (&Delta;t/&tau;_th)(T_eq - T(k))</code> dengan <code>&tau;_th=22 mnt</code> serta meminimalkan biaya kuadratik <code>J</code> dengan penalti <em>slew-rate</em> <code>&lambda;&middot;(T_set - T_prev)&sup2;</code> (anti <em>short-cycling</em>).</td>
+      </tr>
+      <tr>
+        <td><strong>Fuzzy Logic</strong></td>
+        <td><code>SugenoFuzzyEngine</code></td>
+        <td>Sistem Inferensi Fuzzy <strong>Takagi-Sugeno</strong>: fungsi keanggotaan Gaussian <code>&mu;(x)=exp(-(x-c)&sup2;/2&sigma;&sup2;)</code> untuk deviasi suhu netral tropis <code>e_T = T_in - T_neutral</code> (5 aturan termal), iluminansi outdoor (3 aturan daylight), dan okupansi, dengan defuzzifikasi rata-rata terbobot.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- HALAMAN 4: OPTIMASI MULTI-OBJEKTIF DI INTELLIGENCE (MOGA & MOPSO) -->
+  <h1 style="page-break-before: auto;">3. Algoritma Optimasi Multi-Objektif (Menu Intelligence)</h1>
+  <p>
+    Halaman <code>moga.html</code> dan <code>mopso.html</code> (serta backend Python <code>optimizer.py</code> pada endpoint <code>/api/optimize</code>) menyelesaikan masalah optimasi 2-objektif atas 4 variabel keputusan:
+    <code>X = [ T_set (&deg;C), PWM_Z1 (%), PWM_Z2 (%), FanSpeed &isin; {1, 2, 3} ]</code>.
+  </p>
+
+  <h2>3.1 Model Fisika Empiris &amp; Kenyamanan ISO 7730</h2>
+  <div class="formula">1. Daya AC (kW) — Regresi PZEM Channel 1 (P_rated = 1.55 kW):
+   P_ac(T_set, T_out, Fan) = 1.55 &times; (1 - 0.06&middot;(T_set - 24)) &times; (1 + 0.03&middot;max(0, T_out - 30)) &times; (1 + (Fan - 2)&middot;0.015)
+
+2. Daya Lampu (kW) — 4 Fixture LED 70 W (Total 280 W, 2 Zona):
+   P_lamp(PWM_Z1, PWM_Z2) = (140 &times; PWM_Z1/100 + 140 &times; PWM_Z2/100) / 1000
+
+3. Suhu Indoor Steady-State (&deg;C):
+   T_in = T_set + (0.3 + 0.02&middot;max(0, T_out - 28)) &times; (1 - (Fan - 1)&middot;0.15)
+
+4. Fanger PMV &amp; PPD (ISO 7730, met = 1.1, clo = 0.5, T_r = T_in + 0.5):
+   p_a = (RH/100) &times; exp(16.6536 - 4030.183 / (T_in + 235)) &times; 1000   [Pa]
+   PMV = (0.303&middot;exp(-0.036&middot;M) + 0.028) &times; L_thermal(T_in, T_r, p_a, v_a, t_cl)   &isin; [-3, +3]
+   PPD = 100 - 95 &times; exp(-0.03353&middot;PMV&#8308; - 0.2179&middot;PMV&sup2;)   [%]
+
+5. Iluminansi Meja Kerja (Lux) — Gabungan Artifisial + Daylight:
+   E_desk = ((300&middot;PWM_Z1/100 + min(250, 0.08&middot;Lux_out)) + (350&middot;PWM_Z2/100 + min(80, 0.025&middot;Lux_out))) / 2</div>
+
+  <h2>3.2 Fungsi Objektif, Kendala &amp; 4 Komposisi Subsistem</h2>
+  <div class="box-blue box no-break">
+    <strong>Dua Fungsi Objektif (Minimasi Simultan):</strong>
+    <ul>
+      <li><code>min f1(X) = P_ac + P_lamp</code> (Total daya listrik dalam kW; baseline acuan = <code>[24&deg;C, 100%, 100%, Fan 2]</code>).</li>
+      <li><code>min f2(X) = 0.7 &times; PPD + 0.3 &times; (|E_desk - 480| / 480 &times; 100)</code> (Indeks ketidaknyamanan gabungan 70% termal + 30% visual).</li>
+      <li><strong>Kendala Kelayakan (Constraint Handling)</strong>: suhu ruang <code>23–26.5&deg;C</code>, <code>|PMV| &le; 0.7</code> (ISO 7730 Kategori B), dan <code>350 &le; E_desk &le; 600 Lux</code> (SNI 03-6197).</li>
+    </ul>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:24%;">Mode Komposisi</th>
+        <th style="width:20%;">Subsistem AC</th>
+        <th style="width:20%;">Subsistem Lampu</th>
+        <th style="width:36%;">Mekanisme Eksekusi</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>All MOGA (NSGA-II)</strong></td>
+        <td>NSGA-II</td>
+        <td>NSGA-II</td>
+        <td>Optimasi simultan 4 variabel menggunakan seleksi peringkat non-dominan dan crowding distance.</td>
+      </tr>
+      <tr>
+        <td><strong>All MOPSO</strong></td>
+        <td>MOPSO</td>
+        <td>MOPSO</td>
+        <td>Optimasi simultan 4 variabel menggunakan update kecepatan partikel menuju <code>pBest</code> &amp; <code>gBest</code> dari arsip Pareto.</td>
+      </tr>
+      <tr>
+        <td><strong>Hybrid AC:MOGA + Lamp:MOPSO</strong></td>
+        <td>NSGA-II</td>
+        <td>MOPSO</td>
+        <td>Dekomposisi 2-fase: Fase 1 optimasi <code>[T_set, Fan]</code> dengan NSGA-II; Fase 2 optimasi <code>[PWM_Z1, PWM_Z2]</code> dengan MOPSO.</td>
+      </tr>
+      <tr>
+        <td><strong>Hybrid AC:MOPSO + Lamp:MOGA</strong></td>
+        <td>MOPSO</td>
+        <td>NSGA-II</td>
+        <td>Dekomposisi 2-fase terbalik: Fase 1 optimasi AC dengan MOPSO; Fase 2 optimasi pencahayaan dengan NSGA-II.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>
+    <strong>Pemilihan Solusi di Pareto Front:</strong> Sistem mengektrak 3 titik representatif: <strong>Solusi A (Eco Saver)</strong> dengan energi terendah di antara kandidat layak, <strong>Solusi B (Knee Point)</strong> dengan jarak Euclid minimum terhadap titik utopia ternormalisasi <code>(0, 0)</code> pada himpunan solusi layak ISO 7730 &amp; SNI, dan <strong>Solusi C (Ultra Comfort)</strong> dengan <code>f2</code> terendah. Metrik kualitas diukur dengan <em>Hypervolume 2D</em> dan <em>Spacing Metric</em>.
+  </p>
+
+  <div class="page-break"></div>
+
+  <!-- HALAMAN 5: ALGORITMA PREDIKSI & KESIMPULAN -->
+  <h1>4. Enam Algoritma Prediksi Beban &amp; Cuaca (<code>prediction.html</code>)</h1>
+  <p>
+    Modul prediksi di <code>assets/js/services/prediction-service.js</code> mengambil data historis aktual 3 submeter dari MySQL (<code>api_energy.php?action=history</code> untuk <code>id_kwh=1,2,3</code>) serta kondisi cuaca live dari MQTT stasiun <code>nnzn-weather</code>. Seluruh 6 model dilatih pada jendela historis <strong>72 jam</strong> dan dievaluasi secara real-time pada horizon <strong>24 jam</strong> (per jam, kW) maupun <strong>7 hari</strong> (agregasi harian, kWh/hari).
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:17%;">Model</th>
+        <th style="width:14%;">Kategori</th>
+        <th style="width:69%;">Formulasi Matematis &amp; Fitur Masukan</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Seasonal Naive</strong></td>
+        <td>Baseline</td>
+        <td>Replikasi musiman langsung 24 jam sebelumnya:<br><code>y_hat[t] = y[t - 24]</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>SARIMA</strong><br><code>(1,0,1)(1,1,0)₂₄</code></td>
+        <td>Statistical</td>
+        <td>Differencing musiman 24 jam + AR(1) yang diestimasi dengan regresi lag &phi;<sub>1</sub> + koreksi galat MA(1):<br><code>y_hat[t] = y[t-24] + &phi;₁&middot;(y_hat[t-1] - y[t-25]) + &theta;₁&middot;&epsilon;[t-1]</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Random Forest</strong></td>
+        <td>Ensemble ML</td>
+        <td><em>Bootstrap Aggregating</em> 25 pohon regresi (<em>decision stumps</em> minimasi SSE) pada vektor fitur <code>[sin(2&pi;h/24), cos(2&pi;h/24), T_out, Solar, isWorkHour, lag1, lag24]</code>, hasil prediksi dirata-ratakan antar pohon.</td>
+      </tr>
+      <tr>
+        <td><strong>XGBoost</strong></td>
+        <td>Boosting ML</td>
+        <td><em>Gradient Boosted Trees</em> aditif 15 iterasi dengan <em>learning rate</em> <code>&eta; = 0.25</code>. Setiap pohon mempelajari residu negatif <code>r_m = y - F_{m-1}(x)</code> hingga konvergen: <code>F_M(x) = &mu;_0 + &Sigma; &eta;&middot;h_m(x)</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>1D-CNN</strong></td>
+        <td>Deep Learning</td>
+        <td>Konvolusi temporal kausal ukuran kernel-3 pada lag musiman <code>c_1 = ReLU(0.55&middot;y[t-24] + 0.30&middot;y[t-25] + 0.15&middot;y[t-26])</code> + kanal eksogen cuaca <code>c_2</code>, diikuti lapisan baca linear <strong>Ridge Regression</strong> <code>W = (XᵀX + &lambda;I)&#8315;&sup1;Xᵀy</code> (<code>&lambda;=0.20</code>).</td>
+      </tr>
+      <tr>
+        <td><strong>LSTM</strong></td>
+        <td>Deep Learning</td>
+        <td>Sel rekuren gerbang lengkap: <em>Forget gate</em> <code>f_t</code>, <em>Input gate</em> <code>i_t</code>, kandidat sel <code>g_t = tanh(&middot;)</code>, pembaruan memori <code>c_t = f_t&odot;c_{t-1} + i_t&odot;g_t</code>, dan <em>Output gate</em> <code>h_t = o_t&odot;tanh(c_t)</code> dengan readout <strong>Ridge Regression</strong> (<code>&lambda;=0.15</code>).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>4.1 Metrik Evaluasi Backtest Real-Time</h2>
+  <p>
+    Setiap kali inferensi dijalankan atau model dipilih, seluruh 6 model dievaluasi ulang pada jendela validasi 24 jam (<code>y_true</code> vs <code>y_pred</code>) untuk memperbarui KPI dan tabel benchmark secara dinamis:
+  </p>
+  <div class="formula">RMSE = sqrt( (1/N) &Sigma; (y_i - y_hat_i)&sup2; )   [kW]
+MAPE = (100/N) &Sigma; |y_i - y_hat_i| / max(0.2, y_i)   [%]
+R&sup2;   = 1 - ( &Sigma;(y_i - y_hat_i)&sup2; / &Sigma;(y_i - y_mean)&sup2; )</div>
+
+  <div class="page-break"></div>
+
+  <h2>5. Ringkasan Peta File Penting di Proyek</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:34%;">File</th>
+        <th style="width:66%;">Peran Utama dalam Sistem Kontrol, Optimasi &amp; Prediksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>assets/js/core/mqtt-client.js</code></td>
+        <td>Koneksi WebSocket MQTT, sinkronisasi <code>window.liveData</code> (SHT31, NNZN, Camera, Smartroom AC/Lamp), serta helper bersama <code>window.SmartroomControl</code>.</td>
+      </tr>
+      <tr>
+        <td><code>assets/js/core/optimization-engine.js</code></td>
+        <td>Model fisika empiris, Fanger PMV/PPD, <code>computeAdaptiveStep</code>, <code>NSGA2Engine</code>, <code>MOPSOEngine</code>, <code>PPOEngine</code>, <code>LSTMMPCController</code>, <code>SugenoFuzzyEngine</code>.</td>
+      </tr>
+      <tr>
+        <td><code>assets/js/services/experiment-service.js</code></td>
+        <td>Logika 4 mode operasi di <code>experiment-mode.html</code> (Manual, Adaptive, Scheduling + <code>localStorage</code>, ML/AI) + audit log.</td>
+      </tr>
+      <tr>
+        <td><code>assets/js/services/ac-service.js</code> &amp; <code>lighting-service.js</code></td>
+        <td>Monitoring submeter PZEM &amp; sensor ruang + panel kontrol manual AC &amp; Lampu di <code>ac-control.html</code> dan <code>lighting-control.html</code>.</td>
+      </tr>
+      <tr>
+        <td><code>assets/js/services/moga-service.js</code> &amp; <code>mopso-service.js</code></td>
+        <td>Antarmuka optimasi multi-objektif &amp; komposisi subsistem (<code>moga.html</code>, <code>mopso.html</code>) dengan deploy MQTT ke Smartroom.</td>
+      </tr>
+      <tr>
+        <td><code>assets/js/services/prediction-service.js</code></td>
+        <td>Mesin peramalan 6 algoritma (<code>24h</code> &amp; <code>7d</code>) berbasis histori MySQL <code>api_energy.php</code> &amp; cuaca NNZN untuk <code>prediction.html</code>.</td>
+      </tr>
+      <tr>
+        <td><code>optimizer.py</code> &amp; <code>server.py</code></td>
+        <td>Backend Python web server (port <code>3001</code>), API optimasi <code>/api/optimize</code>, proxy kamera Smartroom, dan ekspor CSV PostgreSQL/MySQL.</td>
+      </tr>
+      <tr>
+        <td><code>bridge.py</code></td>
+        <td>Proxy WebSocket-to-TCP (port <code>9002</code> &rarr; <code>128.199.206.166:1883</code>) untuk komunikasi browser-ke-broker MQTT.</td>
+      </tr>
+    </tbody>
+  </table>
+
+</body>
+</html>

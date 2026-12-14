@@ -216,6 +216,57 @@
         </div>
       </section>
 
+      <!-- ── Manual Lighting Control Panel (Smartroom MQTT) ── -->
+      <section aria-label="Kontrol Manual Pencahayaan Smartroom" class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b border-slate-100">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            </div>
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Kontrol Lampu Manual (Smartroom MQTT)</h2>
+              <p class="text-xs text-slate-500">Atur kecerahan 2 zona lampu Living Lab secara manual via <code class="font-mono text-[11px] bg-slate-100 px-1 py-0.5 rounded">smartroom/lamp/control</code></p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="light-ctrl-hw-badge" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-100 text-slate-600 border border-slate-200">Status Lampu: Menunggu MQTT...</span>
+            <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+              <button id="light-ctrl-power-on" onclick="window.LightingService.setPower(true)" class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-amber-600 text-white shadow-xs transition-all cursor-pointer">ON</button>
+              <button id="light-ctrl-power-off" onclick="window.LightingService.setPower(false)" class="px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-500 hover:bg-slate-200 transition-all cursor-pointer">OFF</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-amber-50/40 p-3.5 rounded-xl border border-amber-200/80 space-y-2">
+            <div class="flex items-center justify-between text-xs font-mono">
+              <strong class="text-amber-950 font-sans">Zona 1 (Area Jendela)</strong>
+              <span id="light-ctrl-z1-val" class="px-2 py-0.5 rounded font-bold bg-amber-100 text-amber-900">0%</span>
+            </div>
+            <input type="range" id="light-ctrl-z1-slider" min="0" max="100" step="1" value="0" oninput="window.LightingService.previewZone(1, this.value)" onchange="window.LightingService.setZone(1, this.value)" class="w-full accent-amber-600 cursor-pointer h-2 bg-slate-200 rounded-lg" />
+          </div>
+          <div class="bg-blue-50/40 p-3.5 rounded-xl border border-blue-200/80 space-y-2">
+            <div class="flex items-center justify-between text-xs font-mono">
+              <strong class="text-blue-950 font-sans">Zona 2 (Area Dalam)</strong>
+              <span id="light-ctrl-z2-val" class="px-2 py-0.5 rounded font-bold bg-blue-100 text-blue-900">0%</span>
+            </div>
+            <input type="range" id="light-ctrl-z2-slider" min="0" max="100" step="1" value="0" oninput="window.LightingService.previewZone(2, this.value)" onchange="window.LightingService.setZone(2, this.value)" class="w-full accent-blue-600 cursor-pointer h-2 bg-slate-200 rounded-lg" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 mt-3 pt-3 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-bold text-slate-400 uppercase font-mono mr-1">Preset:</span>
+            <button onclick="window.LightingService.applyPreset(0, 0)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Padam (0/0)</button>
+            <button onclick="window.LightingService.applyPreset(40, 40)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Eco (40/40)</button>
+            <button onclick="window.LightingService.applyPreset(30, 75)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Daylight (30/75)</button>
+            <button onclick="window.LightingService.applyPreset(70, 75)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Kuliah (70/75)</button>
+            <button onclick="window.LightingService.applyPreset(100, 100)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Max (100/100)</button>
+          </div>
+          <span id="light-ctrl-feedback" class="text-xs font-mono text-slate-500">Siap mengirim perintah manual ke Smartroom Lampu.</span>
+        </div>
+      </section>
+
       <!-- ── Tabel Referensi & Matriks 5 Parameter Iluminansi (BEMS Standards) ── -->
       <section aria-label="Tabel Referensi 5 Parameter Iluminansi" class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
@@ -685,15 +736,15 @@
 </div>
 
 <!-- Scripts -->
-<script src="assets/js/config/app-config.js"></script>
+<script src="assets/js/config/app-config.js?v=21"></script>
 <script src="assets/js/core/session.js"></script>
 <script src="assets/js/core/api-client.js"></script>
 <script src="assets/js/mock/page-data.js"></script>
 <script src="assets/js/services/page-data-service.js"></script>
 <script src="assets/js/services/export-service.js?v=17"></script>
 <script src="assets/js/components/layout.js?v=17"></script>
-<script src="assets/js/core/mqtt-client.js"></script>
-<script src="assets/js/services/lighting-service.js"></script>
+<script src="assets/js/core/mqtt-client.js?v=21"></script>
+<script src="assets/js/services/lighting-service.js?v=21"></script>
 <script src="assets/js/pages/page-init.js"></script>
 
 <script>

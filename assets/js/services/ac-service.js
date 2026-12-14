@@ -650,6 +650,78 @@
     }
   }
 
+  // ── Manual AC Control (Smartroom MQTT) ────────────────────────────────────────
+  const acCtrlState = {
+    power: true,
+    temp: 24,
+    fan: "med",
+    mode: "cool",
+    userTouched: false
+  };
+
+  function setAcCtrlFeedback(msg, ok = true) {
+    const el = document.getElementById("ac-ctrl-feedback");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = `font-mono text-xs ${ok ? "text-emerald-700 font-semibold" : "text-rose-700 font-semibold"}`;
+  }
+
+  function renderAcControlUi() {
+    const btnOn = document.getElementById("ac-ctrl-power-on");
+    const btnOff = document.getElementById("ac-ctrl-power-off");
+    if (btnOn && btnOff) {
+      btnOn.className = acCtrlState.power
+        ? "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white shadow-xs transition-all cursor-pointer"
+        : "px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-500 hover:bg-slate-200 transition-all cursor-pointer";
+      btnOff.className = !acCtrlState.power
+        ? "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-rose-600 text-white shadow-xs transition-all cursor-pointer"
+        : "px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-500 hover:bg-slate-200 transition-all cursor-pointer";
+    }
+    setEl("ac-ctrl-temp-val", String(acCtrlState.temp));
+    document.querySelectorAll(".ac-ctrl-fan-btn").forEach(btn => {
+      const active = btn.getAttribute("data-ac-fan") === acCtrlState.fan;
+      btn.className = active
+        ? "ac-ctrl-fan-btn px-2 py-1.5 text-xs font-bold rounded-lg bg-teal-800 text-white shadow-xs cursor-pointer"
+        : "ac-ctrl-fan-btn px-2 py-1.5 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer";
+    });
+    document.querySelectorAll(".ac-ctrl-mode-btn").forEach(btn => {
+      const active = btn.getAttribute("data-ac-mode") === acCtrlState.mode;
+      btn.className = active
+        ? "ac-ctrl-mode-btn px-2 py-1 text-xs font-bold rounded-lg bg-teal-800 text-white shadow-xs cursor-pointer"
+        : "ac-ctrl-mode-btn px-2 py-1 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer";
+    });
+  }
+
+  function syncAcSmartroomFeedback() {
+    const ac = window.liveData?.smartroom?.ac;
+    const badge = document.getElementById("ac-ctrl-hw-badge");
+    const brokerStatus = window.liveData?.status?.broker || "connecting";
+    if (!ac || !ac.lastSeen) {
+      if (badge) {
+        badge.textContent = brokerStatus === "online"
+          ? "MQTT Terhubung · Menunggu telemetri AC..."
+          : brokerStatus === "offline"
+          ? "MQTT Terputus (cek bridge.py)"
+          : "Menghubungkan MQTT...";
+      }
+      return;
+    }
+    if (badge) {
+      const fanLbl = window.SmartroomControl ? window.SmartroomControl.numberToFanLabel(ac.fan_speed).toUpperCase() : ac.fan_speed;
+      badge.textContent = `Aktual: ${ac.ac_state || "--"} · ${ac.ac_temp ?? "--"}°C · ${ac.ac_fan_mode || "--"} · Fan ${fanLbl} · ${ac.ac_mode || "MANUAL"}`;
+      badge.className = ac.ac_state === "ON"
+        ? "px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200"
+        : "px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-100 text-slate-700 border border-slate-200";
+    }
+    if (!acCtrlState.userTouched) {
+      if (ac.ac_state) acCtrlState.power = ac.ac_state === "ON";
+      if (ac.ac_temp) acCtrlState.temp = Math.round(parseFloat(ac.ac_temp));
+      if (ac.fan_speed && window.SmartroomControl) acCtrlState.fan = window.SmartroomControl.numberToFanLabel(ac.fan_speed);
+      if (ac.ac_fan_mode) acCtrlState.mode = String(ac.ac_fan_mode).toLowerCase();
+      renderAcControlUi();
+    }
+  }
+
   // ── Public API & Start ────────────────────────────────────────────────────────
   window.AcService = {
     start: function () {
@@ -657,6 +729,10 @@
       isPolling = true;
       initAcCharts();
       fetchLiveAcData();
+      renderAcControlUi();
+      syncAcSmartroomFeedback();
+      window.addEventListener("bems:mqtt-status", syncAcSmartroomFeedback);
+      window.addEventListener("bems:smartroom-ac-update", syncAcSmartroomFeedback);
       pollTimer = setInterval(fetchLiveAcData, POLL_INTERVAL);
     },
     stop: function () {
@@ -672,6 +748,49 @@
     },
     exportCSV: function () {
       exportAcCSV();
+    },
+    setPower: function (on) {
+      acCtrlState.userTouched = true;
+      acCtrlState.power = !!on;
+      renderAcControlUi();
+      const ok = window.SmartroomControl
+        ? window.SmartroomControl.sendAcPower(acCtrlState.power, { temperature: acCtrlState.temp, fan: acCtrlState.fan, mode: acCtrlState.mode })
+        : false;
+      setAcCtrlFeedback(ok ? `Perintah AC ${on ? "ON" : "OFF"} terkirim ke MQTT.` : "Gagal: MQTT belum terhubung ke broker.", ok);
+    },
+    adjustTemp: function (delta) {
+      acCtrlState.userTouched = true;
+      acCtrlState.temp = Math.max(16, Math.min(30, acCtrlState.temp + delta));
+      renderAcControlUi();
+      const ok = window.SmartroomControl
+        ? window.SmartroomControl.sendAcSettings({ temperature: acCtrlState.temp, fan: acCtrlState.fan, mode: acCtrlState.mode, power: acCtrlState.power })
+        : false;
+      setAcCtrlFeedback(ok ? `Setpoint ${acCtrlState.temp}°C terkirim ke MQTT.` : "Gagal: MQTT belum terhubung ke broker.", ok);
+    },
+    setFan: function (fan) {
+      acCtrlState.userTouched = true;
+      acCtrlState.fan = fan;
+      renderAcControlUi();
+      const ok = window.SmartroomControl
+        ? window.SmartroomControl.sendAcSettings({ temperature: acCtrlState.temp, fan: acCtrlState.fan, mode: acCtrlState.mode, power: acCtrlState.power })
+        : false;
+      setAcCtrlFeedback(ok ? `Fan ${fan.toUpperCase()} terkirim ke MQTT.` : "Gagal: MQTT belum terhubung ke broker.", ok);
+    },
+    setMode: function (mode) {
+      acCtrlState.userTouched = true;
+      acCtrlState.mode = mode;
+      renderAcControlUi();
+      const ok = window.SmartroomControl
+        ? window.SmartroomControl.sendAcSettings({ temperature: acCtrlState.temp, fan: acCtrlState.fan, mode: acCtrlState.mode, power: acCtrlState.power })
+        : false;
+      setAcCtrlFeedback(ok ? `Mode ${mode.toUpperCase()} terkirim ke MQTT.` : "Gagal: MQTT belum terhubung ke broker.", ok);
+    },
+    sendAction: function (actionCmd) {
+      acCtrlState.userTouched = true;
+      const ok = window.SmartroomControl
+        ? window.SmartroomControl.sendAcAction(actionCmd, { temperature: acCtrlState.temp, fan: acCtrlState.fan, mode: acCtrlState.mode, power: acCtrlState.power })
+        : false;
+      setAcCtrlFeedback(ok ? `Perintah ${actionCmd} terkirim ke MQTT.` : "Gagal: MQTT belum terhubung ke broker.", ok);
     }
   };
 

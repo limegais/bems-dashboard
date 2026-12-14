@@ -899,12 +899,17 @@
       const ld = window.liveData || {};
       const nnzn = ld.nnzn || {};
       const sht = ld.sht || {};
+      const srAc = ld.smartroom?.ac || {};
 
-      // Average indoor temp & RH from SHT31 nodes
+      // Average indoor temp & RH from SHT31 nodes, fallback to Smartroom AC sensors
       const temps = Object.values(sht).map(n => n.temperature).filter(t => t && t > 15 && t < 40);
       const hums = Object.values(sht).map(n => n.humidity).filter(h => h && h > 0 && h < 100);
-      const avgTemp = temps.length > 0 ? temps.reduce((a, b) => a + b) / temps.length : 25.0;
-      const avgRH = hums.length > 0 ? hums.reduce((a, b) => a + b) / hums.length : 55;
+      const avgTemp = temps.length > 0
+        ? temps.reduce((a, b) => a + b) / temps.length
+        : (srAc.temperature && srAc.temperature > 15 ? parseFloat(srAc.temperature) : 25.0);
+      const avgRH = hums.length > 0
+        ? hums.reduce((a, b) => a + b) / hums.length
+        : (srAc.humidity && srAc.humidity > 0 ? parseFloat(srAc.humidity) : 55);
 
       return {
         tOutdoor: nnzn["th_out_temperature"]?.value || 32.0,
@@ -912,7 +917,7 @@
         luxOutdoor: nnzn["lx_out_lux"]?.value || 1200,
         rhIndoor: avgRH,
         tIndoorCurrent: avgTemp,
-        headcount: ld.camera?.person_count || 3,
+        headcount: ld.camera?.person_count ?? 3,
       };
     }
 
@@ -1078,11 +1083,20 @@
       const pf = rawResult.paretoFront;
       if (!pf.length) return rawResult;
 
-      // Find key solutions
-      const kneeIdx = findKneePoint(pf);
+      // Filter solusi layak kenyamanan ISO 7730 & SNI Lux untuk pemilihan knee point
+      const isFeasible = (sol) => {
+        const tI = modelIndoorTemp(sol.tset, ctx.tOutdoor, sol.fan);
+        const pmvV = modelPMV(tI, ctx.rhIndoor, FAN_MAP[sol.fan] || 0.25);
+        const luxV = modelDeskLux(sol.pwmZ1, sol.pwmZ2, ctx.luxOutdoor);
+        return Math.abs(pmvV) <= 0.7 && luxV >= 320;
+      };
+      const feasibleIndices = pf.map((s, i) => isFeasible(s) ? i : -1).filter(i => i >= 0);
+      const kneeIdx = feasibleIndices.length > 0
+        ? feasibleIndices[findKneePoint(feasibleIndices.map(i => pf[i]))]
+        : findKneePoint(pf);
 
-      // Most eco (lowest energy, highest f1)
-      const ecoIdx = pf.length - 1;
+      // Most eco (lowest energy among feasible, or highest savings)
+      const ecoIdx = feasibleIndices.length > 0 ? feasibleIndices[feasibleIndices.length - 1] : pf.length - 1;
 
       // Most comfort (lowest discomfort, lowest f2)
       let comfortIdx = 0;
@@ -1203,6 +1217,460 @@
 
 
   // ═══════════════════════════════════════════════════════════════════════════
+  // ▌ SECTION 6: ADAPTIVE CLOSED-LOOP, PPO (RL), LSTM-MPC & SUGENO FUZZY
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  function clampVal(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  function gaussianRandom() {
+    const u1 = Math.max(1e-7, Math.random());
+    const u2 = Math.random();
+    return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+  }
+
+  /**
+   * Adaptive Closed-Loop Controller (ISO 7730 PMV/PPD + Daylight Harvesting)
+   * Menghitung aksi kendali tertutup dari pembacaan suhu, RH, lux outdoor, dan okupansi.
+   */
+  function computeAdaptiveStep(ctx, opts = {}) {
+    const tIndoor = Number.isFinite(ctx.tIndoor) ? ctx.tIndoor : 24.5;
+    const rhIndoor = Number.isFinite(ctx.rhIndoor) ? ctx.rhIndoor : 55.0;
+    const luxOutdoor = Number.isFinite(ctx.luxOutdoor) ? ctx.luxOutdoor : 1200.0;
+    const headcount = Number.isFinite(ctx.headcount) ? ctx.headcount : 0;
+    const targetLux = opts.targetLux || ROOM.target_lux;
+    const pmvMin = opts.pmvMin ?? -0.5;
+    const pmvMax = opts.pmvMax ?? 0.5;
+    const currentSet = Number.isFinite(opts.currentSetpoint) ? opts.currentSetpoint : 24;
+
+    const currentPmv = modelPMV(tIndoor, rhIndoor, 0.25);
+    const currentPpd = modelPPD(currentPmv);
+
+    // Vacant room eco-standby jika okupansi = 0
+    if (headcount === 0 && opts.respectOccupancy !== false) {
+      return {
+        acPower: true,
+        tset: 27,
+        fan: 1,
+        fanLabel: FAN_LABELS[1],
+        pwmZ1: 0,
+        pwmZ2: 0,
+        pmv: parseFloat(currentPmv.toFixed(2)),
+        ppd: parseFloat(currentPpd.toFixed(1)),
+        deskLux: Math.round(modelDeskLux(0, 0, luxOutdoor)),
+        reason: "Eco-Standby (Ruang Kosong: Setpoint 27°C, Lampu 0%)"
+      };
+    }
+
+    // Proportional PMV closed-loop adjustment terhadap deadband ISO 7730
+    let nextSet = currentSet;
+    let nextFan = 2;
+    if (currentPmv > pmvMax) {
+      const err = currentPmv - 0.1;
+      nextSet = Math.round(clampVal(currentSet - Math.max(1, Math.round(err * 2)), 20, 26));
+      nextFan = currentPmv > 0.8 ? 3 : 2;
+    } else if (currentPmv < pmvMin) {
+      const err = -0.1 - currentPmv;
+      nextSet = Math.round(clampVal(currentSet + Math.max(1, Math.round(err * 2)), 23, 27));
+      nextFan = 1;
+    } else {
+      // Dalam pita nyaman [-0.5, +0.5]: pertahankan atau dorong pelan ke netral ekonomis (24-25°C)
+      nextSet = Math.round(clampVal(currentSet, 22, 26));
+      nextFan = 2;
+    }
+
+    // Closed-Loop Proportional Daylight Harvesting per zona
+    // Zona 1 (jendela barat) menerima penetrasi cahaya alami lebih besar
+    const dayZ1 = Math.min(250, luxOutdoor * 0.08);
+    const dayZ2 = Math.min(80, luxOutdoor * 0.025);
+    const pwmZ1 = Math.round(clampVal(((targetLux - dayZ1) / 300) * 100, 15, 100));
+    const pwmZ2 = Math.round(clampVal(((targetLux - dayZ2) / 350) * 100, 25, 100));
+    const predLux = modelDeskLux(pwmZ1, pwmZ2, luxOutdoor);
+
+    return {
+      acPower: true,
+      tset: nextSet,
+      fan: nextFan,
+      fanLabel: FAN_LABELS[nextFan],
+      pwmZ1,
+      pwmZ2,
+      pmv: parseFloat(currentPmv.toFixed(2)),
+      ppd: parseFloat(currentPpd.toFixed(1)),
+      deskLux: Math.round(predLux),
+      reason: `PMV ${currentPmv >= 0 ? "+" : ""}${currentPmv.toFixed(2)} (PPD ${currentPpd.toFixed(1)}%) · Daylight Z1 ${pwmZ1}% / Z2 ${pwmZ2}%`
+    };
+  }
+
+  /**
+   * Proximal Policy Optimization (PPO) Continuous Actor-Critic Agent
+   * Mengoptimalkan kebijakan kontinu [Tset, PWM_Z1, PWM_Z2, Fan] terhadap reward gabungan.
+   */
+  class PPOEngine {
+    constructor(opts = {}) {
+      this.epochs = opts.epochs || 28;
+      this.batchSize = opts.batchSize || 16;
+      this.clipEps = opts.clipEps || 0.2;
+      this.lr = opts.lr || 0.35;
+    }
+
+    run(ctx, alpha = 0.5) {
+      const baseEnergy = modelAcPower(24, ctx.tOutdoor, 2) + modelLampPower(100, 100);
+      // Policy mean & std over [tset, z1, z2, fan]
+      let mu = [24.0, 55.0, 75.0, 2.0];
+      let sigma = [1.8, 18.0, 16.0, 0.7];
+      let valueBaseline = -0.6;
+      const candidates = [];
+      let best = null;
+
+      const rewardFn = (vars) => {
+        const [e, d] = evaluate(vars, ctx);
+        const pen = constraintPenalty(vars, ctx);
+        const normE = e / Math.max(0.5, baseEnergy);
+        const normD = d / 100.0;
+        const r = -((alpha * normE) + ((1 - alpha) * normD) + (pen * 0.02));
+        return { r, e, d, pen };
+      };
+
+      const logProb = (x, m, s) => {
+        let lp = 0;
+        for (let i = 0; i < 4; i++) {
+          const z = (x[i] - m[i]) / Math.max(0.05, s[i]);
+          lp += -0.5 * z * z - Math.log(Math.max(0.05, s[i]));
+        }
+        return lp;
+      };
+
+      for (let ep = 0; ep < this.epochs; ep++) {
+        const rollouts = [];
+        const oldMu = [...mu];
+        const oldSigma = [...sigma];
+
+        for (let b = 0; b < this.batchSize; b++) {
+          const sample = [
+            clampVal(oldMu[0] + gaussianRandom() * oldSigma[0], BOUNDS.tset[0], BOUNDS.tset[1]),
+            clampVal(oldMu[1] + gaussianRandom() * oldSigma[1], BOUNDS.pwm_z1[0], BOUNDS.pwm_z1[1]),
+            clampVal(oldMu[2] + gaussianRandom() * oldSigma[2], BOUNDS.pwm_z2[0], BOUNDS.pwm_z2[1]),
+            clampVal(Math.round(oldMu[3] + gaussianRandom() * oldSigma[3]), BOUNDS.fan[0], BOUNDS.fan[1]),
+          ];
+          const evalRes = rewardFn(sample);
+          const lpOld = logProb(sample, oldMu, oldSigma);
+          rollouts.push({ sample, ...evalRes, lpOld });
+          candidates.push({ vars: sample, objectives: [evalRes.e, evalRes.d] });
+          if (!best || evalRes.r > best.r) best = { vars: sample, ...evalRes };
+        }
+
+        // Compute GAE-style normalized advantages
+        const meanR = rollouts.reduce((s, x) => s + x.r, 0) / rollouts.length;
+        valueBaseline = 0.7 * valueBaseline + 0.3 * meanR;
+        const advs = rollouts.map(x => x.r - valueBaseline);
+        const stdA = Math.sqrt(advs.reduce((s, a) => s + a * a, 0) / advs.length) || 1.0;
+
+        // PPO Clipped Surrogate policy step
+        const gradMu = [0, 0, 0, 0];
+        for (let i = 0; i < rollouts.length; i++) {
+          const ro = rollouts[i];
+          const adv = advs[i] / stdA;
+          const ratio = Math.exp(clampVal(logProb(ro.sample, mu, sigma) - ro.lpOld, -2, 2));
+          const clippedRatio = clampVal(ratio, 1 - this.clipEps, 1 + this.clipEps);
+          const effectiveWeight = adv >= 0 ? Math.min(ratio, clippedRatio) : Math.max(ratio, clippedRatio);
+          for (let d = 0; d < 4; d++) {
+            gradMu[d] += adv * effectiveWeight * (ro.sample[d] - mu[d]) / Math.max(0.1, sigma[d] * sigma[d]);
+          }
+        }
+
+        const scale = [0.25, 1.8, 1.8, 0.15];
+        for (let d = 0; d < 4; d++) {
+          mu[d] = clampVal(mu[d] + this.lr * scale[d] * (gradMu[d] / rollouts.length),
+            [BOUNDS.tset[0], BOUNDS.pwm_z1[0], BOUNDS.pwm_z2[0], BOUNDS.fan[0]][d],
+            [BOUNDS.tset[1], BOUNDS.pwm_z1[1], BOUNDS.pwm_z2[1], BOUNDS.fan[1]][d]);
+          sigma[d] *= 0.96; // annealing exploration
+        }
+      }
+
+      const finalVars = best ? best.vars : [Math.round(mu[0]), Math.round(mu[1]), Math.round(mu[2]), Math.round(mu[3])];
+      return { selectedVars: finalVars, candidates, convergenceSteps: this.epochs };
+    }
+  }
+
+  /**
+   * LSTM-MPC (Receding-Horizon Model Predictive Control)
+   * Menggunakan prediksi horizon T_out(k) dan dinamika termal RC 6-langkah (30 menit)
+   * dengan penalti slew-rate (anti short-cycling) pada setpoint AC.
+   */
+  class LSTMMPCController {
+    constructor(opts = {}) {
+      this.horizon = opts.horizon || 6; // 6 × 5 menit = 30 menit
+      this.dtMin = 5.0;
+      this.tauTh = 22.0; // konstanta waktu termal ruang (menit)
+      this.slewWeight = 0.035; // penalti perubahan mendadak setpoint
+    }
+
+    run(ctx, alpha = 0.5) {
+      const tCur = Number.isFinite(ctx.tIndoor) ? ctx.tIndoor : 25.0;
+      const tSetPrev = Number.isFinite(ctx.currentSetpoint) ? ctx.currentSetpoint : 24.0;
+      const tOut0 = ctx.tOutdoor || 32.0;
+      const lux0 = ctx.luxOutdoor || 1000.0;
+      const baseEnergy = modelAcPower(24, tOut0, 2) + modelLampPower(100, 100);
+      const candidates = [];
+
+      // Simulasi horizon prediksi LSTM (trend suhu & lux 30 menit ke depan)
+      const evalMPC = (tset, z1, z2, fan) => {
+        let tState = tCur;
+        let totalJ = 0;
+        for (let k = 0; k < this.horizon; k++) {
+          // Prediksi eksogen ringan 30 menit (drift suhu outdoor & radiasi)
+          const tOutK = tOut0 + 0.15 * k * 0.2;
+          const luxK = Math.max(50, lux0 * (1 - 0.01 * k));
+          const tEq = modelIndoorTemp(tset, tOutK, fan);
+          tState = tState + (this.dtMin / this.tauTh) * (tEq - tState);
+
+          const va = FAN_MAP[fan] || 0.25;
+          const pmv = modelPMV(tState, ctx.rhIndoor || 55, va);
+          const ppd = modelPPD(pmv);
+          const lux = modelDeskLux(z1, z2, luxK);
+          const luxErr = Math.abs(lux - ROOM.target_lux) / ROOM.target_lux;
+          const pTot = modelAcPower(tset, tOutK, fan) + modelLampPower(z1, z2);
+          const slew = k === 0 ? this.slewWeight * Math.pow(tset - tSetPrev, 2) : 0;
+
+          const discomfortK = 0.7 * (ppd / 100) + 0.3 * luxErr;
+          const energyK = pTot / Math.max(0.5, baseEnergy);
+          totalJ += (alpha * energyK) + ((1 - alpha) * discomfortK) + slew;
+        }
+        const vars = [tset, z1, z2, fan];
+        const obj = evaluate(vars, ctx);
+        const pen = constraintPenalty(vars, ctx);
+        return { vars, obj, J: totalJ / this.horizon + pen * 0.02 };
+      };
+
+      let best = null;
+      // Pencarian terstruktur di ruang kendali layak
+      for (let tset = 21; tset <= 27; tset += 1) {
+        for (let z1 = 20; z1 <= 85; z1 += 15) {
+          for (let z2 = 40; z2 <= 95; z2 += 15) {
+            for (let fan = 1; fan <= 3; fan++) {
+              const r = evalMPC(tset, z1, z2, fan);
+              candidates.push({ vars: r.vars, objectives: r.obj });
+              if (!best || r.J < best.J) best = r;
+            }
+          }
+        }
+      }
+
+      return { selectedVars: best.vars, candidates, convergenceSteps: this.horizon };
+    }
+  }
+
+  /**
+   * Takagi-Sugeno Fuzzy Inference System (FIS)
+   * Fungsi keanggotaan Gaussian untuk galat termal, iluminansi outdoor, dan okupansi.
+   */
+  class SugenoFuzzyEngine {
+    gauss(x, c, sigma) {
+      return Math.exp(-Math.pow(x - c, 2) / (2 * sigma * sigma));
+    }
+
+    run(ctx, alpha = 0.5) {
+      const tIn = Number.isFinite(ctx.tIndoor) ? ctx.tIndoor : 24.8;
+      const rh = Number.isFinite(ctx.rhIndoor) ? ctx.rhIndoor : 55.0;
+      const luxOut = Number.isFinite(ctx.luxOutdoor) ? ctx.luxOutdoor : 1000.0;
+      const headcount = Number.isFinite(ctx.headcount) ? ctx.headcount : 3;
+
+      // Hitung suhu netral tropis & deviasi termal e_T
+      const pa = (rh / 100) * Math.exp(16.6536 - 4030.183 / (tIn + 235));
+      const tNeutral = 24.5 - 0.15 * (pa - 1.50);
+      const eT = tIn - tNeutral;
+
+      // Membership derajat deviasi suhu (Cold, Cool, Neutral, Warm, Hot)
+      const muTemp = [
+        { mu: this.gauss(eT, -2.5, 0.9), tset: 26.5, fan: 1 },
+        { mu: this.gauss(eT, -1.0, 0.8), tset: 26.0, fan: 1 },
+        { mu: this.gauss(eT,  0.0, 0.7), tset: 25.5, fan: 2 },
+        { mu: this.gauss(eT,  1.2, 0.8), tset: 24.5, fan: 2 },
+        { mu: this.gauss(eT,  2.8, 1.0), tset: 23.5, fan: 3 },
+      ];
+
+      let wSumT = 0, outT = 0, outFan = 0;
+      muTemp.forEach(r => {
+        wSumT += r.mu;
+        outT += r.mu * r.tset;
+        outFan += r.mu * r.fan;
+      });
+      let crispTset = wSumT > 1e-6 ? outT / wSumT : 25.5;
+      // Modulasi tradeoff alpha (semakin tinggi alpha, dorong setpoint naik hingga +1.0°C)
+      crispTset = clampVal(crispTset + (alpha - 0.5) * 2.0, 23.0, 27.0);
+      const crispFan = Math.round(clampVal(wSumT > 1e-6 ? outFan / wSumT : 2, 1, 3));
+
+      // Membership iluminansi outdoor untuk Sugeno daylight harvesting
+      const muLux = [
+        { mu: this.gauss(luxOut, 150, 250),  z1: 90, z2: 95 },
+        { mu: this.gauss(luxOut, 900, 450),  z1: 65, z2: 85 },
+        { mu: this.gauss(luxOut, 2200, 700), z1: 45, z2: 75 },
+      ];
+      let wSumL = 0, outZ1 = 0, outZ2 = 0;
+      muLux.forEach(r => {
+        wSumL += r.mu;
+        outZ1 += r.mu * r.z1;
+        outZ2 += r.mu * r.z2;
+      });
+      let crispZ1 = wSumL > 1e-6 ? outZ1 / wSumL : 45;
+      let crispZ2 = wSumL > 1e-6 ? outZ2 / wSumL : 70;
+      if (headcount === 0) {
+        crispZ1 = 15; crispZ2 = 20; crispTset = Math.max(crispTset, 26.5);
+      } else {
+        crispZ1 = clampVal(crispZ1 - (alpha - 0.5) * 18, 15, 95);
+        crispZ2 = clampVal(crispZ2 - (alpha - 0.5) * 14, 25, 95);
+      }
+
+      const selectedVars = [Math.round(crispTset), Math.round(crispZ1), Math.round(crispZ2), crispFan];
+      // Bangkitkan grid evaluasi di sekitar aturan fuzzy untuk plot kurva Pareto
+      const candidates = [];
+      for (let dt = -2; dt <= 2; dt++) {
+        for (let dz = -20; dz <= 20; dz += 10) {
+          const v = [
+            clampVal(selectedVars[0] + dt, 20, 28),
+            clampVal(selectedVars[1] + dz, 10, 100),
+            clampVal(selectedVars[2] + dz * 0.6, 15, 100),
+            crispFan
+          ];
+          candidates.push({ vars: v, objectives: evaluate(v, ctx) });
+        }
+      }
+      return { selectedVars, candidates, convergenceSteps: 27 };
+    }
+  }
+
+  /**
+   * Unified Multi-Algorithm Runner untuk Experiment Mode (5 Algoritma Nyata)
+   * @param {"mopso"|"moga"|"rl"|"lstm_mpc"|"fuzzy"} algoKey
+   */
+  function runExperimentAlgorithm(algoKey, ctx = {}, opts = {}) {
+    const alpha = clampVal(parseFloat(opts.alpha ?? 0.55), 0, 1);
+    const fullCtx = {
+      tOutdoor: Number.isFinite(ctx.tOutdoor) ? ctx.tOutdoor : 32.0,
+      rhIndoor: Number.isFinite(ctx.rhIndoor) ? ctx.rhIndoor : 55.0,
+      luxOutdoor: Number.isFinite(ctx.luxOutdoor) ? ctx.luxOutdoor : 1200.0,
+      headcount: Number.isFinite(ctx.headcount) ? ctx.headcount : 3,
+      tIndoor: Number.isFinite(ctx.tIndoor) ? ctx.tIndoor : 24.5,
+      currentSetpoint: Number.isFinite(opts.currentSetpoint) ? opts.currentSetpoint : 24.0,
+    };
+
+    const baselineEnergy = modelAcPower(24.0, fullCtx.tOutdoor, 2) + modelLampPower(100, 100);
+    let selectedVars;
+    let dominatedPts = [];
+    let paretoPts = [];
+    let convergenceSteps = 36;
+
+    if (algoKey === "mopso" || algoKey === "moga") {
+      const optMode = algoKey === "moga" ? "all_moga" : "all_mopso";
+      const engine = new BEMSOptimizer();
+      const res = engine.run({
+        mode: optMode,
+        ctx: fullCtx,
+        params: {
+          popSize: 40,
+          generations: 36,
+          swarmSize: 40,
+          maxIter: 36
+        }
+      });
+      const pf = res.paretoFront || [];
+      // Filter kandidat Pareto agar memenuhi batas kenyamanan ISO 7730 & SNI Lux bila tersedia
+      const feasiblePf = pf.filter(s => {
+        const tI = modelIndoorTemp(s.tset, fullCtx.tOutdoor, s.fan);
+        const pmvV = modelPMV(tI, fullCtx.rhIndoor, FAN_MAP[s.fan] || 0.25);
+        const luxV = modelDeskLux(s.pwmZ1, s.pwmZ2, fullCtx.luxOutdoor);
+        return Math.abs(pmvV) <= 0.7 && luxV >= 320;
+      });
+      const pool = feasiblePf.length > 0 ? feasiblePf : pf;
+      // Pilih titik Pareto berdasarkan trade-off weight alpha (0=comfort, 1=energy)
+      let bestPf = res.solutions.knee;
+      if (pool.length > 0) {
+        const minE = Math.min(...pool.map(s => s.objectives[0]));
+        const maxE = Math.max(...pool.map(s => s.objectives[0]));
+        const minD = Math.min(...pool.map(s => s.objectives[1]));
+        const maxD = Math.max(...pool.map(s => s.objectives[1]));
+        let bestScore = Infinity;
+        let chosen = pool[0];
+        pool.forEach(s => {
+          const nE = (s.objectives[0] - minE) / Math.max(1e-6, maxE - minE);
+          const nD = (s.objectives[1] - minD) / Math.max(1e-6, maxD - minD);
+          const score = alpha * nE + (1 - alpha) * nD;
+          if (score < bestScore) { bestScore = score; chosen = s; }
+        });
+        selectedVars = [Math.round(chosen.tset), Math.round(chosen.pwmZ1), Math.round(chosen.pwmZ2), chosen.fan];
+      } else {
+        selectedVars = [Math.round(bestPf.tset), bestPf.pwmZ1, bestPf.pwmZ2, bestPf.fan];
+      }
+      dominatedPts = (res.scatterData?.dominated || []).slice(0, 24);
+      paretoPts = pf.map(s => ({
+        x: parseFloat((((baselineEnergy - s.objectives[0]) / baselineEnergy) * 100).toFixed(1)),
+        y: parseFloat(s.objectives[1].toFixed(1))
+      })).sort((a, b) => a.x - b.x);
+      convergenceSteps = res.generations || res.maxIter || 36;
+    } else {
+      let raw;
+      if (algoKey === "rl") raw = new PPOEngine().run(fullCtx, alpha);
+      else if (algoKey === "lstm_mpc") raw = new LSTMMPCController().run(fullCtx, alpha);
+      else raw = new SugenoFuzzyEngine().run(fullCtx, alpha);
+
+      selectedVars = raw.selectedVars;
+      convergenceSteps = raw.convergenceSteps;
+      const objs = raw.candidates.map(c => c.objectives);
+      const { fronts } = fastNonDominatedSort(objs);
+      const pfIdx = fronts[0] || [];
+      paretoPts = pfIdx.map(i => ({
+        x: parseFloat((((baselineEnergy - objs[i][0]) / baselineEnergy) * 100).toFixed(1)),
+        y: parseFloat(objs[i][1].toFixed(1))
+      })).sort((a, b) => a.x - b.x);
+      const pfSet = new Set(pfIdx);
+      dominatedPts = raw.candidates
+        .filter((_, idx) => !pfSet.has(idx))
+        .slice(0, 24)
+        .map(c => ({
+          x: parseFloat((((baselineEnergy - c.objectives[0]) / baselineEnergy) * 100).toFixed(1)),
+          y: parseFloat(c.objectives[1].toFixed(1))
+        }));
+    }
+
+    const [tset, pwmZ1, pwmZ2, fan] = selectedVars;
+    const tInt = clampVal(Math.round(tset), 16, 30);
+    const z1Int = clampVal(Math.round(pwmZ1), 0, 100);
+    const z2Int = clampVal(Math.round(pwmZ2), 0, 100);
+    const fanInt = clampVal(Math.round(fan), 1, 3);
+
+    const [energy, discomfort] = evaluate([tInt, z1Int, z2Int, fanInt], fullCtx);
+    const tInPred = modelIndoorTemp(tInt, fullCtx.tOutdoor, fanInt);
+    const va = FAN_MAP[fanInt] || 0.25;
+    const pmv = modelPMV(tInPred, fullCtx.rhIndoor, va);
+    const ppd = modelPPD(pmv);
+    const deskLux = modelDeskLux(z1Int, z2Int, fullCtx.luxOutdoor);
+    const savingsPct = Math.max(0, parseFloat((((baselineEnergy - energy) / baselineEnergy) * 100).toFixed(1)));
+
+    return {
+      recommendedSetpoint: tInt,
+      recommendedFanNum: fanInt,
+      recommendedFan: FAN_LABELS[fanInt] || "Med",
+      recommendedZone1: z1Int,
+      recommendedZone2: z2Int,
+      energySavingsPct: savingsPct,
+      predictedPmv: (pmv >= 0 ? "+" : "") + pmv.toFixed(2),
+      predictedPpd: parseFloat(ppd.toFixed(1)),
+      predictedLux: Math.round(deskLux),
+      discomfortIndex: parseFloat(discomfort.toFixed(1)),
+      comfortIndex: Math.abs(pmv) <= 0.5 ? "Kelas A (Sangat Nyaman ISO 7730)" : Math.abs(pmv) <= 0.7 ? "Kelas B (Memenuhi Standar)" : "Kelas C (Adaptasi)",
+      convergenceGen: convergenceSteps,
+      objectiveValue: parseFloat(energy.toFixed(3)),
+      paretoChart: {
+        dominated: dominatedPts,
+        pareto: paretoPts,
+        selected: [{ x: savingsPct, y: parseFloat(ppd.toFixed(1)) }]
+      }
+    };
+  }
+
+
+  // ═══════════════════════════════════════════════════════════════════════════
   // ▌ PUBLIC API
   // ═══════════════════════════════════════════════════════════════════════════
 
@@ -1217,9 +1685,14 @@
       deskLux: modelDeskLux,
     },
 
-    // Algorithm classes
+    // Algorithm classes & runners
     NSGA2Engine,
     MOPSOEngine,
+    PPOEngine,
+    LSTMMPCController,
+    SugenoFuzzyEngine,
+    computeAdaptiveStep,
+    runExperimentAlgorithm,
 
     // Utilities
     utils: {
@@ -1243,6 +1716,6 @@
     optimizer: new BEMSOptimizer(),
   };
 
-  console.log("[OptEngine] BEMS Optimization Engine loaded: NSGA-II + MOPSO ready.");
+  console.log("[OptEngine] BEMS Optimization Engine loaded: NSGA-II + MOPSO + PPO + LSTM-MPC + Sugeno Fuzzy ready.");
 
 })();

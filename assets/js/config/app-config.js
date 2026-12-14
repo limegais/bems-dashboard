@@ -57,6 +57,18 @@ const APP_CONFIG = {
       nnzn_status:    "nnzn-weather/status",
     },
 
+    // ── Topic Kontrol & Feedback Smartroom (AC & Lampu) ─────────────────────
+    SMARTROOM_TOPICS: {
+      ac_control:    "smartroom/ac/control",
+      ac_mode:       "smartroom/ac/mode",
+      ac_status:     "smartroom/ac/status",
+      ac_sensors:    "smartroom/ac/sensors",
+      ac_connection: "smartroom/ac/connection",
+      lamp_control:  "smartroom/lamp/control",
+      lamp_mode:     "smartroom/lamp/mode",
+      lamp_sensors:  "smartroom/lamp/sensors",
+    },
+
     // ── Peta alias topic MQTT → canonical node ──────────────────────────────
     // Mendukung pesan dari broker berformat angka (sht-1..6) maupun huruf lama (sht-g, c, a, d, h, e)
     SHT_ALIAS: {

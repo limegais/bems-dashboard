@@ -36,6 +36,39 @@ window.liveData = {
     met: 1.2,
     activity: "Seated / Light Activity",
     lastSeen: null
+  },
+  smartroom: {
+    ac: {
+      online: false,
+      ip: null,
+      ac_state: "OFF",
+      ac_temp: 24,
+      fan_speed: 2,
+      ac_mode: "MANUAL",
+      ac_fan_mode: "COOL",
+      swing: true,
+      turbo: false,
+      econo: false,
+      temperature: null,
+      humidity: null,
+      lastSeen: null
+    },
+    lamp: {
+      brightness1: 0,
+      brightness2: 0,
+      lux1: null,
+      lux2: null,
+      lux3: null,
+      lux_avg: null,
+      mode: "MANUAL",
+      motion: false,
+      lastSeen: null
+    },
+    relays: {
+      ac: null,
+      lp: null,
+      pp: null
+    }
   }
 };
 
@@ -215,6 +248,7 @@ function updateDom(changedNode, changedKey) {
     brokerDot.title     = "MQTT Broker: " + window.liveData.status.broker;
   }
   setText("mqtt-broker-text", window.liveData.status.broker === "online" ? `Connected (${APP_CONFIG.MQTT.BROKER_URL})` : "Disconnected");
+  window.dispatchEvent(new CustomEvent("bems:mqtt-status", { detail: { broker: window.liveData.status.broker } }));
 
   /* ── Status NNZN bridge ── */
   const nnznSt = window.liveData.status.nnzn;
@@ -411,6 +445,9 @@ class MqttManager {
       console.error("[MQTT] Library mqtt.js belum dimuat. Periksa CDN di HTML.");
       return;
     }
+    if (this.client) {
+      return;
+    }
 
     const { BROKER_URL, OPTIONS, TOPICS } = APP_CONFIG.MQTT;
     console.log(`[MQTT] Menghubungkan ke ${BROKER_URL} …`);
@@ -518,6 +555,52 @@ class MqttManager {
       return;
     }
 
+    /* ── Smartroom AC & Lamp Status / Sensors ── */
+    if (topic === "smartroom/ac/status" || topic === "smartroom/ac/sensors" || topic === "smartroom/ac/connection" || topic === "smartroom/ac/mode") {
+      try {
+        const obj = JSON.parse(payload);
+        const ac = window.liveData.smartroom.ac;
+        if (topic === "smartroom/ac/connection") {
+          ac.online = obj.status === "online";
+          if (obj.ip) ac.ip = obj.ip;
+        } else if (topic === "smartroom/ac/mode") {
+          if (obj.mode) ac.ac_mode = String(obj.mode).toUpperCase();
+        } else {
+          Object.assign(ac, obj);
+          ac.online = true;
+        }
+        ac.lastSeen = Date.now();
+        window.dispatchEvent(new CustomEvent("bems:smartroom-ac-update", { detail: { topic, data: ac } }));
+      } catch (e) {
+        console.warn("[MQTT] Parse error smartroom AC:", e);
+      }
+      return;
+    }
+
+    if (topic === "smartroom/lamp/sensors" || topic === "smartroom/lamp/mode") {
+      try {
+        const obj = JSON.parse(payload);
+        const lamp = window.liveData.smartroom.lamp;
+        if (topic === "smartroom/lamp/mode") {
+          if (obj.mode) lamp.mode = String(obj.mode).toUpperCase();
+        } else {
+          Object.assign(lamp, obj);
+        }
+        lamp.lastSeen = Date.now();
+        window.dispatchEvent(new CustomEvent("bems:smartroom-lamp-update", { detail: { topic, data: lamp } }));
+      } catch (e) {
+        console.warn("[MQTT] Parse error smartroom lamp:", e);
+      }
+      return;
+    }
+
+    if (topic === "neo-sbms/switch/relay_ac/state" || topic === "neo-sbms/switch/relay_lp/state" || topic === "neo-sbms/switch/relay_pp/state") {
+      const key = topic.includes("relay_ac") ? "ac" : topic.includes("relay_lp") ? "lp" : "pp";
+      window.liveData.smartroom.relays[key] = payload.toUpperCase();
+      window.dispatchEvent(new CustomEvent("bems:smartroom-relay-update", { detail: { key, state: payload.toUpperCase() } }));
+      return;
+    }
+
     /* ── Ekstraksi numeric payload ── */
     let val = parseFloat(payload);
     if (isNaN(val)) {
@@ -573,8 +656,112 @@ class MqttManager {
   }
 }
 
+// ─── Smartroom Actuator Control Helper (AC & Lampu Manual Control) ──────────
+window.SmartroomControl = {
+  fanToNumber(fan) {
+    if (typeof fan === "number" && !isNaN(fan)) return Math.max(1, Math.min(4, Math.round(fan)));
+    const s = String(fan || "").toLowerCase();
+    if (s === "quiet" || s === "low" || s === "1") return 1;
+    if (s === "med" || s === "medium" || s === "2") return 2;
+    if (s === "high" || s === "3") return 3;
+    if (s === "auto" || s === "4") return 4;
+    return 2;
+  },
+  numberToFanLabel(n) {
+    const num = parseInt(n, 10);
+    if (num === 1) return "low";
+    if (num === 2) return "med";
+    if (num === 3) return "high";
+    if (num === 4) return "auto";
+    return "med";
+  },
+  isConnected() {
+    return !!(window.mqttManager && window.mqttManager.isConnected);
+  },
+  setAcMode(mode = "MANUAL") {
+    if (!window.mqttManager) return false;
+    return window.mqttManager.publish("smartroom/ac/mode", { mode: String(mode).toUpperCase() });
+  },
+  sendAcPower(on, opts = {}) {
+    if (!window.mqttManager) return false;
+    const ac = window.liveData.smartroom.ac;
+    const temp = Math.max(16, Math.min(30, Math.round(parseFloat(opts.temperature ?? ac.ac_temp ?? 24))));
+    const fan = this.fanToNumber(opts.fan ?? ac.fan_speed ?? 2);
+    const mode = String(opts.mode ?? ac.ac_fan_mode ?? "COOL").toUpperCase();
+    const stateStr = on ? "ON" : "OFF";
+    const cmd = on ? "POWER_ON" : "POWER_OFF";
+    if (opts.ensureManual !== false) this.setAcMode("MANUAL");
+    return window.mqttManager.publish("smartroom/ac/control", {
+      command: cmd,
+      action: cmd,
+      temperature: temp,
+      fan_speed: fan,
+      set_rh: 50,
+      mode: mode,
+      ac_state: stateStr,
+      power: stateStr
+    });
+  },
+  sendAcSettings(opts = {}) {
+    if (!window.mqttManager) return false;
+    const ac = window.liveData.smartroom.ac;
+    const temp = Math.max(16, Math.min(30, Math.round(parseFloat(opts.temperature ?? ac.ac_temp ?? 24))));
+    const fan = this.fanToNumber(opts.fan ?? ac.fan_speed ?? 2);
+    const mode = String(opts.mode ?? ac.ac_fan_mode ?? "COOL").toUpperCase();
+    const isOn = opts.power !== undefined ? !!opts.power : (ac.ac_state === "ON");
+    const stateStr = isOn ? "ON" : "OFF";
+    if (opts.ensureManual !== false) this.setAcMode("MANUAL");
+    return window.mqttManager.publish("smartroom/ac/control", {
+      command: "SET",
+      temperature: temp,
+      set_rh: 50,
+      fan_speed: fan,
+      mode: mode,
+      action: "SET",
+      ac_state: stateStr,
+      power: stateStr
+    });
+  },
+  sendAcAction(actionCmd, opts = {}) {
+    if (!window.mqttManager) return false;
+    const ac = window.liveData.smartroom.ac;
+    const temp = Math.max(16, Math.min(30, Math.round(parseFloat(opts.temperature ?? ac.ac_temp ?? 24))));
+    const fan = this.fanToNumber(opts.fan ?? ac.fan_speed ?? 2);
+    const mode = String(opts.mode ?? ac.ac_fan_mode ?? "COOL").toUpperCase();
+    const isOn = opts.power !== undefined ? !!opts.power : (ac.ac_state === "ON");
+    const stateStr = isOn ? "ON" : "OFF";
+    if (opts.ensureManual !== false) this.setAcMode("MANUAL");
+    return window.mqttManager.publish("smartroom/ac/control", {
+      command: actionCmd,
+      action: actionCmd,
+      temperature: temp,
+      fan_speed: fan,
+      set_rh: 50,
+      mode: mode,
+      ac_state: stateStr,
+      power: stateStr
+    });
+  },
+  setLampMode(mode = "MANUAL") {
+    if (!window.mqttManager) return false;
+    return window.mqttManager.publish("smartroom/lamp/mode", { mode: String(mode).toUpperCase() });
+  },
+  sendLampBrightness(b1, b2, opts = {}) {
+    if (!window.mqttManager) return false;
+    const v1 = Math.max(0, Math.min(100, Math.round(parseFloat(b1) || 0)));
+    const v2 = Math.max(0, Math.min(100, Math.round(parseFloat(b2) || 0)));
+    if (opts.ensureManual !== false) this.setLampMode("MANUAL");
+    return window.mqttManager.publish("smartroom/lamp/control", {
+      brightness1: v1,
+      brightness2: v2,
+      source: opts.source || "dashboard"
+    });
+  }
+};
+
 // ─── Inisialisasi MQTT saat Halaman Siap ──────────────────────────────────────
 document.addEventListener("DOMContentLoaded", () => {
   window.mqttManager = new MqttManager();
+  window.MqttClient = window.mqttManager;
   window.mqttManager.connect();
 });

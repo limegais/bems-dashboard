@@ -159,6 +159,75 @@
 
       </section>
 
+      <!-- ── Manual AC Control Panel (Smartroom MQTT) ── -->
+      <section aria-label="Kontrol Manual AC Smartroom" class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b border-slate-100">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-700">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+            </div>
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Kontrol AC Manual (Smartroom MQTT)</h2>
+              <p class="text-xs text-slate-500">Kirim perintah langsung ke unit AC Living Lab via <code class="font-mono text-[11px] bg-slate-100 px-1 py-0.5 rounded">smartroom/ac/control</code></p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="ac-ctrl-hw-badge" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-100 text-slate-600 border border-slate-200">Status AC: Menunggu MQTT...</span>
+            <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+              <button id="ac-ctrl-power-on" onclick="window.AcService.setPower(true)" class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white shadow-xs transition-all cursor-pointer">ON</button>
+              <button id="ac-ctrl-power-off" onclick="window.AcService.setPower(false)" class="px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-500 hover:bg-slate-200 transition-all cursor-pointer">OFF</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          <!-- Setpoint Stepper -->
+          <div class="lg:col-span-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 flex items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block font-mono">Setpoint Suhu</span>
+              <div class="flex items-baseline gap-1 mt-0.5">
+                <strong id="ac-ctrl-temp-val" class="text-3xl font-extrabold text-blue-900 font-mono">24</strong>
+                <span class="text-base font-bold text-blue-700">°C</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="window.AcService.adjustTemp(-1)" class="w-10 h-10 rounded-lg bg-white border border-slate-300 hover:border-blue-400 hover:bg-blue-50 text-slate-700 font-bold text-lg cursor-pointer" title="Turunkan 1 °C">−</button>
+              <button onclick="window.AcService.adjustTemp(1)" class="w-10 h-10 rounded-lg bg-white border border-slate-300 hover:border-blue-400 hover:bg-blue-50 text-slate-700 font-bold text-lg cursor-pointer" title="Naikkan 1 °C">+</button>
+            </div>
+          </div>
+
+          <!-- Fan Speed -->
+          <div class="lg:col-span-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-2 font-mono">Kecepatan Fan</span>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button onclick="window.AcService.setFan('low')" data-ac-fan="low" class="ac-ctrl-fan-btn px-2 py-1.5 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">Low</button>
+              <button onclick="window.AcService.setFan('med')" data-ac-fan="med" class="ac-ctrl-fan-btn px-2 py-1.5 text-xs font-bold rounded-lg bg-teal-800 text-white shadow-xs cursor-pointer">Med</button>
+              <button onclick="window.AcService.setFan('high')" data-ac-fan="high" class="ac-ctrl-fan-btn px-2 py-1.5 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">High</button>
+              <button onclick="window.AcService.setFan('auto')" data-ac-fan="auto" class="ac-ctrl-fan-btn px-2 py-1.5 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">Auto</button>
+            </div>
+          </div>
+
+          <!-- AC Mode & Swing/Turbo -->
+          <div class="lg:col-span-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-2">
+            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block font-mono">Mode AC &amp; Fitur</span>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button onclick="window.AcService.setMode('cool')" data-ac-mode="cool" class="ac-ctrl-mode-btn px-2 py-1 text-xs font-bold rounded-lg bg-teal-800 text-white shadow-xs cursor-pointer">Cool</button>
+              <button onclick="window.AcService.setMode('dry')" data-ac-mode="dry" class="ac-ctrl-mode-btn px-2 py-1 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">Dry</button>
+              <button onclick="window.AcService.setMode('fan')" data-ac-mode="fan" class="ac-ctrl-mode-btn px-2 py-1 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">Fan</button>
+              <button onclick="window.AcService.setMode('auto')" data-ac-mode="auto" class="ac-ctrl-mode-btn px-2 py-1 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">Auto</button>
+            </div>
+            <div class="flex items-center gap-1.5 pt-0.5">
+              <button onclick="window.AcService.sendAction('SWING_TOGGLE')" class="flex-1 px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">Swing</button>
+              <button onclick="window.AcService.sendAction('TURBO')" class="flex-1 px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">Turbo</button>
+            </div>
+          </div>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span id="ac-ctrl-feedback" class="font-mono text-slate-500">Siap mengirim perintah manual ke Smartroom AC.</span>
+          <a href="experiment-mode.html" class="text-teal-700 hover:text-teal-900 font-semibold">Buka Experiment Mode &rarr;</a>
+        </div>
+      </section>
+
       <!-- ── Multi-Zone Thermal Map & Sensor Grid (Living Lab Floor Plan) ── -->
       <section aria-label="Denah Termal Ruang Living Lab" class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
@@ -518,15 +587,15 @@
 </div>
 
 <!-- Scripts -->
-<script src="assets/js/config/app-config.js"></script>
+<script src="assets/js/config/app-config.js?v=21"></script>
 <script src="assets/js/core/session.js"></script>
 <script src="assets/js/core/api-client.js"></script>
 <script src="assets/js/mock/page-data.js"></script>
 <script src="assets/js/services/page-data-service.js"></script>
 <script src="assets/js/services/export-service.js?v=17"></script>
 <script src="assets/js/components/layout.js?v=17"></script>
-<script src="assets/js/core/mqtt-client.js"></script>
-<script src="assets/js/services/ac-service.js"></script>
+<script src="assets/js/core/mqtt-client.js?v=21"></script>
+<script src="assets/js/services/ac-service.js?v=21"></script>
 <script src="assets/js/pages/page-init.js"></script>
 
 <script>

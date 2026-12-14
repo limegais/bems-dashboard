@@ -532,16 +532,24 @@
     const sol = state.solutions[state.selectedSolution];
     if (!sol) return;
 
-    if (window.MqttClient && typeof window.MqttClient.publish === "function") {
-      window.MqttClient.publish("livinglab/control/ac/setpoint", sol.acSetpoint);
-      window.MqttClient.publish("livinglab/control/lamp/zone1/pwm", Math.round((sol.lampZ1Pct / 100) * 255));
-      window.MqttClient.publish("livinglab/control/lamp/zone2/pwm", Math.round((sol.lampZ2Pct / 100) * 255));
-      window.MqttClient.publish("livinglab/control/ac/fan", sol.fan);
+    let ok = false;
+    const tInt = Math.max(16, Math.min(30, Math.round(sol.acSetpoint)));
+    const z1 = Math.max(0, Math.min(100, Math.round(sol.lampZ1Pct)));
+    const z2 = Math.max(0, Math.min(100, Math.round(sol.lampZ2Pct)));
+    if (window.SmartroomControl) {
+      const okAcOn = window.SmartroomControl.sendAcPower(true, { temperature: tInt, fan: sol.fan, mode: "COOL" });
+      const okAcSet = window.SmartroomControl.sendAcSettings({ temperature: tInt, fan: sol.fan, mode: "COOL", power: true });
+      const okLamp = window.SmartroomControl.sendLampBrightness(z1, z2, { source: "dashboard" });
+      ok = okAcOn && okAcSet && okLamp;
     }
 
     const toast = document.createElement("div");
-    toast.className = "fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl shadow-lg text-xs font-semibold text-white bg-teal-800 border border-teal-600 transition-all flex items-center gap-2";
-    toast.innerHTML = `<svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Berhasil: Solusi ${sol.type} dikirim ke Hardware Living Lab via MQTT (AC ${sol.acSetpoint}°C, Z1 ${sol.lampZ1Pct}%, Z2 ${sol.lampZ2Pct}%)!`;
+    toast.className = `fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl shadow-lg text-xs font-semibold text-white transition-all flex items-center gap-2 ${
+      ok ? "bg-teal-800 border border-teal-600" : "bg-rose-800 border border-rose-600"
+    }`;
+    toast.innerHTML = ok
+      ? `<svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Berhasil: Solusi ${sol.type} dikirim ke Smartroom via MQTT (AC ${tInt}°C, Z1 ${z1}%, Z2 ${z2}%)!`
+      : `Gagal mengirim: koneksi MQTT WebSocket belum aktif.`;
     document.body.appendChild(toast);
     setTimeout(() => toast.remove(), 3200);
   }
