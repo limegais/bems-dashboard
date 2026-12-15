@@ -40,26 +40,26 @@
           <div>
             <div class="flex items-center gap-2.5 mb-1">
               <h1 class="text-2xl lg:text-[1.75rem] font-bold text-slate-900 tracking-tight">Pemantauan &amp; Manajemen Energi</h1>
-              <span id="mysql-conn-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-sm">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span id="mysql-conn-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200">
+                <span class="w-2 h-2 rounded-full bg-[#0f6b64]"></span>
                 <span id="mysql-conn-text">MySQL Live Connected</span>
               </span>
             </div>
             <p class="text-xs text-slate-500">
-              Sistem Manajemen Energi &amp; Kualitas Lingkungan Dalam Ruang (BEMS) · 3-Phase multi-function power sub-metering and live telemetry integration."font-mono font-semibold text-slate-600">iotlabun_sbms</span>
+              Sub-metering listrik 3-fasa &amp; telemetri langsung (<span class="font-mono font-semibold text-slate-600">iotlabun_sbms</span>)
             </p>
           </div>
           <div class="flex items-center gap-3">
             <div class="text-right flex flex-col items-end">
               <div class="flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" title="Sistem Aktif (Live)"></span>
+                <span class="w-2 h-2 rounded-full bg-teal-500" title="Sistem Aktif (Live)"></span>
                 <span class="text-[10px] font-bold tracking-wider text-slate-400 uppercase font-mono">WAKTU SISTEM (UTC+7)</span>
               </div>
               <span id="energy-last-update-big" class="font-mono text-lg font-bold text-slate-800 leading-tight">--.--.-- (UTC+7)</span>
               <div class="flex items-center gap-1 mt-0.5 text-[11px] font-mono text-slate-500">
                 <span class="text-slate-400">Refresh data:</span>
                 <button type="button" id="telemetry-countdown-badge" onclick="window.BemsClock ? window.BemsClock.refreshNow() : (window.EnergyService ? window.EnergyService.refresh() : null)" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200/80 font-bold transition-all cursor-pointer shadow-2xs" title="Klik untuk refresh data sekarang">
-                  <svg class="w-3 h-3 text-teal-600 animate-spin" style="animation-duration: 3s;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                  <svg class="w-3 h-3 text-teal-600" style="animation-duration: 3s;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                   <span id="telemetry-countdown-val">4 detik</span>
                 </button>
               </div>
@@ -84,7 +84,7 @@
           <div class="kpi-card bg-white rounded-xl border border-slate-200/90 shadow-sm p-4 flex flex-col justify-between">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Active Power Total</span>
-              <svg class="w-4 h-4 text-blue-600 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              <svg class="w-4 h-4 text-teal-600 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
             </div>
             <div class="mt-2">
               <div class="text-3xl font-bold tracking-tight text-slate-900 font-mono"><span id="total-power">--</span> <span class="text-sm font-normal text-slate-500 font-sans">kW</span></div>
@@ -99,12 +99,12 @@
           <div class="kpi-card bg-white rounded-xl border border-slate-200/90 shadow-sm p-4 flex flex-col justify-between">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Arus Listrik</span>
-              <svg class="w-4 h-4 text-emerald-600 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>
+              <svg class="w-4 h-4 text-teal-600 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>
             </div>
             <div class="mt-2">
               <div class="text-3xl font-bold tracking-tight text-slate-900 font-mono"><span id="total-current">--</span> <span class="text-sm font-normal text-slate-500 font-sans">A</span></div>
               <div class="mt-3">
-                <span class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Arus Seimbang</span>
+                <span class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-teal-50 text-teal-700 border border-teal-200">Arus Seimbang</span>
               </div>
             </div>
             <p class="text-[11px] text-slate-400 mt-2 font-medium">Akumulasi AC + Plug + Lampu</p>
@@ -114,12 +114,12 @@
           <div class="kpi-card bg-white rounded-xl border border-slate-200/90 shadow-sm p-4 flex flex-col justify-between">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Konsumsi Energi</span>
-              <svg class="w-4 h-4 text-indigo-600 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+              <svg class="w-4 h-4 text-slate-600 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
             </div>
             <div class="mt-2">
               <div class="text-3xl font-bold tracking-tight text-slate-900 font-mono"><span id="total-energy-kwh">--</span> <span class="text-sm font-normal text-slate-500 font-sans">kWh</span></div>
               <div class="mt-3">
-                <span class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Akumulasi PZEM</span>
+                <span class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-slate-50 text-slate-700 border border-slate-200">Akumulasi PZEM</span>
               </div>
             </div>
             <p class="text-[11px] text-slate-400 mt-2 font-medium">Jejak Emisi: <strong id="total-co2" class="text-slate-600">--</strong> kg CO₂</p>
@@ -129,12 +129,12 @@
           <div class="kpi-card bg-white rounded-xl border border-slate-200/90 shadow-sm p-4 flex flex-col justify-between">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Frequency Jaringan</span>
-              <svg class="w-4 h-4 text-cyan-600 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
+              <svg class="w-4 h-4 text-teal-600 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
             </div>
             <div class="mt-2">
               <div class="text-3xl font-bold tracking-tight text-slate-900 font-mono"><span id="total-freq-card">--</span> <span class="text-sm font-normal text-slate-500 font-sans">Hz</span></div>
               <div class="mt-3">
-                <span id="total-freq-status" class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-cyan-50 text-cyan-700 border border-cyan-200">Stabil Normal</span>
+                <span id="total-freq-status" class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-teal-50 text-teal-700 border border-teal-200">Stabil Normal</span>
               </div>
             </div>
             <p class="text-[11px] text-slate-400 mt-2 font-medium">Standar PLN 50.00 ± 0.20 Hz</p>
@@ -144,12 +144,12 @@
           <div class="kpi-card bg-white rounded-xl border border-slate-200/90 shadow-sm p-4 flex flex-col justify-between col-span-2 sm:col-span-1">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Estimasi Biaya Listrik</span>
-              <svg class="w-4 h-4 text-amber-500 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <svg class="w-4 h-4 text-slate-500 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             </div>
             <div class="mt-2">
               <div class="text-3xl font-bold tracking-tight text-slate-900 font-mono"><span class="text-base font-normal text-slate-500 font-sans">Rp </span><span id="daily-cost">--</span></div>
               <div class="mt-3">
-                <span class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-amber-50 text-amber-700 border border-amber-200">Tarif B-2 / TR</span>
+                <span class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-slate-50 text-slate-700 border border-slate-200">Tarif B-2 / TR</span>
               </div>
             </div>
             <p class="text-[11px] text-slate-400 mt-2 font-medium">Perhitungan @ Rp 1.500 / kWh</p>
@@ -171,27 +171,27 @@
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
 
           <!-- ── Channel 1: AC (id_kwh=1) ── -->
-          <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5 flex flex-col justify-between hover:border-blue-300 transition-all">
+          <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5 flex flex-col justify-between hover:border-teal-300 transition-all">
             <div>
               <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2.5">
-                  <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 border border-blue-200/60 flex items-center justify-center">
+                  <div class="w-8 h-8 rounded-lg bg-teal-50 text-teal-700 border border-teal-200/60 flex items-center justify-center">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v18m9-9H3m15.364-6.364l-12.728 12.728m0-12.728l12.728 12.728"/></svg>
                   </div>
                   <div>
-                    <h3 class="text-sm font-bold text-blue-900">AC (Air Conditioner)</h3>
+                    <h3 class="text-sm font-bold text-teal-900">AC (Air Conditioner)</h3>
                     <p class="text-[11px] text-slate-400 font-mono">Modbus Channel: id_kwh=1</p>
                   </div>
                 </div>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">LIVE</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">LIVE</span>
               </div>
 
               <!-- Big Power & Gauge -->
               <div class="text-center py-4">
-                <div class="text-5xl font-extrabold text-blue-900 font-mono tracking-tight"><span id="ac-power">--</span> <span class="text-base font-semibold text-slate-400 font-sans">kW</span></div>
+                <div class="text-5xl font-extrabold text-teal-900 font-mono tracking-tight"><span id="ac-power">--</span> <span class="text-base font-semibold text-slate-400 font-sans">kW</span></div>
                 <p class="text-xs text-slate-500 mt-1 font-medium">Active Power (Active Power)</p>
                 <div class="mt-3 mx-auto max-w-[240px] h-2 rounded-full bg-slate-100 overflow-hidden">
-                  <div id="eu-ac-pbar" class="h-full bg-gradient-to-r from-blue-700 to-blue-400 transition-all duration-500 rounded-full" style="width: 0%"></div>
+                  <div id="eu-ac-pbar" class="h-full bg-white transition-all duration-500 rounded-full" style="width: 0%"></div>
                 </div>
                 <p class="text-[10px] text-slate-400 mt-1 font-mono">Kapasitas Maksimal: 3.0 kW</p>
               </div>
@@ -208,10 +208,10 @@
                   <strong id="eu-ac-current" class="block font-mono text-base font-bold text-slate-800 mt-0.5">--</strong>
                   <span class="text-[10px] text-slate-400">A</span>
                 </div>
-                <div class="p-2.5 rounded-lg bg-blue-50/60 border border-blue-100 text-center">
-                  <span class="block text-[10px] font-medium text-blue-600 uppercase font-semibold">Energi</span>
-                  <strong id="eu-ac-kwh" class="block font-mono text-base font-bold text-blue-900 mt-0.5">--</strong>
-                  <span class="text-[10px] text-blue-500">kWh</span>
+                <div class="p-2.5 rounded-lg bg-teal-50/60 border border-teal-100 text-center">
+                  <span class="block text-[10px] font-medium text-teal-600 uppercase font-semibold">Energi</span>
+                  <strong id="eu-ac-kwh" class="block font-mono text-base font-bold text-teal-900 mt-0.5">--</strong>
+                  <span class="text-[10px] text-teal-500">kWh</span>
                 </div>
                 <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-center">
                   <span class="block text-[10px] font-medium text-slate-400 uppercase">Reaktif</span>
@@ -243,27 +243,27 @@
           </div>
 
           <!-- ── Channel 2: Outlet (id_kwh=2) ── -->
-          <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5 flex flex-col justify-between hover:border-emerald-300 transition-all">
+          <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5 flex flex-col justify-between hover:border-teal-300 transition-all">
             <div>
               <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2.5">
-                  <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/60 flex items-center justify-center">
+                  <div class="w-8 h-8 rounded-lg bg-teal-50 text-teal-700 border border-teal-200/60 flex items-center justify-center">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                   </div>
                   <div>
-                    <h3 class="text-sm font-bold text-emerald-900">Stop Kontak (Outlet)</h3>
+                    <h3 class="text-sm font-bold text-teal-900">Stop Kontak (Outlet)</h3>
                     <p class="text-[11px] text-slate-400 font-mono">Modbus Channel: id_kwh=2</p>
                   </div>
                 </div>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">LIVE</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">LIVE</span>
               </div>
 
               <!-- Big Power & Gauge -->
               <div class="text-center py-4">
-                <div class="text-5xl font-extrabold text-emerald-700 font-mono tracking-tight"><span id="outlet-power">--</span> <span class="text-base font-semibold text-slate-400 font-sans">kW</span></div>
+                <div class="text-5xl font-extrabold text-teal-700 font-mono tracking-tight"><span id="outlet-power">--</span> <span class="text-base font-semibold text-slate-400 font-sans">kW</span></div>
                 <p class="text-xs text-slate-500 mt-1 font-medium">Active Power (Active Power)</p>
                 <div class="mt-3 mx-auto max-w-[240px] h-2 rounded-full bg-slate-100 overflow-hidden">
-                  <div id="eu-outlet-pbar" class="h-full bg-gradient-to-r from-emerald-600 to-teal-400 transition-all duration-500 rounded-full" style="width: 0%"></div>
+                  <div id="eu-outlet-pbar" class="h-full bg-white transition-all duration-500 rounded-full" style="width: 0%"></div>
                 </div>
                 <p class="text-[10px] text-slate-400 mt-1 font-mono">Kapasitas Maksimal: 1.0 kW</p>
               </div>
@@ -280,10 +280,10 @@
                   <strong id="eu-outlet-current" class="block font-mono text-base font-bold text-slate-800 mt-0.5">--</strong>
                   <span class="text-[10px] text-slate-400">A</span>
                 </div>
-                <div class="p-2.5 rounded-lg bg-emerald-50/60 border border-emerald-100 text-center">
-                  <span class="block text-[10px] font-medium text-emerald-600 uppercase font-semibold">Energi</span>
-                  <strong id="eu-outlet-kwh" class="block font-mono text-base font-bold text-emerald-900 mt-0.5">--</strong>
-                  <span class="text-[10px] text-emerald-500">kWh</span>
+                <div class="p-2.5 rounded-lg bg-teal-50/60 border border-teal-100 text-center">
+                  <span class="block text-[10px] font-medium text-teal-600 uppercase font-semibold">Energi</span>
+                  <strong id="eu-outlet-kwh" class="block font-mono text-base font-bold text-teal-900 mt-0.5">--</strong>
+                  <span class="text-[10px] text-teal-500">kWh</span>
                 </div>
                 <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-center">
                   <span class="block text-[10px] font-medium text-slate-400 uppercase">Reaktif</span>
@@ -315,27 +315,27 @@
           </div>
 
           <!-- ── Channel 3: Lamp (id_kwh=3) ── -->
-          <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5 flex flex-col justify-between hover:border-amber-300 transition-all">
+          <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5 flex flex-col justify-between hover:border-slate-300 transition-all">
             <div>
               <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-2.5">
-                  <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 border border-amber-200/60 flex items-center justify-center">
+                  <div class="w-8 h-8 rounded-lg bg-slate-50 text-slate-700 border border-slate-200/60 flex items-center justify-center">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
                   </div>
                   <div>
-                    <h3 class="text-sm font-bold text-amber-900">Pencahayaan (Lamp)</h3>
+                    <h3 class="text-sm font-bold text-slate-900">Pencahayaan (Lamp)</h3>
                     <p class="text-[11px] text-slate-400 font-mono">Modbus Channel: id_kwh=3</p>
                   </div>
                 </div>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">LIVE</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-50 text-slate-700 border border-slate-200">LIVE</span>
               </div>
 
               <!-- Big Power & Gauge -->
               <div class="text-center py-4">
-                <div class="text-5xl font-extrabold text-amber-600 font-mono tracking-tight"><span id="lamp-power">--</span> <span class="text-base font-semibold text-slate-400 font-sans">kW</span></div>
+                <div class="text-5xl font-extrabold text-slate-600 font-mono tracking-tight"><span id="lamp-power">--</span> <span class="text-base font-semibold text-slate-400 font-sans">kW</span></div>
                 <p class="text-xs text-slate-500 mt-1 font-medium">Active Power (Active Power)</p>
                 <div class="mt-3 mx-auto max-w-[240px] h-2 rounded-full bg-slate-100 overflow-hidden">
-                  <div id="eu-lamp-pbar" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-500 rounded-full" style="width: 0%"></div>
+                  <div id="eu-lamp-pbar" class="h-full bg-white transition-all duration-500 rounded-full" style="width: 0%"></div>
                 </div>
                 <p class="text-[10px] text-slate-400 mt-1 font-mono">Kapasitas Maksimal: 0.5 kW</p>
               </div>
@@ -352,10 +352,10 @@
                   <strong id="eu-lamp-current" class="block font-mono text-base font-bold text-slate-800 mt-0.5">--</strong>
                   <span class="text-[10px] text-slate-400">A</span>
                 </div>
-                <div class="p-2.5 rounded-lg bg-amber-50/60 border border-amber-100 text-center">
-                  <span class="block text-[10px] font-medium text-amber-600 uppercase font-semibold">Energi</span>
-                  <strong id="eu-lamp-kwh" class="block font-mono text-base font-bold text-amber-900 mt-0.5">--</strong>
-                  <span class="text-[10px] text-amber-500">kWh</span>
+                <div class="p-2.5 rounded-lg bg-slate-50/60 border border-slate-100 text-center">
+                  <span class="block text-[10px] font-medium text-slate-600 uppercase font-semibold">Energi</span>
+                  <strong id="eu-lamp-kwh" class="block font-mono text-base font-bold text-slate-900 mt-0.5">--</strong>
+                  <span class="text-[10px] text-slate-500">kWh</span>
                 </div>
                 <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-center">
                   <span class="block text-[10px] font-medium text-slate-400 uppercase">Reaktif</span>
@@ -394,14 +394,14 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
           <!-- Chart 1: Frequency Jaringan (Hz) -->
-          <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5 hover:border-cyan-300 transition-all">
+          <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5 hover:border-teal-300 transition-all">
             <div class="flex items-center justify-between mb-3">
               <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-cyan-500 animate-pulse"></span>
+                <span class="w-2 h-2 rounded-full bg-teal-500"></span>
                 <h3 class="text-sm font-bold text-slate-900">Frequency Jaringan Listrik (Grid Frequency)</h3>
               </div>
               <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-cyan-50 text-cyan-700 border border-cyan-200 font-mono">Target: 50.00 Hz</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200 font-mono">Target: 50.00 Hz</span>
                 <span class="text-[11px] text-slate-400 font-mono">30 Pts Buffer</span>
               </div>
             </div>
@@ -411,16 +411,16 @@
           </div>
 
           <!-- Chart 2: Dinamika Arus Multi-Kanal (A) -->
-          <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5 hover:border-blue-300 transition-all">
+          <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5 hover:border-teal-300 transition-all">
             <div class="flex items-center justify-between mb-3">
               <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
+                <span class="w-2 h-2 rounded-full bg-teal-500"></span>
                 <h3 class="text-sm font-bold text-slate-900">Arus Beban Multi-Kanal (Load Current)</h3>
               </div>
               <div class="flex items-center gap-2.5 text-[11px] font-semibold">
-                <span class="inline-flex items-center gap-1 text-blue-700"><span class="w-2 h-2 rounded-full bg-blue-600"></span>AC</span>
-                <span class="inline-flex items-center gap-1 text-emerald-700"><span class="w-2 h-2 rounded-full bg-emerald-600"></span>Outlet</span>
-                <span class="inline-flex items-center gap-1 text-amber-700"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Lamp</span>
+                <span class="inline-flex items-center gap-1 text-teal-700"><span class="w-2 h-2 rounded-full bg-teal-600"></span>AC</span>
+                <span class="inline-flex items-center gap-1 text-teal-700"><span class="w-2 h-2 rounded-full bg-teal-600"></span>Outlet</span>
+                <span class="inline-flex items-center gap-1 text-slate-700"><span class="w-2 h-2 rounded-full bg-slate-500"></span>Lamp</span>
               </div>
             </div>
             <div class="h-[195px] w-full">
@@ -458,17 +458,17 @@
         <div class="flex flex-wrap items-center justify-between gap-3 text-xs bg-slate-50/70 p-3 rounded-lg border border-slate-200/60">
           <div class="flex flex-wrap items-center gap-3">
             <span class="text-slate-500 font-medium">Filter Submeter:</span>
-            <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-white border border-blue-200 text-blue-800 font-semibold cursor-pointer shadow-xs">
-              <input type="checkbox" checked onchange="window.toggleEnergyDataset('ac', this)" class="rounded text-blue-600 focus:ring-blue-500"> AC
+            <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-white border border-teal-200 text-teal-800 font-semibold cursor-pointer shadow-xs">
+              <input type="checkbox" checked onchange="window.toggleEnergyDataset('ac', this)" class="rounded text-teal-600 focus:ring-teal-500"> AC
             </label>
-            <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-white border border-emerald-200 text-emerald-800 font-semibold cursor-pointer shadow-xs">
-              <input type="checkbox" checked onchange="window.toggleEnergyDataset('outlet', this)" class="rounded text-emerald-600 focus:ring-emerald-500"> Outlet
+            <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-white border border-teal-200 text-teal-800 font-semibold cursor-pointer shadow-xs">
+              <input type="checkbox" checked onchange="window.toggleEnergyDataset('outlet', this)" class="rounded text-teal-600 focus:ring-teal-500"> Outlet
             </label>
-            <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-white border border-amber-200 text-amber-800 font-semibold cursor-pointer shadow-xs">
-              <input type="checkbox" checked onchange="window.toggleEnergyDataset('lamp', this)" class="rounded text-amber-600 focus:ring-amber-500"> Lampu
+            <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-white border border-slate-200 text-slate-800 font-semibold cursor-pointer shadow-xs">
+              <input type="checkbox" checked onchange="window.toggleEnergyDataset('lamp', this)" class="rounded text-slate-600 focus:ring-slate-500"> Lampu
             </label>
-            <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-white border border-purple-200 text-purple-800 font-semibold cursor-pointer shadow-xs">
-              <input type="checkbox" checked onchange="window.toggleEnergyDataset('total', this)" class="rounded text-purple-600 focus:ring-purple-500"> Total Daya
+            <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-white border border-slate-200 text-slate-800 font-semibold cursor-pointer shadow-xs">
+              <input type="checkbox" checked onchange="window.toggleEnergyDataset('total', this)" class="rounded text-slate-600 focus:ring-slate-500"> Total Daya
             </label>
           </div>
           <div class="flex flex-wrap items-center gap-3 text-slate-500 font-mono text-[11px]">
@@ -516,33 +516,33 @@
               <!-- AC -->
               <div>
                 <div class="flex items-center justify-between font-medium">
-                  <span class="flex items-center gap-1.5 text-blue-800 font-semibold"><span class="w-2 h-2 rounded-full bg-blue-600"></span>AC (Air Conditioner)</span>
-                  <div class="font-mono"><strong id="donut-pct-ac" class="text-blue-900">--%</strong> <span id="donut-val-ac" class="text-slate-400 text-[11px]">(-- kWh)</span></div>
+                  <span class="flex items-center gap-1.5 text-teal-800 font-semibold"><span class="w-2 h-2 rounded-full bg-teal-600"></span>AC (Air Conditioner)</span>
+                  <div class="font-mono"><strong id="donut-pct-ac" class="text-teal-900">--%</strong> <span id="donut-val-ac" class="text-slate-400 text-[11px]">(-- kWh)</span></div>
                 </div>
                 <div class="h-1.5 w-full bg-slate-200/80 rounded-full overflow-hidden mt-1">
-                  <div id="donut-bar-ac" class="h-full bg-blue-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                  <div id="donut-bar-ac" class="h-full bg-teal-600 rounded-full transition-all duration-500" style="width: 0%"></div>
                 </div>
               </div>
 
               <!-- Outlet -->
               <div>
                 <div class="flex items-center justify-between font-medium">
-                  <span class="flex items-center gap-1.5 text-emerald-800 font-semibold"><span class="w-2 h-2 rounded-full bg-emerald-600"></span>Stop Kontak (Outlet)</span>
-                  <div class="font-mono"><strong id="donut-pct-outlet" class="text-emerald-900">--%</strong> <span id="donut-val-outlet" class="text-slate-400 text-[11px]">(-- kWh)</span></div>
+                  <span class="flex items-center gap-1.5 text-teal-800 font-semibold"><span class="w-2 h-2 rounded-full bg-teal-600"></span>Stop Kontak (Outlet)</span>
+                  <div class="font-mono"><strong id="donut-pct-outlet" class="text-teal-900">--%</strong> <span id="donut-val-outlet" class="text-slate-400 text-[11px]">(-- kWh)</span></div>
                 </div>
                 <div class="h-1.5 w-full bg-slate-200/80 rounded-full overflow-hidden mt-1">
-                  <div id="donut-bar-outlet" class="h-full bg-emerald-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                  <div id="donut-bar-outlet" class="h-full bg-teal-600 rounded-full transition-all duration-500" style="width: 0%"></div>
                 </div>
               </div>
 
               <!-- Lamp -->
               <div>
                 <div class="flex items-center justify-between font-medium">
-                  <span class="flex items-center gap-1.5 text-amber-800 font-semibold"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Pencahayaan (Lamp)</span>
-                  <div class="font-mono"><strong id="donut-pct-lamp" class="text-amber-900">--%</strong> <span id="donut-val-lamp" class="text-slate-400 text-[11px]">(-- kWh)</span></div>
+                  <span class="flex items-center gap-1.5 text-slate-800 font-semibold"><span class="w-2 h-2 rounded-full bg-slate-500"></span>Pencahayaan (Lamp)</span>
+                  <div class="font-mono"><strong id="donut-pct-lamp" class="text-slate-900">--%</strong> <span id="donut-val-lamp" class="text-slate-400 text-[11px]">(-- kWh)</span></div>
                 </div>
                 <div class="h-1.5 w-full bg-slate-200/80 rounded-full overflow-hidden mt-1">
-                  <div id="donut-bar-lamp" class="h-full bg-amber-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                  <div id="donut-bar-lamp" class="h-full bg-slate-500 rounded-full transition-all duration-500" style="width: 0%"></div>
                 </div>
               </div>
             </div>
@@ -584,18 +584,18 @@
         <div id="voltage-energy-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
           <!-- Card 1: Profil Tegangan Listrik (Voltage Profile) - High Resolution & Enlarged -->
-          <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5 hover:border-emerald-300 transition-all flex flex-col justify-between">
+          <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5 hover:border-teal-300 transition-all flex flex-col justify-between">
             <div>
               <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2.5 border-b border-slate-100">
                 <div>
                   <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                     Profil Fluktuasi &amp; Stabilitas Tegangan Listrik
                   </h3>
                   <p class="text-xs text-slate-400 mt-0.5">Pemantauan voltase 3 submeter terhadap standar PLN 220V &plusmn;5%</p>
                 </div>
                 <div class="flex items-center gap-2">
-                  <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono">220 – 240 V Normal</span>
+                  <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono">220 – 240 V Normal</span>
                   <span id="lbl-volt-status" class="text-xs font-mono font-bold text-slate-700 bg-slate-50 px-2 py-0.5 rounded border border-slate-200">Rerata: ~233.1 V</span>
                 </div>
               </div>
@@ -603,14 +603,14 @@
               <!-- Channel Legends with Live Voltages -->
               <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-500 mb-3 bg-slate-50/70 p-2.5 rounded-lg border border-slate-100">
                 <div class="flex items-center gap-3 sm:gap-4">
-                  <span class="inline-flex items-center gap-1.5 text-blue-800 font-semibold">
-                    <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>Tegangan AC: <strong id="lbl-live-vac" class="font-mono text-blue-900">232.7 V</strong>
+                  <span class="inline-flex items-center gap-1.5 text-teal-800 font-semibold">
+                    <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>Tegangan AC: <strong id="lbl-live-vac" class="font-mono text-teal-900">232.7 V</strong>
                   </span>
-                  <span class="inline-flex items-center gap-1.5 text-emerald-800 font-semibold">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>Tegangan Outlet: <strong id="lbl-live-vout" class="font-mono text-emerald-900">232.6 V</strong>
+                  <span class="inline-flex items-center gap-1.5 text-teal-800 font-semibold">
+                    <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>Tegangan Outlet: <strong id="lbl-live-vout" class="font-mono text-teal-900">232.6 V</strong>
                   </span>
-                  <span class="inline-flex items-center gap-1.5 text-amber-800 font-semibold">
-                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Tegangan Lampu: <strong id="lbl-live-vlamp" class="font-mono text-amber-900">232.6 V</strong>
+                  <span class="inline-flex items-center gap-1.5 text-slate-800 font-semibold">
+                    <span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>Tegangan Lampu: <strong id="lbl-live-vlamp" class="font-mono text-slate-900">232.6 V</strong>
                   </span>
                 </div>
                 <span class="text-[11px] text-slate-400 font-mono hidden md:inline">Toleransi PLN: 198V - 242V</span>
@@ -629,20 +629,20 @@
                 <span>Rentang: <strong id="lbl-minmax-volt" class="text-slate-800">231.8 - 235.4 V</strong></span>
               </div>
               <div class="flex items-center gap-2">
-                <span class="text-emerald-700 font-semibold flex items-center gap-1">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Deviasi: &plusmn;0.7% (Optimal)
+                <span class="text-teal-700 font-semibold flex items-center gap-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>Deviasi: &plusmn;0.7% (Optimal)
                 </span>
               </div>
             </div>
           </div>
 
           <!-- Card 2: Konsumsi Cumulative Energy (Energy Consumption) - High Resolution & Enlarged -->
-          <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5 hover:border-blue-300 transition-all flex flex-col justify-between">
+          <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5 hover:border-teal-300 transition-all flex flex-col justify-between">
             <div>
               <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2.5 border-b border-slate-100">
                 <div>
                   <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
                     Akumulasi &amp; Dinamika Konsumsi Energi
                   </h3>
                   <p class="text-xs text-slate-400 mt-0.5">Dinamika pembebanan kWh kumulatif &amp; konsumsi energi per titik cuplikan</p>
@@ -651,14 +651,14 @@
                 <!-- Display Mode Toggle (Kumulatif vs Interval) -->
                 <div class="flex items-center gap-2">
                   <div class="inline-flex p-0.5 bg-slate-100 rounded-lg border border-slate-200 text-xs">
-                    <button id="btn-kwh-cum" class="px-2.5 py-1 text-[11px] font-semibold rounded-md bg-white text-blue-700 shadow-2xs border border-slate-200 transition-all">
+                    <button id="btn-kwh-cum" class="px-2.5 py-1 text-[11px] font-semibold rounded-md bg-white text-teal-700 shadow-2xs border border-slate-200 transition-all">
                       Kumulatif (kWh)
                     </button>
                     <button id="btn-kwh-wh" class="px-2.5 py-1 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition-all">
                       Per Interval (Wh)
                     </button>
                   </div>
-                  <span id="lbl-tot-energy-badge" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 font-mono">
+                  <span id="lbl-tot-energy-badge" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono">
                     Total: -- kWh
                   </span>
                 </div>
@@ -667,14 +667,14 @@
               <!-- Channel Legends with Energy Values -->
               <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-500 mb-3 bg-slate-50/70 p-2.5 rounded-lg border border-slate-100">
                 <div class="flex items-center gap-3 sm:gap-4">
-                  <span class="inline-flex items-center gap-1.5 text-blue-800 font-semibold">
-                    <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>Energi AC: <strong id="lbl-sub-kwh-ac" class="font-mono text-blue-900">--</strong>
+                  <span class="inline-flex items-center gap-1.5 text-teal-800 font-semibold">
+                    <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>Energi AC: <strong id="lbl-sub-kwh-ac" class="font-mono text-teal-900">--</strong>
                   </span>
-                  <span class="inline-flex items-center gap-1.5 text-emerald-800 font-semibold">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>Energi Outlet: <strong id="lbl-sub-kwh-out" class="font-mono text-emerald-900">--</strong>
+                  <span class="inline-flex items-center gap-1.5 text-teal-800 font-semibold">
+                    <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>Energi Outlet: <strong id="lbl-sub-kwh-out" class="font-mono text-teal-900">--</strong>
                   </span>
-                  <span class="inline-flex items-center gap-1.5 text-amber-800 font-semibold">
-                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Energi Lampu: <strong id="lbl-sub-kwh-lamp" class="font-mono text-amber-900">--</strong>
+                  <span class="inline-flex items-center gap-1.5 text-slate-800 font-semibold">
+                    <span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>Energi Lampu: <strong id="lbl-sub-kwh-lamp" class="font-mono text-slate-900">--</strong>
                   </span>
                 </div>
                 <span class="text-[11px] text-slate-400 font-mono hidden md:inline">Tarif PLN: Rp 1.500/kWh</span>
@@ -693,8 +693,8 @@
                 <span>Rerata / Cuplikan: <strong id="lbl-avg-kwh" class="text-slate-800">--</strong></span>
               </div>
               <div class="flex items-center gap-2">
-                <span class="text-blue-700 font-semibold flex items-center gap-1">
-                  <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>Integrasi Trapezoidal MySQL
+                <span class="text-teal-700 font-semibold flex items-center gap-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>Integrasi Trapezoidal MySQL
                 </span>
               </div>
             </div>
@@ -704,7 +704,7 @@
       </section>
 
       <!-- ── Daily Energy Summary & Statistics (Ringkasan Harian) ── -->
-      <section class="bg-gradient-to-br from-teal-50/50 via-white to-slate-50 rounded-xl border border-teal-200/80 shadow-sm p-5">
+      <section class="bg-white via-white rounded-xl border border-teal-200/80 shadow-sm p-5">
         <div class="flex items-center justify-between mb-4">
           <div>
             <h2 class="text-base font-bold text-slate-900">Today's Energy Statistics Summary (Daily Summary)</h2>
@@ -716,17 +716,17 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
           <div class="bg-white p-3 rounded-lg border border-slate-200/80 text-center shadow-xs">
             <span class="text-[10px] text-slate-400 font-medium uppercase block">HVAC Energy</span>
-            <strong id="ds-ac-kwh" class="text-lg font-bold text-blue-900 font-mono mt-0.5 block">--</strong>
+            <strong id="ds-ac-kwh" class="text-lg font-bold text-teal-900 font-mono mt-0.5 block">--</strong>
             <span class="text-[10px] text-slate-400">kWh</span>
           </div>
           <div class="bg-white p-3 rounded-lg border border-slate-200/80 text-center shadow-xs">
             <span class="text-[10px] text-slate-400 font-medium uppercase block">Outlet Energy</span>
-            <strong id="ds-outlet-kwh" class="text-lg font-bold text-emerald-800 font-mono mt-0.5 block">--</strong>
+            <strong id="ds-outlet-kwh" class="text-lg font-bold text-teal-800 font-mono mt-0.5 block">--</strong>
             <span class="text-[10px] text-slate-400">kWh</span>
           </div>
           <div class="bg-white p-3 rounded-lg border border-slate-200/80 text-center shadow-xs">
             <span class="text-[10px] text-slate-400 font-medium uppercase block">Lighting Energy</span>
-            <strong id="ds-lamp-kwh" class="text-lg font-bold text-amber-800 font-mono mt-0.5 block">--</strong>
+            <strong id="ds-lamp-kwh" class="text-lg font-bold text-slate-800 font-mono mt-0.5 block">--</strong>
             <span class="text-[10px] text-slate-400">kWh</span>
           </div>
           <div class="bg-white p-3 rounded-lg border border-teal-200 text-center shadow-xs bg-teal-50/40">
@@ -741,17 +741,17 @@
           </div>
           <div class="bg-white p-3 rounded-lg border border-slate-200/80 text-center shadow-xs">
             <span class="text-[10px] text-slate-400 font-medium uppercase block">Puncak AC</span>
-            <strong id="ds-ac-peak" class="text-lg font-bold text-blue-900 font-mono mt-0.5 block">--</strong>
+            <strong id="ds-ac-peak" class="text-lg font-bold text-teal-900 font-mono mt-0.5 block">--</strong>
             <span class="text-[10px] text-slate-400">Watt</span>
           </div>
           <div class="bg-white p-3 rounded-lg border border-slate-200/80 text-center shadow-xs">
             <span class="text-[10px] text-slate-400 font-medium uppercase block">Puncak Outlet</span>
-            <strong id="ds-outlet-peak" class="text-lg font-bold text-emerald-800 font-mono mt-0.5 block">--</strong>
+            <strong id="ds-outlet-peak" class="text-lg font-bold text-teal-800 font-mono mt-0.5 block">--</strong>
             <span class="text-[10px] text-slate-400">Watt</span>
           </div>
           <div class="bg-white p-3 rounded-lg border border-slate-200/80 text-center shadow-xs">
             <span class="text-[10px] text-slate-400 font-medium uppercase block">Puncak Lampu</span>
-            <strong id="ds-lamp-peak" class="text-lg font-bold text-amber-800 font-mono mt-0.5 block">--</strong>
+            <strong id="ds-lamp-peak" class="text-lg font-bold text-slate-800 font-mono mt-0.5 block">--</strong>
             <span class="text-[10px] text-slate-400">Watt</span>
           </div>
         </div>
@@ -788,15 +788,15 @@
               <svg class="w-3.5 h-3.5 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
               Export Semua Submeter
             </button>
-            <button id="btn-export-1" onclick="window.EnergyService.exportCSV(1, 'AC')" class="px-3.5 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer">
+            <button id="btn-export-1" onclick="window.EnergyService.exportCSV(1, 'AC')" class="px-3.5 py-2 rounded-lg bg-[#0f6b64] hover:bg-[#0b544e] text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
               Export HVAC (Ch-1)
             </button>
-            <button id="btn-export-2" onclick="window.EnergyService.exportCSV(2, 'Outlet')" class="px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer">
+            <button id="btn-export-2" onclick="window.EnergyService.exportCSV(2, 'Outlet')" class="px-3.5 py-2 rounded-lg bg-[#0f6b64] hover:bg-[#0b544e] text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
               Export Outlets (Ch-2)
             </button>
-            <button id="btn-export-3" onclick="window.EnergyService.exportCSV(3, 'Lamp')" class="px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer">
+            <button id="btn-export-3" onclick="window.EnergyService.exportCSV(3, 'Lamp')" class="px-3.5 py-2 rounded-lg bg-slate-600 hover:bg-slate-700 text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
               Export Lighting (Ch-3)
             </button>

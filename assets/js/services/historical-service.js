@@ -271,7 +271,7 @@
           {
             label: "Submeter 2: Stop Kontak & IT",
             data: outletData,
-            borderColor: "#4f46e5",
+            borderColor: "#0f6b64",
             backgroundColor: "rgba(79, 70, 229, 0.15)",
             borderWidth: 2,
             pointRadius: 2,
@@ -282,7 +282,7 @@
           {
             label: "Submeter 3: Lampu / Lighting",
             data: lampData,
-            borderColor: "#f59e0b",
+            borderColor: "#475569",
             backgroundColor: "rgba(245, 158, 11, 0.15)",
             borderWidth: 2,
             pointRadius: 2,
@@ -390,8 +390,8 @@
           {
             label: "Outdoor Temp (NNZN) °C",
             data: outTempData,
-            borderColor: "#f97316",
-            backgroundColor: "#f97316",
+            borderColor: "#334155",
+            backgroundColor: "#334155",
             borderWidth: 2,
             pointRadius: 2,
             pointHoverRadius: 5,
@@ -403,7 +403,7 @@
             label: "Radiasi Surya (W/m²)",
             data: solarData,
             backgroundColor: "rgba(250, 204, 21, 0.45)",
-            borderColor: "#eab308",
+            borderColor: "#94a3b8",
             borderWidth: 1,
             borderRadius: 4,
             yAxisID: "y1"
@@ -411,7 +411,7 @@
           {
             label: "Indoor Humidity (%RH)",
             data: rhData,
-            borderColor: "#3b82f6",
+            borderColor: "#475569",
             backgroundColor: "transparent",
             borderWidth: 1.5,
             borderDash: [3, 3],
@@ -453,14 +453,14 @@
             title: {
               display: true,
               text: "Radiasi Matahari (W/m²)",
-              color: "#ca8a04",
+              color: "#64748b",
               font: { family: "Source Sans 3", size: 11, weight: "bold" }
             },
             grid: { display: false },
             ticks: {
               stepSize: 200,
               font: { size: 10, family: "Source Sans 3" },
-              color: "#ca8a04"
+              color: "#64748b"
             }
           }
         },
@@ -508,21 +508,21 @@
 
       let badge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-teal-50 text-teal-700 border border-teal-200">Normal</span>`;
       if (r.totalWatt > 2800) {
-        badge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Puncak</span>`;
+        badge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-50 text-slate-700 border border-slate-200">Puncak</span>`;
       } else if (r.totalWatt > 1800) {
-        badge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Menengah</span>`;
+        badge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-50 text-slate-700 border border-slate-200">Menengah</span>`;
       }
 
       return `
         <tr class="border-b border-slate-100 hover:bg-slate-50/70 transition-colors">
           <td class="py-3 px-4 font-mono font-semibold text-slate-800 text-xs">${r.timestamp}</td>
           <td class="py-3 px-4 font-mono text-teal-700 font-semibold text-xs">${acVal}</td>
-          <td class="py-3 px-4 font-mono text-indigo-700 font-semibold text-xs">${outletVal}</td>
-          <td class="py-3 px-4 font-mono text-amber-700 font-semibold text-xs">${lampVal}</td>
+          <td class="py-3 px-4 font-mono text-slate-700 font-semibold text-xs">${outletVal}</td>
+          <td class="py-3 px-4 font-mono text-slate-700 font-semibold text-xs">${lampVal}</td>
           <td class="py-3 px-4 font-mono text-slate-900 font-bold text-xs">${totalVal}</td>
           <td class="py-3 px-4 font-mono text-slate-700 text-xs">${fmt(r.indoorTemp, 1)} °C</td>
           <td class="py-3 px-4 font-mono text-slate-700 text-xs">${fmt(r.outdoorTemp, 1)} °C</td>
-          <td class="py-3 px-4 font-mono text-amber-800 text-xs">${r.solarRad} W/m²</td>
+          <td class="py-3 px-4 font-mono text-slate-800 text-xs">${r.solarRad} W/m²</td>
           <td class="py-3 px-4">${badge}</td>
         </tr>
       `;

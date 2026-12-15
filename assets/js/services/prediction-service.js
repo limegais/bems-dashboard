@@ -28,12 +28,12 @@
       label: "SARIMA",
       fullName: "Seasonal ARIMA (1,0,1)(1,1,0)₂₄",
       type: "Statistical",
-      color: "#7c3aed",
-      colorLight: "rgba(124,58,237,0.12)",
+      color: "#0f6b64",
+      colorLight: "rgba(15,107,100,0.10)",
       r2: 0.86,
       mape: 9.8,
       rmse: 0.28,
-      badge: "bg-violet-100 text-violet-800 border-violet-200",
+      badge: "bg-slate-100 text-slate-800 border-slate-200",
       description: "Model Seasonal ARIMA dengan differencing musiman 24 jam, autoregresif AR(1), dan koreksi galat MA(1)."
     },
     seasonal_naive: {
@@ -54,12 +54,12 @@
       label: "XGBoost",
       fullName: "XGBoost Gradient Boosting Trees",
       type: "ML",
-      color: "#059669",
-      colorLight: "rgba(5,150,105,0.10)",
+      color: "#0f6b64",
+      colorLight: "rgba(15,107,100,0.10)",
       r2: 0.91,
       mape: 6.7,
       rmse: 0.21,
-      badge: "bg-emerald-100 text-emerald-800 border-emerald-200",
+      badge: "bg-teal-100 text-teal-800 border-teal-200",
       description: "Gradient boosting bertahap pada residu non-linier fitur jam kerja, suhu outdoor, radiasi surya, dan lag beban."
     },
     lstm: {
@@ -67,12 +67,12 @@
       label: "LSTM",
       fullName: "Long Short-Term Memory (Gated RNN + Ridge)",
       type: "Deep Learning",
-      color: "#0284c7",
-      colorLight: "rgba(2,132,199,0.10)",
+      color: "#0f6b64",
+      colorLight: "rgba(15,107,100,0.10)",
       r2: 0.95,
       mape: 4.2,
       rmse: 0.11,
-      badge: "bg-sky-100 text-sky-800 border-sky-200",
+      badge: "bg-teal-100 text-teal-800 border-teal-200",
       description: "Sel gerbang rekuren (forget/input/output gate) + Ridge readout yang menangkap dinamika termal dan pola beban harian."
     },
     random_forest: {
@@ -80,12 +80,12 @@
       label: "Random Forest",
       fullName: "Random Forest Regressor (Ensemble Trees)",
       type: "ML",
-      color: "#d97706",
-      colorLight: "rgba(217,119,6,0.10)",
+      color: "#0f6b64",
+      colorLight: "rgba(15,107,100,0.10)",
       r2: 0.90,
       mape: 7.4,
       rmse: 0.23,
-      badge: "bg-amber-100 text-amber-800 border-amber-200",
+      badge: "bg-slate-100 text-slate-800 border-slate-200",
       description: "Ensemble 25 pohon regresi bootstrap dengan pemisahan fitur jam, suhu, dan radiasi surya."
     },
     cnn: {
@@ -93,12 +93,12 @@
       label: "CNN",
       fullName: "1D Causal Convolutional Network",
       type: "Deep Learning",
-      color: "#db2777",
-      colorLight: "rgba(219,39,119,0.10)",
+      color: "#0f6b64",
+      colorLight: "rgba(15,107,100,0.10)",
       r2: 0.93,
       mape: 5.6,
       rmse: 0.17,
-      badge: "bg-pink-100 text-pink-800 border-pink-200",
+      badge: "bg-slate-100 text-slate-800 border-slate-200",
       description: "Konvolusi temporal 1D (kernel ukuran 3 + aktivasi ReLU) dan proyeksi Ridge pada pola periodik beban."
     }
   };
@@ -633,7 +633,7 @@
     const badge = document.getElementById("active-algo-badge");
     if (badge) {
       badge.innerHTML = `
-        <span class="w-2 h-2 rounded-full animate-pulse" style="background:${algo.color}"></span>
+        <span class="w-2 h-2 rounded-full" style="background:${algo.color}"></span>
         <span>Active Model: <strong class="font-mono">${algo.label}</strong></span>
         <span class="text-slate-400">·</span>
         <span class="font-bold font-mono" style="color:${algo.color}">R²: ${algo.r2.toFixed(3)}</span>
@@ -703,19 +703,19 @@
       const solar = p.weatherSolar[idx];
       const hum = p.weatherHum[idx];
 
-      let weatherIcon = "⛅";
+      
       let adviceBadge = "bg-slate-100 text-slate-700", adviceText = "Normal Operation";
       if (solar > 600) {
-        weatherIcon = "☀️";
-        adviceBadge = "bg-amber-100 text-amber-800 border border-amber-200";
+        
+        adviceBadge = "bg-slate-100 text-slate-800 border border-slate-200";
         adviceText = "Daylight Max & Pre-Cooling AC";
       } else if (solar > 200) {
-        weatherIcon = "🌤️";
+        
         adviceBadge = "bg-teal-50 text-teal-800 border border-teal-200";
         adviceText = "Balanced Demand";
       } else if (temp < 25) {
-        weatherIcon = "🌙";
-        adviceBadge = "bg-blue-50 text-blue-800 border border-blue-200";
+        
+        adviceBadge = "bg-teal-50 text-teal-800 border border-teal-200";
         adviceText = "Eco Setback / Standby";
       }
       const lampDisp = p.isDaily ? `${fmt(lampVal, 1)} kWh` : `${Math.round(lampVal * 1000)} W`;
@@ -723,11 +723,11 @@
         <tr class="hover:bg-slate-50/80 transition-colors">
           <td class="py-2.5 px-3 font-mono font-bold text-slate-900">${p.isDaily ? time : `${time} WIB`}</td>
           <td class="py-2.5 px-3 font-mono font-bold text-teal-800 text-sm">${fmt(totalVal, p.isDaily ? 1 : 2)} ${unit}</td>
-          <td class="py-2.5 px-3 font-mono text-blue-800">${fmt(acVal, p.isDaily ? 1 : 2)} ${unit}</td>
-          <td class="py-2.5 px-3 font-mono text-amber-800">${lampDisp}</td>
+          <td class="py-2.5 px-3 font-mono text-teal-800">${fmt(acVal, p.isDaily ? 1 : 2)} ${unit}</td>
+          <td class="py-2.5 px-3 font-mono text-slate-800">${lampDisp}</td>
           <td class="py-2.5 px-3">
             <span class="inline-flex items-center gap-1.5 font-medium text-slate-800">
-              <span>${weatherIcon}</span> ${fmt(temp, 1)} °C
+              ${fmt(temp, 1)} °C
             </span>
           </td>
           <td class="py-2.5 px-3 font-mono text-slate-600">${solar} W/m²</td>
@@ -787,7 +787,7 @@
             {
               label: "Prediksi AC",
               data: p.predictedAcPower,
-              borderColor: "#6366f1",
+              borderColor: "#475569",
               borderWidth: 1.6,
               pointRadius: 0,
               tension: 0.3
@@ -795,7 +795,7 @@
             {
               label: "Prediksi Lampu",
               data: p.predictedLampPower,
-              borderColor: "#f59e0b",
+              borderColor: "#94a3b8",
               borderWidth: 1.6,
               pointRadius: 0,
               tension: 0.3
@@ -847,7 +847,7 @@
             {
               label: "Prediksi Suhu Luar (°C)",
               data: p.weatherTemp,
-              borderColor: "#e11d48",
+              borderColor: "#0f172a",
               backgroundColor: "rgba(225,29,72,0.06)",
               borderWidth: 2.5,
               pointRadius: 2.5,
@@ -858,7 +858,7 @@
             {
               label: "Prediksi Radiasi Matahari (W/m²)",
               data: p.weatherSolar,
-              borderColor: "#f59e0b",
+              borderColor: "#475569",
               backgroundColor: "rgba(245,158,11,0.12)",
               borderWidth: 2.2,
               pointRadius: 2,
@@ -869,7 +869,7 @@
             {
               label: "Prediksi Kelembapan RH (%)",
               data: p.weatherHum,
-              borderColor: "#0284c7",
+              borderColor: "#475569",
               borderWidth: 1.8,
               borderDash: [4, 4],
               pointRadius: 0,

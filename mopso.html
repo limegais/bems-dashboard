@@ -22,91 +22,79 @@
       <section class="page-head space-y-4">
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div class="flex items-center gap-2 mb-1">
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 text-teal-800 border border-teal-200 uppercase tracking-wider font-mono">Swarm Intelligence Engine</span>
-              <span class="text-slate-400 text-xs">·</span>
-              <span id="mopso-active-mode-badge" class="text-xs text-slate-600 font-semibold font-mono">🐦 Semua MOPSO</span>
-            </div>
-            <h1 class="page-title text-2xl font-bold text-slate-900 tracking-tight">MOPSO &amp; MOGA Optimization System</h1>
-            <p class="page-subtitle text-sm text-slate-500 mt-1">Eksplorasi optimasi swarm intelligence &amp; algoritma genetika untuk menyeimbangkan efisiensi konsumsi energi listrik bangunan (kWh) dan kenyamanan termal/visual penghuni (PPD % ISO 7730).</p>
+            <h1 class="page-title text-2xl font-bold text-slate-900 tracking-tight">MOPSO Optimization</h1>
+            <p class="page-subtitle text-sm text-slate-500 mt-1">Optimasi multi-objektif AC &amp; lampu (<span id="mopso-active-mode-badge" class="font-medium text-slate-700">Semua MOPSO</span>).</p>
           </div>
 
           <!-- Status Model & Tombol Re-Run -->
           <div class="flex flex-wrap items-center gap-2.5">
-            <div class="bg-white px-3 py-1.5 rounded-xl border border-slate-200/90 shadow-2xs text-xs flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-teal-600 animate-pulse"></span>
-              <span class="text-slate-600 font-medium">Engine: <strong id="mopso-header-engine-status" class="font-mono text-slate-800">Adaptive Real-Time</strong></span>
-              <span class="text-slate-400">·</span>
-              <span class="text-teal-700 font-bold font-mono">Status: Ready</span>
+            <div class="bg-white px-3 py-1.5 rounded-lg border border-slate-200 text-xs flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+              <span class="text-slate-600">Engine: <strong id="mopso-header-engine-status" class="font-mono text-slate-800">Ready</strong></span>
             </div>
-            <button id="btn-mopso-recompute" onclick="window.MopsoService.recomputeSwarm()" class="px-3.5 py-1.5 rounded-xl bg-teal-800 hover:bg-teal-900 text-white text-xs font-bold shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer">
-              <svg class="w-3.5 h-3.5 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <button id="btn-mopso-recompute" onclick="window.MopsoService.recomputeSwarm()" class="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer">
               Re-Run Optimasi
             </button>
-            <button id="btn-mopso-export" onclick="window.BemsExport ? window.BemsExport.openModal('mopso') : null" class="px-4 py-2 rounded-lg bg-[#0f6b64] hover:bg-[#0b544e] text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 hover:shadow cursor-pointer" title="Export Hasil Optimasi MOPSO (Swarm Pareto)">
-              <svg class="w-3.5 h-3.5 text-teal-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            <button id="btn-mopso-export" onclick="window.BemsExport ? window.BemsExport.openModal('mopso') : null" class="px-4 py-2 rounded-lg bg-[#0f6b64] hover:bg-[#0b544e] text-white text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer" title="Export Hasil Optimasi MOPSO">
               Export Hasil
             </button>
           </div>
         </div>
 
         <!-- ── Interactive Method & Subsystem Selector Panel ── -->
-        <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-teal-950 text-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-700/60 space-y-4">
+        <div class="bg-white rounded-xl p-4 sm:p-5 border border-slate-200 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-teal-400 animate-ping"></span>
-                <h2 class="text-sm font-bold tracking-wide uppercase text-teal-300">Pilihan Strategi &amp; Algoritma Subsistem</h2>
-              </div>
-              <p class="text-xs text-slate-300 mt-0.5">Pilih metode optimasi yang ingin dijalankan secara independen untuk AC dan Lampu.</p>
+              <h2 class="text-sm font-bold text-slate-900">Strategi &amp; Algoritma Subsistem</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Pilih algoritma untuk AC dan lampu.</p>
             </div>
             
             <!-- Live Environment Context Badges -->
             <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
-              <span class="px-2.5 py-1 rounded-lg bg-slate-800/90 border border-slate-700 text-slate-300 flex items-center gap-1.5" title="Suhu Outdoor dari Stasiun Cuaca">
-                🌡️ Outdoor: <strong id="opt-env-tout" class="text-amber-300">32.0°C</strong>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 flex items-center gap-1.5">
+                Outdoor: <strong id="opt-env-tout" class="text-slate-900">32.0°C</strong>
               </span>
-              <span class="px-2.5 py-1 rounded-lg bg-slate-800/90 border border-slate-700 text-slate-300 flex items-center gap-1.5" title="Rata-rata Suhu Ruangan SHT31">
-                🏠 Indoor: <strong id="opt-env-tin" class="text-blue-300">25.5°C</strong>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 flex items-center gap-1.5">
+                Indoor: <strong id="opt-env-tin" class="text-teal-700">25.5°C</strong>
               </span>
-              <span class="px-2.5 py-1 rounded-lg bg-slate-800/90 border border-slate-700 text-slate-300 flex items-center gap-1.5" title="Sensor Cahaya Outdoor">
-                ☀️ Cahaya: <strong id="opt-env-lux" class="text-yellow-300">1200 lx</strong>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 flex items-center gap-1.5">
+                Cahaya: <strong id="opt-env-lux" class="text-slate-900">1200 lx</strong>
               </span>
             </div>
           </div>
 
           <!-- Presets Bar & Granular Selectors -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center pt-2 border-t border-slate-700/60">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center pt-3 border-t border-slate-100">
             <!-- 4 Preset Buttons (Col 7) -->
             <div class="lg:col-span-7 flex flex-wrap items-center gap-2">
-              <span class="text-xs font-semibold text-slate-400 mr-1">Preset Cepat:</span>
-              <button type="button" onclick="window.MopsoService.setMode('all_mopso')" data-mode="all_mopso" class="opt-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-teal-400 bg-teal-600 text-white shadow-sm transition-all flex items-center gap-1.5 cursor-pointer">
-                🐦 Semua MOPSO
+              <span class="text-xs font-semibold text-slate-500 mr-1">Preset:</span>
+              <button type="button" onclick="window.MopsoService.setMode('all_mopso')" data-mode="all_mopso" class="opt-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#0f6b64] bg-[#0f6b64] text-white transition-colors flex items-center gap-1.5 cursor-pointer">
+                Semua MOPSO
               </button>
-              <button type="button" onclick="window.MopsoService.setMode('all_moga')" data-mode="all_moga" class="opt-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition-all flex items-center gap-1.5 cursor-pointer">
-                🧬 Semua MOGA
+              <button type="button" onclick="window.MopsoService.setMode('all_moga')" data-mode="all_moga" class="opt-mode-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors flex items-center gap-1.5 cursor-pointer">
+                Semua MOGA
               </button>
-              <button type="button" onclick="window.MopsoService.setMode('ac_mopso_lamp_moga')" data-mode="ac_mopso_lamp_moga" class="opt-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition-all flex items-center gap-1.5 cursor-pointer">
-                🔄 AC: MOPSO · Lamp: MOGA
+              <button type="button" onclick="window.MopsoService.setMode('ac_mopso_lamp_moga')" data-mode="ac_mopso_lamp_moga" class="opt-mode-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors flex items-center gap-1.5 cursor-pointer">
+                AC: MOPSO · Lamp: MOGA
               </button>
-              <button type="button" onclick="window.MopsoService.setMode('ac_moga_lamp_mopso')" data-mode="ac_moga_lamp_mopso" class="opt-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition-all flex items-center gap-1.5 cursor-pointer">
-                🔀 AC: MOGA · Lamp: MOPSO
+              <button type="button" onclick="window.MopsoService.setMode('ac_moga_lamp_mopso')" data-mode="ac_moga_lamp_mopso" class="opt-mode-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors flex items-center gap-1.5 cursor-pointer">
+                AC: MOGA · Lamp: MOPSO
               </button>
             </div>
 
             <!-- Granular Subsystem Dropdowns (Col 5) -->
             <div class="lg:col-span-5 flex flex-wrap items-center justify-start lg:justify-end gap-3 text-xs">
               <div class="flex items-center gap-1.5">
-                <label for="select-ac-method" class="text-slate-400 font-medium">Metode AC:</label>
-                <select id="select-ac-method" onchange="window.MopsoService.onSubsystemChange()" class="bg-slate-800 text-white border border-slate-600 rounded-lg px-2.5 py-1 font-mono focus:ring-1 focus:ring-teal-400 focus:border-teal-400 cursor-pointer">
+                <label for="select-ac-method" class="text-slate-600 font-medium">AC:</label>
+                <select id="select-ac-method" onchange="window.MopsoService.onSubsystemChange()" class="bg-white text-slate-800 border border-slate-300 rounded-lg px-2.5 py-1 font-mono focus:ring-1 focus:ring-teal-600 focus:border-teal-600 cursor-pointer">
                   <option value="mopso">MOPSO (Swarm)</option>
                   <option value="moga">MOGA (NSGA-II)</option>
                 </select>
               </div>
 
               <div class="flex items-center gap-1.5">
-                <label for="select-lamp-method" class="text-slate-400 font-medium">Metode Lampu:</label>
-                <select id="select-lamp-method" onchange="window.MopsoService.onSubsystemChange()" class="bg-slate-800 text-white border border-slate-600 rounded-lg px-2.5 py-1 font-mono focus:ring-1 focus:ring-teal-400 focus:border-teal-400 cursor-pointer">
+                <label for="select-lamp-method" class="text-slate-600 font-medium">Lampu:</label>
+                <select id="select-lamp-method" onchange="window.MopsoService.onSubsystemChange()" class="bg-white text-slate-800 border border-slate-300 rounded-lg px-2.5 py-1 font-mono focus:ring-1 focus:ring-teal-600 focus:border-teal-600 cursor-pointer">
                   <option value="mopso">MOPSO (Swarm)</option>
                   <option value="moga">MOGA (NSGA-II)</option>
                 </select>
@@ -140,7 +128,7 @@
               <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono">Hemat Listrik</span>
             </div>
             <strong id="mopso-kpi-savings" class="text-2xl font-bold text-teal-900 font-mono tracking-tight block">24,2%</strong>
-            <p id="mopso-kpi-daily-kwh" class="text-xs text-emerald-700 font-medium mt-1">Konsumsi Harian: 36,8 kWh/hari</p>
+            <p id="mopso-kpi-daily-kwh" class="text-xs text-teal-700 font-medium mt-1">Konsumsi Harian: 36,8 kWh/hari</p>
           </div>
           <div class="pt-3 border-t border-slate-100 mt-3 flex items-center justify-between text-xs text-slate-500 font-mono">
             <span>Total Demand:</span>
@@ -149,29 +137,29 @@
         </div>
 
         <!-- Card 2: Indeks Ketidaknyamanan Termal (PPD) -->
-        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 hover:border-blue-300 transition-all flex flex-col justify-between">
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 hover:border-teal-300 transition-all flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Indeks PPD Fanger</span>
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 font-mono">ISO 7730</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono">ISO 7730</span>
             </div>
-            <strong id="mopso-kpi-ppd" class="text-2xl font-bold text-blue-900 font-mono tracking-tight block">5,2%</strong>
-            <p id="mopso-kpi-pmv" class="text-xs text-blue-700 font-medium mt-1">PMV Prediksi: +0.10 (Netral)</p>
+            <strong id="mopso-kpi-ppd" class="text-2xl font-bold text-teal-900 font-mono tracking-tight block">5,2%</strong>
+            <p id="mopso-kpi-pmv" class="text-xs text-teal-700 font-medium mt-1">PMV Prediksi: +0.10 (Netral)</p>
           </div>
           <div class="pt-3 border-t border-slate-100 mt-3 flex items-center justify-between text-xs text-slate-500 font-mono">
             <span>Comfort Standard:</span>
-            <span id="mopso-kpi-comfort-class" class="text-emerald-700 font-bold">Kelas A (Ideal)</span>
+            <span id="mopso-kpi-comfort-class" class="text-teal-700 font-bold">Kelas A (Ideal)</span>
           </div>
         </div>
 
         <!-- Card 3: Rekomendasi Setpoint AC -->
-        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 hover:border-amber-300 transition-all flex flex-col justify-between">
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 hover:border-slate-300 transition-all flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Rekomendasi Setpoint AC</span>
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 font-mono">HVAC</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-50 text-slate-800 border border-slate-200 font-mono">HVAC</span>
             </div>
-            <strong id="mopso-kpi-tset" class="text-2xl font-bold text-amber-900 font-mono tracking-tight block">24,8 °C</strong>
+            <strong id="mopso-kpi-tset" class="text-2xl font-bold text-slate-900 font-mono tracking-tight block">24,8 °C</strong>
             <p id="mopso-kpi-fan" class="text-xs text-slate-500 mt-1">Kecepatan Blower: Auto Fan</p>
           </div>
           <div class="pt-3 border-t border-slate-100 mt-3 flex items-center justify-between text-xs text-slate-500 font-mono">
@@ -181,23 +169,23 @@
         </div>
 
         <!-- Card 4: Dimming Lampu & Daylight Harvesting -->
-        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 hover:border-yellow-300 transition-all flex flex-col justify-between">
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 hover:border-slate-300 transition-all flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Integrasi Daylight</span>
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-yellow-50 text-yellow-800 border border-yellow-200 font-mono">Daylight</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-50 text-slate-800 border border-slate-200 font-mono">Daylight</span>
             </div>
-            <strong id="mopso-kpi-lamp" class="text-2xl font-bold text-yellow-950 font-mono tracking-tight block">Z1: 40% · Z2: 70%</strong>
+            <strong id="mopso-kpi-lamp" class="text-2xl font-bold text-slate-950 font-mono tracking-tight block">Z1: 40% · Z2: 70%</strong>
             <p id="mopso-kpi-lux" class="text-xs text-slate-500 mt-1">Iluminansi Meja: 482 Lux</p>
           </div>
           <div class="pt-3 border-t border-slate-100 mt-3 flex items-center justify-between text-xs text-slate-500 font-mono">
             <span>Lighting Demand:</span>
-            <strong id="mopso-kpi-lamp-demand" class="text-amber-800 font-bold">154 W (dari 280 W)</strong>
+            <strong id="mopso-kpi-lamp-demand" class="text-slate-800 font-bold">154 W (dari 280 W)</strong>
           </div>
         </div>
 
         <!-- Card 5: Kualitas Metrik Konvergensi Hypervolume -->
-        <div class="bg-gradient-to-br from-teal-50/70 via-white to-blue-50/50 rounded-2xl border border-teal-200/80 shadow-sm p-4 hover:border-teal-300 transition-all flex flex-col justify-between">
+        <div class="bg-white via-white rounded-2xl border border-teal-200/80 shadow-sm p-4 hover:border-teal-300 transition-all flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-semibold text-teal-800 uppercase tracking-wider">Hypervolume (HV)</span>
@@ -230,13 +218,13 @@
           <!-- 3 Interactive Solution Selection Buttons -->
           <div class="flex flex-wrap items-center gap-2">
             <button onclick="window.MopsoService.selectSolution('eco')" data-sol="eco" class="mopso-sol-btn px-3.5 py-2 rounded-xl text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:border-slate-300 transition-all">
-              🌱 Solusi A: Extreme Eco (Hemat 31,5%)
+              Solusi A: Extreme Eco (Hemat 31,5%)
             </button>
             <button onclick="window.MopsoService.selectSolution('knee')" data-sol="knee" class="mopso-sol-btn px-3.5 py-2 rounded-xl text-xs font-bold border-2 border-teal-700 bg-teal-50 text-teal-950 shadow-xs transition-all">
               ⭐ Solusi B: Best Compromise (Knee-Point)
             </button>
             <button onclick="window.MopsoService.selectSolution('comfort')" data-sol="comfort" class="mopso-sol-btn px-3.5 py-2 rounded-xl text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:border-slate-300 transition-all">
-              ❄️ Solusi C: Ultra Comfort (Hemat 12,0%)
+              Solusi C: Ultra Comfort (Hemat 12,0%)
             </button>
           </div>
         </div>
@@ -266,14 +254,14 @@
                 <span>Garis Hijau: Batas Pareto Front optimal (Non-dominated frontier)</span>
               </div>
               <div class="flex items-center gap-1.5">
-                <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                <span class="w-3 h-3 rounded-full bg-slate-500"></span>
                 <span>Titik Emas: Solusi terpilih yang siap dikirim ke hardware</span>
               </div>
             </div>
           </div>
 
           <!-- Detail Card & Penjelasan Hasil Optimasi (Col 4) -->
-          <div class="lg:col-span-4 bg-gradient-to-br from-teal-50/50 via-white to-slate-50 p-5 rounded-xl border border-teal-200/90 shadow-2xs space-y-4">
+          <div class="lg:col-span-4 bg-white via-white p-5 rounded-xl border border-teal-200/90 shadow-2xs space-y-4">
             <div>
               <span id="mopso-sol-type" class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-100 text-teal-900 font-mono block w-fit mb-1">Knee Point (Trade-off Optimal)</span>
               <h3 id="mopso-sol-title" class="text-sm font-bold text-slate-900 leading-tight">Solusi B: Best Compromise (Rekomendasi Utama BEMS)</h3>
@@ -283,11 +271,11 @@
             <div class="grid grid-cols-2 gap-2 text-xs font-mono">
               <div class="bg-white p-2.5 rounded-lg border border-slate-200">
                 <span class="text-slate-400 text-[10px] block">Energy Efficiency:</span>
-                <strong id="mopso-sol-savings" class="text-emerald-700 font-bold text-base block">24,2%</strong>
+                <strong id="mopso-sol-savings" class="text-teal-700 font-bold text-base block">24,2%</strong>
               </div>
               <div class="bg-white p-2.5 rounded-lg border border-slate-200">
                 <span class="text-slate-400 text-[10px] block">Ketidakpuasan PPD:</span>
-                <strong id="mopso-sol-ppd" class="text-blue-700 font-bold text-base block">5,2%</strong>
+                <strong id="mopso-sol-ppd" class="text-teal-700 font-bold text-base block">5,2%</strong>
               </div>
               <div class="bg-white p-2.5 rounded-lg border border-slate-200">
                 <span class="text-slate-400 text-[10px] block">Prediksi PMV:</span>
@@ -295,7 +283,7 @@
               </div>
               <div class="bg-white p-2.5 rounded-lg border border-slate-200">
                 <span class="text-slate-400 text-[10px] block">Cahaya Meja Kerja:</span>
-                <strong id="mopso-sol-lux" class="text-amber-800 font-bold text-sm block">482 Lux</strong>
+                <strong id="mopso-sol-lux" class="text-slate-800 font-bold text-sm block">482 Lux</strong>
               </div>
             </div>
 
@@ -304,7 +292,7 @@
               <span class="font-sans font-bold text-slate-700 block text-[11px]">Rekomendasi Aksi Aktuator:</span>
               <div class="flex justify-between border-b border-slate-100 pb-1">
                 <span class="text-slate-500">HVAC Temp Setpoint:</span>
-                <strong id="mopso-sol-tset" class="text-blue-900">24.8 °C</strong>
+                <strong id="mopso-sol-tset" class="text-teal-900">24.8 °C</strong>
               </div>
               <div class="flex justify-between border-b border-slate-100 pb-1">
                 <span class="text-slate-500">Kecepatan Fan:</span>
@@ -312,7 +300,7 @@
               </div>
               <div class="flex justify-between border-b border-slate-100 pb-1">
                 <span class="text-slate-500">Lampu Zona 1 (Jendela):</span>
-                <strong id="mopso-sol-z1" class="text-amber-800">40% PWM</strong>
+                <strong id="mopso-sol-z1" class="text-slate-800">40% PWM</strong>
               </div>
               <div class="flex justify-between border-b border-slate-100 pb-1">
                 <span class="text-slate-500">Lampu Zona 2 (Dalam):</span>
@@ -334,7 +322,7 @@
 
             <!-- Tombol Terapkan ke Ruangan -->
             <button onclick="window.MopsoService.deployToLivingLab()" class="w-full py-2.5 px-4 rounded-xl bg-teal-800 hover:bg-teal-900 text-white font-bold text-xs shadow-sm flex items-center justify-center gap-2 transition-all">
-              <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+              <svg class="w-4 h-4 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
               Deploy MOPSO Solution to Living Lab
             </button>
           </div>
@@ -379,8 +367,8 @@
           </div>
 
           <div class="flex flex-wrap items-center justify-between text-xs text-slate-500 font-mono pt-1 border-t border-slate-100">
-            <span>Total Demand Reduced: <strong class="text-emerald-700 font-bold">-0.60 kW</strong></span>
-            <span>Penghematan Biaya: <strong class="text-emerald-700 font-bold">Rp 10.600 / hari</strong></span>
+            <span>Total Demand Reduced: <strong class="text-teal-700 font-bold">-0.60 kW</strong></span>
+            <span>Penghematan Biaya: <strong class="text-teal-700 font-bold">Rp 10.600 / hari</strong></span>
           </div>
         </div>
 

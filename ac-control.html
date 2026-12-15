@@ -21,23 +21,18 @@
       <section class="page-head">
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div class="flex items-center gap-2 mb-1">
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 text-teal-700 border border-teal-200 uppercase tracking-wider font-mono">HVAC Subsystem</span>
-              <span class="text-slate-400 text-xs">·</span>
-              <span class="text-xs text-slate-500 font-medium">Living Lab FT UNS — Ruang Kontrol Iklim Terkondisi</span>
-            </div>
-            <h1 class="page-title text-2xl font-bold text-slate-900 tracking-tight">AC Monitoring (Pemantauan Unit HVAC)</h1>
-            <p class="page-subtitle text-sm text-slate-500 mt-1">Pemantauan operasional Split AC 2 PK, dinamika respon termal 6-node SHT31, telemetri daya PZEM-004T, dan indeks kenyamanan PMV/PPD ISO 7730.</p>
+            <h1 class="page-title text-2xl font-bold text-slate-900 tracking-tight">AC Monitoring</h1>
+            <p class="page-subtitle text-sm text-slate-500 mt-1">Pemantauan Split AC 2 PK, node termal SHT31, daya PZEM-004T, dan PMV/PPD.</p>
           </div>
 
           <!-- Status Koneksi & Tombol Refresh -->
           <div class="flex flex-wrap items-center gap-2">
             <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-slate-200/90 shadow-2xs text-xs">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span class="w-2 h-2 rounded-full bg-teal-500"></span>
               <span class="text-slate-600 font-medium">MQTT Broker: <strong class="font-mono text-slate-800">128.199.206.166</strong></span>
             </div>
             <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-slate-200/90 shadow-2xs text-xs">
-              <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+              <span class="w-2 h-2 rounded-full bg-teal-500"></span>
               <span class="text-slate-600 font-medium">MySQL DB: <strong class="font-mono text-slate-800">iotlabun_sbms</strong></span>
             </div>
             <button id="btn-ac-export" onclick="window.BemsExport ? window.BemsExport.openModal('energy_ac') : null" class="px-4 py-2 rounded-lg bg-[#0f6b64] hover:bg-[#0b544e] text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 hover:shadow cursor-pointer" title="Export Telemetri AC (MySQL)">
@@ -74,8 +69,8 @@
           <div>
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">AC Operational Status</span>
-              <span id="ac-operational-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Kompresor Running
+              <span id="ac-operational-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-700 border border-teal-200 inline-flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-teal-500"></span> Kompresor Running
               </span>
             </div>
             <strong id="ac-live-power" class="text-2xl font-bold text-slate-900 font-mono tracking-tight block">-- kW</strong>
@@ -108,10 +103,10 @@
           <div>
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Energi AC</span>
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 font-mono">Submeter Ch-1</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono">Submeter Ch-1</span>
             </div>
             <div class="flex items-baseline gap-1.5">
-              <strong id="ac-total-kwh" class="text-2xl font-bold text-blue-900 font-mono tracking-tight">--</strong>
+              <strong id="ac-total-kwh" class="text-2xl font-bold text-teal-900 font-mono tracking-tight">--</strong>
               <span class="text-xs font-semibold text-slate-500">kWh</span>
             </div>
             <p class="text-xs text-slate-400 mt-1">Akumulasi Sejak Pemasangan Sensor</p>
@@ -127,33 +122,33 @@
           <div>
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Thermal Comfort</span>
-              <span id="ac-comfort-cat" class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Kategori A</span>
+              <span id="ac-comfort-cat" class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">Kategori A</span>
             </div>
-            <strong id="ac-pmv-val" class="text-2xl font-bold text-emerald-800 font-mono tracking-tight block">-- PMV</strong>
+            <strong id="ac-pmv-val" class="text-2xl font-bold text-teal-800 font-mono tracking-tight block">-- PMV</strong>
             <p class="text-xs text-slate-400 mt-1">Standar ISO 7730 (-0.5 s/d +0.5)</p>
           </div>
           <div class="pt-3 border-t border-slate-100 mt-3 flex items-center justify-between text-xs text-slate-500 font-mono">
-            <span id="ac-comfort-status" class="text-emerald-700 font-semibold">Nyaman (Netral)</span>
+            <span id="ac-comfort-status" class="text-teal-700 font-semibold">Nyaman (Netral)</span>
             <span>PPD: <strong id="ac-ppd-val" class="text-slate-800">--%</strong></span>
           </div>
         </div>
 
         <!-- Card 5: Rekomendasi MOPSO Edge AI -->
-        <div class="bg-gradient-to-br from-indigo-50/70 via-white to-blue-50/50 rounded-xl border border-indigo-200/80 shadow-sm p-4 hover:border-indigo-300 transition-all flex flex-col justify-between">
+        <div class="bg-white via-white rounded-xl border border-slate-200/80 shadow-sm p-4 hover:border-slate-300 transition-all flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-semibold text-indigo-700 uppercase tracking-wider flex items-center gap-1">
-                <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              <span class="text-xs font-semibold text-slate-700 uppercase tracking-wider flex items-center gap-1">
+                <svg class="w-3.5 h-3.5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                 Rekomendasi AI
               </span>
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-800 font-mono">Raspi 5 MOPSO</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-800 font-mono">Raspi 5 MOPSO</span>
             </div>
-            <strong id="mopso-setpoint" class="text-2xl font-bold text-indigo-900 font-mono tracking-tight block">24,5 °C</strong>
+            <strong id="mopso-setpoint" class="text-2xl font-bold text-slate-900 font-mono tracking-tight block">24,5 °C</strong>
             <p class="text-xs text-slate-500 mt-1">Setpoint Optimal Penyeimbang Daya &amp; PMV</p>
           </div>
-          <div class="pt-3 border-t border-indigo-100 mt-3 flex items-center justify-between text-xs text-slate-600 font-mono">
+          <div class="pt-3 border-t border-slate-100 mt-3 flex items-center justify-between text-xs text-slate-600 font-mono">
             <span>Peluang Hemat:</span>
-            <strong id="mopso-saving" class="text-indigo-700 font-bold">14,2% kWh</strong>
+            <strong id="mopso-saving" class="text-slate-700 font-bold">14,2% kWh</strong>
           </div>
         </div>
 
@@ -163,7 +158,7 @@
       <section aria-label="Kontrol Manual AC Smartroom" class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b border-slate-100">
           <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-700">
+            <div class="w-9 h-9 rounded-lg bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-700">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
             </div>
             <div>
@@ -178,7 +173,7 @@
               <button id="ac-ctrl-op-adaptive" onclick="window.AcService.setControlMode('ADAPTIVE')" class="px-2.5 py-1 text-[11px] font-medium rounded-lg text-slate-500 hover:bg-slate-200 transition-all cursor-pointer">ADAPTIVE</button>
             </div>
             <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
-              <button id="ac-ctrl-power-on" onclick="window.AcService.setPower(true)" class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white shadow-xs transition-all cursor-pointer">ON</button>
+              <button id="ac-ctrl-power-on" onclick="window.AcService.setPower(true)" class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-[#0f6b64] text-white shadow-xs transition-all cursor-pointer">ON</button>
               <button id="ac-ctrl-power-off" onclick="window.AcService.setPower(false)" class="px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-500 hover:bg-slate-200 transition-all cursor-pointer">OFF</button>
             </div>
           </div>
@@ -190,13 +185,13 @@
             <div>
               <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block font-mono">Setpoint Suhu</span>
               <div class="flex items-baseline gap-1 mt-0.5">
-                <strong id="ac-ctrl-temp-val" class="text-3xl font-extrabold text-blue-900 font-mono">24</strong>
-                <span class="text-base font-bold text-blue-700">°C</span>
+                <strong id="ac-ctrl-temp-val" class="text-3xl font-extrabold text-teal-900 font-mono">24</strong>
+                <span class="text-base font-bold text-teal-700">°C</span>
               </div>
             </div>
             <div class="flex items-center gap-2">
-              <button onclick="window.AcService.adjustTemp(-1)" class="w-10 h-10 rounded-lg bg-white border border-slate-300 hover:border-blue-400 hover:bg-blue-50 text-slate-700 font-bold text-lg cursor-pointer" title="Turunkan 1 °C">−</button>
-              <button onclick="window.AcService.adjustTemp(1)" class="w-10 h-10 rounded-lg bg-white border border-slate-300 hover:border-blue-400 hover:bg-blue-50 text-slate-700 font-bold text-lg cursor-pointer" title="Naikkan 1 °C">+</button>
+              <button onclick="window.AcService.adjustTemp(-1)" class="w-10 h-10 rounded-lg bg-white border border-slate-300 hover:border-teal-400 hover:bg-teal-50 text-slate-700 font-bold text-lg cursor-pointer" title="Turunkan 1 °C">−</button>
+              <button onclick="window.AcService.adjustTemp(1)" class="w-10 h-10 rounded-lg bg-white border border-slate-300 hover:border-teal-400 hover:bg-teal-50 text-slate-700 font-bold text-lg cursor-pointer" title="Naikkan 1 °C">+</button>
             </div>
           </div>
 
@@ -248,7 +243,7 @@
           </div>
           <div class="flex items-center gap-2">
             <span class="text-xs font-mono text-slate-500">Keseragaman Termal:</span>
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold font-mono bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold font-mono bg-teal-50 text-teal-700 border border-teal-200">
               ΔT Maks: <span id="ac-delta-temp">1,1 °C</span> (Optimal &lt; 1.5°C)
             </span>
           </div>
@@ -262,9 +257,9 @@
             <div class="flex items-center justify-between text-xs text-slate-500 mb-4 pb-2 border-b border-slate-200/60">
               <span class="font-semibold text-slate-700">Tata Letak Meja Kerja &amp; Sensor Ruang</span>
               <div class="flex items-center gap-4 text-[11px]">
-                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>Unit AC 2 PK</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>Unit AC 2 PK</span>
                 <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>Sensor SHT31</span>
-                <span class="inline-flex items-center gap-1.5 text-amber-600"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Area Jendela Barat</span>
+                <span class="inline-flex items-center gap-1.5 text-slate-600"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>Area Jendela Barat</span>
               </div>
             </div>
 
@@ -272,10 +267,10 @@
             <div class="grid grid-cols-2 md:grid-cols-3 gap-3.5 relative z-10">
               
               <!-- Zone 1: Workbench 1 (Dekat Jendela) -->
-              <div class="bg-white p-3.5 rounded-lg border border-amber-200/90 shadow-2xs hover:shadow-sm transition-all relative">
-                <span class="absolute top-2 right-2 text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 font-mono">WB1 (Window)</span>
+              <div class="bg-white p-3.5 rounded-lg border border-slate-200/90 shadow-2xs hover:shadow-sm transition-all relative">
+                <span class="absolute top-2 right-2 text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-50 text-slate-700 border border-slate-200 font-mono">WB1 (Window)</span>
                 <span class="text-xs font-semibold text-slate-600 block">SHT-1 (WB1)</span>
-                <strong id="map-sht-1" class="text-xl font-bold text-amber-900 font-mono mt-1 block">24,8 °C</strong>
+                <strong id="map-sht-1" class="text-xl font-bold text-slate-900 font-mono mt-1 block">24,8 °C</strong>
                 <span class="text-[11px] text-slate-400 font-mono">RH: ~58% · IP: .181</span>
               </div>
 
@@ -288,10 +283,10 @@
               </div>
 
               <!-- Zone 3: Workbench 3 (Area Dalam) -->
-              <div class="bg-white p-3.5 rounded-lg border border-blue-200 shadow-2xs hover:shadow-sm transition-all relative">
-                <span class="absolute top-2 right-2 text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 font-mono">WB3 (Inner)</span>
+              <div class="bg-white p-3.5 rounded-lg border border-teal-200 shadow-2xs hover:shadow-sm transition-all relative">
+                <span class="absolute top-2 right-2 text-[10px] font-bold px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200 font-mono">WB3 (Inner)</span>
                 <span class="text-xs font-semibold text-slate-600 block">SHT-3 (WB3)</span>
-                <strong id="map-sht-3" class="text-xl font-bold text-blue-900 font-mono mt-1 block">23,7 °C</strong>
+                <strong id="map-sht-3" class="text-xl font-bold text-teal-900 font-mono mt-1 block">23,7 °C</strong>
                 <span class="text-[11px] text-slate-400 font-mono">RH: ~54% · IP: .202</span>
               </div>
 
@@ -322,13 +317,13 @@
             </div>
 
             <!-- Unit AC Banner di Bawah Denah -->
-            <div class="mt-4 p-3 rounded-lg bg-blue-50/80 border border-blue-200/80 flex items-center justify-between text-xs text-blue-950">
+            <div class="mt-4 p-3 rounded-lg bg-teal-50/80 border border-teal-200/80 flex items-center justify-between text-xs text-teal-950">
               <div class="flex items-center gap-2">
-                <span class="w-3 h-3 rounded-full bg-blue-600"></span>
-                <strong class="font-semibold text-blue-900">Posisi Unit AC Split 2 PK (Dinding Timur):</strong>
-                <span class="text-blue-700 font-medium">Hembusan udara langsung mengarah ke Workbench 2 &amp; 3</span>
+                <span class="w-3 h-3 rounded-full bg-teal-600"></span>
+                <strong class="font-semibold text-teal-900">Posisi Unit AC Split 2 PK (Dinding Timur):</strong>
+                <span class="text-teal-700 font-medium">Hembusan udara langsung mengarah ke Workbench 2 &amp; 3</span>
               </div>
-              <span class="font-mono text-[11px] text-blue-800 font-bold">Kapasitas Pendinginan: ~18.000 BTU/h (2 PK)</span>
+              <span class="font-mono text-[11px] text-teal-800 font-bold">Kapasitas Pendinginan: ~18.000 BTU/h (2 PK)</span>
             </div>
           </div>
 
@@ -343,19 +338,19 @@
               <div class="space-y-2 font-mono text-xs">
                 <div class="flex justify-between py-1 border-b border-slate-200/60">
                   <span class="text-slate-500">Suhu Terpanas (WB1 Jendela):</span>
-                  <strong id="ac-max-temp" class="text-amber-800">24,8 °C</strong>
+                  <strong id="ac-max-temp" class="text-slate-800">24,8 °C</strong>
                 </div>
                 <div class="flex justify-between py-1 border-b border-slate-200/60">
                   <span class="text-slate-500">Suhu Terdingin (WB3 Dalam):</span>
-                  <strong id="ac-min-temp" class="text-blue-800">23,7 °C</strong>
+                  <strong id="ac-min-temp" class="text-teal-800">23,7 °C</strong>
                 </div>
                 <div class="flex justify-between py-1 border-b border-slate-200/60">
                   <span class="text-slate-500">Gradien Suhu Radial (ΔT):</span>
-                  <strong class="text-emerald-700">1,1 °C (Terkendali)</strong>
+                  <strong class="text-teal-700">1,1 °C (Terkendali)</strong>
                 </div>
                 <div class="flex justify-between py-1">
                   <span class="text-slate-500">Status Termal ASHRAE 55:</span>
-                  <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">Lolos Verifikasi</span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-100 text-teal-800">Lolos Verifikasi</span>
                 </div>
               </div>
             </div>
@@ -391,9 +386,9 @@
             <!-- Legend Channels -->
             <div class="flex flex-wrap items-center gap-3.5 text-xs font-medium text-slate-500 mb-3 bg-slate-50/70 p-2.5 rounded-lg border border-slate-100">
               <span class="inline-flex items-center gap-1.5 text-teal-800 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-teal-700"></span>Suhu Rerata (Ta)</span>
-              <span class="inline-flex items-center gap-1.5 text-amber-800 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>WB1 Jendela (SHT-1)</span>
-              <span class="inline-flex items-center gap-1.5 text-blue-800 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>WB3 Dalam (SHT-3)</span>
-              <span class="inline-flex items-center gap-1.5 text-rose-700 font-semibold"><span class="w-3 h-0.5 border-t-2 border-dashed border-rose-600"></span>Garis Setpoint (24°C)</span>
+              <span class="inline-flex items-center gap-1.5 text-slate-800 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>WB1 Jendela (SHT-1)</span>
+              <span class="inline-flex items-center gap-1.5 text-teal-800 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>WB3 Dalam (SHT-3)</span>
+              <span class="inline-flex items-center gap-1.5 text-slate-700 font-semibold"><span class="w-3 h-0.5 border-t-2 border-dashed border-slate-600"></span>Garis Setpoint (24°C)</span>
             </div>
 
             <!-- Spacious Canvas (h-[380px]) -->
@@ -409,23 +404,23 @@
         </div>
 
         <!-- Chart 2: Profil Beban Daya Aktif AC (kW) & Arus (A) -->
-        <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5 hover:border-blue-300 transition-all flex flex-col justify-between">
+        <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5 hover:border-teal-300 transition-all flex flex-col justify-between">
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2.5 border-b border-slate-100">
               <div>
                 <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-                  <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                  <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
                   Profil Daya Aktif (kW) &amp; Arus Beban AC
                 </h3>
                 <p class="text-xs text-slate-400 mt-0.5">Pemantauan siklus modulasi kompresor inverter PZEM-004T</p>
               </div>
-              <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 font-mono">PZEM Submeter Ch-1</span>
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono">PZEM Submeter Ch-1</span>
             </div>
 
             <!-- Legend Channels -->
             <div class="flex flex-wrap items-center gap-3.5 text-xs font-medium text-slate-500 mb-3 bg-slate-50/70 p-2.5 rounded-lg border border-slate-100">
-              <span class="inline-flex items-center gap-1.5 text-blue-800 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>Daya Aktif (kW) - Sumbu Kiri</span>
-              <span class="inline-flex items-center gap-1.5 text-emerald-800 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Arus Beban (A) - Sumbu Kanan</span>
+              <span class="inline-flex items-center gap-1.5 text-teal-800 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>Daya Aktif (kW) - Sumbu Kiri</span>
+              <span class="inline-flex items-center gap-1.5 text-teal-800 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span>Arus Beban (A) - Sumbu Kanan</span>
             </div>
 
             <!-- Spacious Canvas (h-[380px]) -->
@@ -436,7 +431,7 @@
 
           <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs text-slate-500 font-mono mt-2 gap-2">
             <span>Beban Puncak AC: <strong class="text-slate-800 font-semibold">1.82 kW</strong></span>
-            <span>Tarif PLN: <strong class="text-blue-700 font-semibold">Rp 1.500/kWh</strong></span>
+            <span>Tarif PLN: <strong class="text-teal-700 font-semibold">Rp 1.500/kWh</strong></span>
           </div>
         </div>
 
@@ -447,13 +442,13 @@
         <div class="flex flex-wrap items-center justify-between gap-3 mb-3 pb-2.5 border-b border-slate-100">
           <div>
             <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
               Dinamika Indeks Kenyamanan Termal (PMV ISO 7730)
             </h3>
             <p class="text-xs text-slate-400 mt-0.5">Pita kenyamanan standar netral (-0.5 s/d +0.5) sepanjang hari</p>
           </div>
           <div class="flex items-center gap-2">
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold font-mono bg-emerald-50 text-emerald-700 border border-emerald-200">Zona Nyaman: -0.5 s/d +0.5 PMV</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold font-mono bg-teal-50 text-teal-700 border border-teal-200">Zona Nyaman: -0.5 s/d +0.5 PMV</span>
           </div>
         </div>
 
@@ -463,7 +458,7 @@
 
         <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs text-slate-500 font-mono mt-2">
           <span>Kriteria: Pakaian 0.5 clo (Kemeja) · Laju Metabolik: 1.1 met (Duduk Bekerja)</span>
-          <span class="text-emerald-700 font-semibold">Tercapai Kategori A Kenyamanan Termal Gedung</span>
+          <span class="text-teal-700 font-semibold">Tercapai Kategori A Kenyamanan Termal Gedung</span>
         </div>
       </section>
 
@@ -491,31 +486,31 @@
             <tbody class="divide-y divide-slate-100 font-mono text-slate-700">
               <tr>
                 <td class="py-2.5 px-3 font-medium text-slate-900">Daya Aktif (Active Power)</td>
-                <td id="tbl-ac-pwr" class="py-2.5 px-3 font-bold text-blue-700 text-sm">--</td>
+                <td id="tbl-ac-pwr" class="py-2.5 px-3 font-bold text-teal-700 text-sm">--</td>
                 <td class="py-2.5 px-3 text-slate-500">kW</td>
                 <td class="py-2.5 px-3 text-slate-500">0.00 – 3.00 kW</td>
-                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Normal Operasional</span></td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">Normal Operasional</span></td>
               </tr>
               <tr>
                 <td class="py-2.5 px-3 font-medium text-slate-900">Tegangan Listrik (Voltage)</td>
                 <td id="tbl-ac-volt" class="py-2.5 px-3 font-bold text-slate-900">--</td>
                 <td class="py-2.5 px-3 text-slate-500">V</td>
                 <td class="py-2.5 px-3 text-slate-500">220 – 240 V (PLN)</td>
-                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Stabil (&plusmn;5%)</span></td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">Stabil (&plusmn;5%)</span></td>
               </tr>
               <tr>
                 <td class="py-2.5 px-3 font-medium text-slate-900">Arus Beban (Current)</td>
                 <td id="tbl-ac-curr" class="py-2.5 px-3 font-bold text-slate-900">--</td>
                 <td class="py-2.5 px-3 text-slate-500">A</td>
                 <td class="py-2.5 px-3 text-slate-500">0.00 – 12.00 A</td>
-                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Aman di Bawah MCB</span></td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">Aman di Bawah MCB</span></td>
               </tr>
               <tr>
                 <td class="py-2.5 px-3 font-medium text-slate-900">Frekuensi Jaringan (Frequency)</td>
                 <td id="tbl-ac-freq" class="py-2.5 px-3 font-bold text-slate-900">--</td>
                 <td class="py-2.5 px-3 text-slate-500">Hz</td>
                 <td class="py-2.5 px-3 text-slate-500">49.8 – 50.2 Hz</td>
-                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Sinkron Grid PLN</span></td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">Sinkron Grid PLN</span></td>
               </tr>
               <tr>
                 <td class="py-2.5 px-3 font-medium text-slate-900">Daya Reaktif (Reactive Power)</td>
@@ -536,14 +531,14 @@
                 <td id="tbl-ac-pf" class="py-2.5 px-3 font-bold text-teal-700">--</td>
                 <td class="py-2.5 px-3 text-slate-500">cos &phi;</td>
                 <td class="py-2.5 px-3 text-slate-500">&gt; 0.90 (Standar Efisiensi)</td>
-                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Sangat Baik (PF &gt; 0.95)</span></td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">Sangat Baik (PF &gt; 0.95)</span></td>
               </tr>
               <tr>
                 <td class="py-2.5 px-3 font-medium text-slate-900">Akumulasi Energi (Total Energy)</td>
-                <td id="tbl-ac-kwh" class="py-2.5 px-3 font-bold text-blue-900 text-sm">--</td>
+                <td id="tbl-ac-kwh" class="py-2.5 px-3 font-bold text-teal-900 text-sm">--</td>
                 <td class="py-2.5 px-3 text-slate-500">kWh</td>
                 <td class="py-2.5 px-3 text-slate-500">PZEM Cumulative Wh / 1000</td>
-                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">Tercatat Akurat</span></td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">Tercatat Akurat</span></td>
               </tr>
             </tbody>
           </table>
@@ -551,7 +546,7 @@
       </section>
 
       <!-- ── Direct CSV Export Panel for AC Telemetry ── -->
-      <section aria-label="Ekspor Riwayat Telemetri AC" class="bg-gradient-to-br from-teal-50/50 via-white to-slate-50 rounded-xl border border-teal-200/80 shadow-sm p-5">
+      <section aria-label="Ekspor Riwayat Telemetri AC" class="bg-white via-white rounded-xl border border-teal-200/80 shadow-sm p-5">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
           <div>
             <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">

@@ -131,8 +131,8 @@
     if (typeBadge) {
       typeBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold font-mono block w-fit mb-1 " +
         (sol.id === "knee" ? "bg-teal-100 text-teal-900 border border-teal-300" :
-         sol.id === "eco" ? "bg-amber-100 text-amber-900 border border-amber-300" :
-         "bg-blue-100 text-blue-900 border border-blue-300");
+         sol.id === "eco" ? "bg-slate-100 text-slate-900 border border-slate-300" :
+         "bg-teal-100 text-teal-900 border border-teal-300");
     }
 
     // Update active state of 3 solution buttons
@@ -217,8 +217,8 @@
             {
               label: "Solusi Terpilih",
               data: [],
-              backgroundColor: "#f59e0b",
-              borderColor: "#b45309",
+              backgroundColor: "#475569",
+              borderColor: "#475569",
               borderWidth: 3.5,
               pointRadius: 11,
               pointHoverRadius: 13,
@@ -281,7 +281,7 @@
             {
               label: "Spacing Metric (S)",
               data: [],
-              borderColor: "#6366f1",
+              borderColor: "#0f6b64",
               borderDash: [4, 4],
               borderWidth: 2,
               pointRadius: 1,
@@ -478,9 +478,9 @@
     document.querySelectorAll(".opt-mode-btn").forEach(btn => {
       const bMode = btn.getAttribute("data-mode");
       if (bMode === state.mode) {
-        btn.className = "opt-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-teal-400 bg-teal-600 text-white shadow-sm transition-all flex items-center gap-1.5";
+        btn.className = "opt-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#0f6b64] bg-[#0f6b64] text-white transition-colors flex items-center gap-1.5 cursor-pointer";
       } else {
-        btn.className = "opt-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition-all flex items-center gap-1.5";
+        btn.className = "opt-mode-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors flex items-center gap-1.5 cursor-pointer";
       }
     });
 
@@ -510,7 +510,7 @@
     const toast = document.createElement("div");
     toast.className = "fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl shadow-lg text-xs font-semibold text-white bg-slate-900 border border-teal-500 transition-all flex items-center gap-2";
     const modeLabel = window.BemsOptEngine?.MODE_LABELS[state.mode] || state.mode;
-    toast.innerHTML = `<svg class="w-4 h-4 text-emerald-300 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg> Optimizing: ${modeLabel}...`;
+    toast.innerHTML = `<svg class="w-4 h-4 text-teal-300 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg> Optimizing: ${modeLabel}...`;
     document.body.appendChild(toast);
 
     setTimeout(() => {
@@ -523,7 +523,7 @@
       }
 
       toast.className = "fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl shadow-lg text-xs font-semibold text-white bg-teal-800 border border-teal-600 transition-all flex items-center gap-2";
-      toast.innerHTML = `<svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Optimasi Selesai: ${state.result?.paretoFront?.length || 0} Solusi Pareto Konvergen!`;
+      toast.innerHTML = `<svg class="w-4 h-4 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Optimasi Selesai: ${state.result?.paretoFront?.length || 0} Solusi Pareto Konvergen!`;
       setTimeout(() => toast.remove(), 2500);
     }, 450);
   }
@@ -544,10 +544,10 @@
 
     const toast = document.createElement("div");
     toast.className = `fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl shadow-lg text-xs font-semibold text-white transition-all flex items-center gap-2 ${
-      ok ? "bg-teal-800 border border-teal-600" : "bg-rose-800 border border-rose-600"
+      ok ? "bg-teal-800 border border-teal-600" : "bg-slate-800 border border-slate-700"
     }`;
     toast.innerHTML = ok
-      ? `<svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Berhasil: Solusi ${sol.type} dikirim ke Smartroom via MQTT (AC ${tInt}°C, Z1 ${z1}%, Z2 ${z2}%)!`
+      ? `<svg class="w-4 h-4 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Berhasil: Solusi ${sol.type} dikirim ke Smartroom via MQTT (AC ${tInt}°C, Z1 ${z1}%, Z2 ${z2}%)!`
       : `Gagal mengirim: koneksi MQTT WebSocket belum aktif.`;
     document.body.appendChild(toast);
     setTimeout(() => toast.remove(), 3200);

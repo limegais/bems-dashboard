@@ -94,8 +94,8 @@
       const lampStatusBadge = document.getElementById("light-operational-badge");
       if (lampStatusBadge) {
         if (isLampOn) {
-          lampStatusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span> Fixture Aktif (${fmt(powerWatt, 0)} W)`;
-          lampStatusBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 inline-flex items-center gap-1.5";
+          lampStatusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-500"></span> Fixture Aktif (${fmt(powerWatt, 0)} W)`;
+          lampStatusBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-50 text-slate-800 border border-slate-200 inline-flex items-center gap-1.5";
         } else {
           lampStatusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-400"></span> Standby / Padam (0 W)`;
           lampStatusBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 inline-flex items-center gap-1.5";
@@ -131,10 +131,10 @@
           pfEvalBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200";
         } else if (pf >= 0.90) {
           pfEvalBadge.textContent = "Bagus (>0.90)";
-          pfEvalBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200";
+          pfEvalBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200";
         } else {
           pfEvalBadge.textContent = "Perlu Kompensasi";
-          pfEvalBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200";
+          pfEvalBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-slate-50 text-slate-700 border border-slate-200";
         }
       }
 
@@ -218,13 +218,13 @@
     if (eavgBadge) {
       if (avgLux >= 350 && avgLux <= 550) {
         eavgBadge.textContent = "Optimal (SNI 350–550 Lux)";
-        eavgBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono";
+        eavgBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono";
       } else if (avgLux < 350) {
         eavgBadge.textContent = "Kurang Terang (<350 Lux)";
-        eavgBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 font-mono";
+        eavgBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-slate-50 text-slate-700 border border-slate-200 font-mono";
       } else {
         eavgBadge.textContent = "Terlalu Terang (>550 Lux)";
-        eavgBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 font-mono";
+        eavgBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono";
       }
     }
 
@@ -235,10 +235,10 @@
     if (u0Badge) {
       if (uniformity >= 0.60) {
         u0Badge.textContent = "Merata (SNI ≥ 0.60)";
-        u0Badge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono";
+        u0Badge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono";
       } else {
         u0Badge.textContent = "Kurang Merata (<0.60)";
-        u0Badge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 font-mono";
+        u0Badge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-slate-50 text-slate-700 border border-slate-200 font-mono";
       }
     }
 
@@ -250,8 +250,8 @@
     if (eminBadge) {
       eminBadge.textContent = `Tergelap: ${minObj.id} (${minObj.name.split(" ")[0]})`;
       eminBadge.className = minLux >= 350 
-        ? "px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 font-mono"
-        : "px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 font-mono";
+        ? "px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono"
+        : "px-2 py-0.5 rounded text-[10px] font-bold bg-slate-50 text-slate-700 border border-slate-200 font-mono";
     }
 
     // 4. IC (Compliance)
@@ -260,8 +260,8 @@
     if (icBadge) {
       icBadge.textContent = `${compliantCount}/4 Meja Sesuai Target`;
       icBadge.className = compliancePct >= 100
-        ? "px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono"
-        : (compliancePct >= 75 ? "px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono" : "px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 font-mono");
+        ? "px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono"
+        : (compliancePct >= 75 ? "px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono" : "px-2 py-0.5 rounded text-[10px] font-bold bg-slate-50 text-slate-700 border border-slate-200 font-mono");
     }
 
     // 5. VDI (Visual Discomfort Index)
@@ -270,13 +270,13 @@
     if (vdiBadge) {
       if (vdi <= 0.10) {
         vdiBadge.textContent = "Sangat Nyaman (VDI ≤ 0.10)";
-        vdiBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono";
+        vdiBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono";
       } else if (vdi <= 0.20) {
         vdiBadge.textContent = "Nyaman Terkendali";
         vdiBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono";
       } else {
         vdiBadge.textContent = "Ada Potensi Silau/Gelap";
-        vdiBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 font-mono";
+        vdiBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-slate-50 text-slate-700 border border-slate-200 font-mono";
       }
     }
 
@@ -285,10 +285,10 @@
     if (uniformityBadge) {
       if (uniformity >= 0.60) {
         uniformityBadge.textContent = "Nyaman & Merata (SNI ≥0.60)";
-        uniformityBadge.className = "text-emerald-700 font-bold";
+        uniformityBadge.className = "text-teal-700 font-bold";
       } else {
         uniformityBadge.textContent = "Kurang Merata (<0.60)";
-        uniformityBadge.className = "text-rose-700 font-bold";
+        uniformityBadge.className = "text-slate-700 font-bold";
       }
     }
 
@@ -296,14 +296,14 @@
     const evalBadge = document.getElementById("light-sni-badge");
     if (evalBadge) {
       if (avgLux >= 350 && avgLux <= 550) {
-        evalBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Memenuhi SNI (350–500 Lux)`;
-        evalBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center gap-1.5";
+        evalBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-teal-500"></span> Memenuhi SNI (350–500 Lux)`;
+        evalBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200 inline-flex items-center gap-1.5";
       } else if (avgLux < 350) {
-        evalBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> Kurang Cahaya (<350 Lux)`;
-        evalBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 inline-flex items-center gap-1.5";
+        evalBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-500"></span> Kurang Cahaya (<350 Lux)`;
+        evalBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-50 text-slate-700 border border-slate-200 inline-flex items-center gap-1.5";
       } else {
-        evalBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-blue-500"></span> Terang Tinggi (>550 Lux)`;
-        evalBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 inline-flex items-center gap-1.5";
+        evalBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-teal-500"></span> Terang Tinggi (>550 Lux)`;
+        evalBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200 inline-flex items-center gap-1.5";
       }
     }
 
@@ -451,7 +451,7 @@
             {
               label: "LX1: Workbench 1 (Window Area)",
               data: [],
-              borderColor: "#d97706",
+              borderColor: "#64748b",
               backgroundColor: gradLux1,
               borderWidth: 2.4,
               tension: 0.35,
@@ -473,7 +473,7 @@
             {
               label: "LX3: Workbench 3 (Inner Area)",
               data: [],
-              borderColor: "#2563eb",
+              borderColor: "#0f6b64",
               backgroundColor: "transparent",
               borderWidth: 2.0,
               tension: 0.35,
@@ -484,7 +484,7 @@
             {
               label: "LX4: Workbench 4 (Right Desk)",
               data: [],
-              borderColor: "#8b5cf6",
+              borderColor: "#64748b",
               backgroundColor: "transparent",
               borderWidth: 1.8,
               tension: 0.35,
@@ -495,7 +495,7 @@
             {
               label: "Target Iluminansi SNI 03-6197 (480 Lux)",
               data: [],
-              borderColor: "#dc2626",
+              borderColor: "#0f172a",
               borderDash: [5, 5],
               backgroundColor: "transparent",
               borderWidth: 1.8,
@@ -565,7 +565,7 @@
             {
               label: "Cahaya Alami Outdoor (Lux)",
               data: [],
-              borderColor: "#f59e0b",
+              borderColor: "#475569",
               backgroundColor: gradOut,
               borderWidth: 2.0,
               tension: 0.35,
@@ -616,7 +616,7 @@
               max: 3000,
               grid: { display: false },
               ticks: {
-                color: "#f59e0b",
+                color: "#475569",
                 font: { size: 11, weight: "600" },
                 callback: (v) => v + " Lux (Out)"
               }
@@ -642,7 +642,7 @@
             {
               label: "Daya Aktif Lampu (Watt)",
               data: [],
-              borderColor: "#d97706",
+              borderColor: "#64748b",
               backgroundColor: gradPwr,
               borderWidth: 2.2,
               tension: 0.35,
@@ -654,7 +654,7 @@
             {
               label: "Arus Beban Lampu (A)",
               data: [],
-              borderColor: "#059669",
+              borderColor: "#0d9488",
               backgroundColor: "transparent",
               borderWidth: 1.8,
               tension: 0.35,
@@ -693,7 +693,7 @@
               suggestedMax: 300,
               grid: { color: "#f1f5f9", borderDash: [3, 3] },
               ticks: {
-                color: "#d97706",
+                color: "#64748b",
                 font: { size: 11, weight: "600" },
                 callback: (v) => v + " W"
               }
@@ -705,7 +705,7 @@
               suggestedMax: 1.5,
               grid: { display: false },
               ticks: {
-                color: "#059669",
+                color: "#0d9488",
                 font: { size: 11, weight: "600" },
                 callback: (v) => v + " A"
               }
@@ -797,7 +797,7 @@
     const el = document.getElementById("light-ctrl-feedback");
     if (!el) return;
     el.textContent = msg;
-    el.className = `text-xs font-mono ${ok ? "text-emerald-700 font-semibold" : "text-rose-700 font-semibold"}`;
+    el.className = `text-xs font-mono ${ok ? "text-teal-700 font-semibold" : "text-slate-700 font-semibold"}`;
   }
 
   function renderLightControlUi() {
@@ -806,10 +806,10 @@
     const btnOff = document.getElementById("light-ctrl-power-off");
     if (btnOn && btnOff) {
       btnOn.className = lightCtrlState.power
-        ? "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-amber-600 text-white shadow-xs transition-all cursor-pointer"
+        ? "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-[#0f6b64] text-white shadow-xs transition-all cursor-pointer"
         : "px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-500 hover:bg-slate-200 transition-all cursor-pointer";
       btnOff.className = !lightCtrlState.power
-        ? "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-rose-600 text-white shadow-xs transition-all cursor-pointer"
+        ? "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-white shadow-xs transition-all cursor-pointer"
         : "px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-500 hover:bg-slate-200 transition-all cursor-pointer";
     }
     const btnManual = document.getElementById("light-ctrl-op-manual");
@@ -817,10 +817,10 @@
     if (btnManual && btnAdaptive) {
       const isAdaptive = lightCtrlState.opMode === "ADAPTIVE";
       btnManual.className = !isAdaptive
-        ? "px-2.5 py-1 text-[11px] font-bold rounded-lg bg-amber-700 text-white shadow-xs transition-all cursor-pointer"
+        ? "px-2.5 py-1 text-[11px] font-bold rounded-lg bg-[#0f6b64] text-white shadow-xs transition-all cursor-pointer"
         : "px-2.5 py-1 text-[11px] font-medium rounded-lg text-slate-500 hover:bg-slate-200 transition-all cursor-pointer";
       btnAdaptive.className = isAdaptive
-        ? "px-2.5 py-1 text-[11px] font-bold rounded-lg bg-blue-700 text-white shadow-xs transition-all cursor-pointer"
+        ? "px-2.5 py-1 text-[11px] font-bold rounded-lg bg-[#0f6b64] text-white shadow-xs transition-all cursor-pointer"
         : "px-2.5 py-1 text-[11px] font-medium rounded-lg text-slate-500 hover:bg-slate-200 transition-all cursor-pointer";
     }
     const s1 = document.getElementById("light-ctrl-z1-slider");
@@ -851,7 +851,7 @@
     if (badge) {
       badge.textContent = `Aktual: Z1 ${b1}% · Z2 ${b2}% · ${lamp.mode || "MANUAL"}`;
       badge.className = (b1 > 0 || b2 > 0)
-        ? "px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-amber-50 text-amber-800 border border-amber-200"
+        ? "px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-50 text-slate-800 border border-slate-200"
         : "px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-100 text-slate-700 border border-slate-200";
     }
     if (lamp.lux1 !== null && lamp.lux1 !== undefined) setEl("light-ctrl-lux1", `${parseFloat(lamp.lux1).toFixed(1)} lx`);
@@ -861,7 +861,7 @@
     if (motionEl) {
       const m = !!lamp.motion;
       motionEl.textContent = m ? "ACTIVE" : "IDLE";
-      motionEl.className = m ? "text-sm font-bold text-emerald-700" : "text-sm font-bold text-slate-500";
+      motionEl.className = m ? "text-sm font-bold text-teal-700" : "text-sm font-bold text-slate-500";
     }
 
     if (Date.now() >= lightCtrlState.feedbackLockUntil) {

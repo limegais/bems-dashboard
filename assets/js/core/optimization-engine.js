@@ -880,10 +880,10 @@
    */
 
   const MODE_LABELS = {
-    all_moga:            "🧬 Semua MOGA (NSGA-II)",
-    all_mopso:           "🐦 Semua MOPSO",
-    ac_moga_lamp_mopso:  "🔀 AC: MOGA · Lampu: MOPSO",
-    ac_mopso_lamp_moga:  "🔄 AC: MOPSO · Lampu: MOGA",
+    all_moga:            "Semua MOGA (NSGA-II)",
+    all_mopso:           "Semua MOPSO",
+    ac_moga_lamp_mopso:  "AC: MOGA · Lampu: MOPSO",
+    ac_mopso_lamp_moga:  "AC: MOPSO · Lampu: MOGA",
   };
 
   class BEMSOptimizer {

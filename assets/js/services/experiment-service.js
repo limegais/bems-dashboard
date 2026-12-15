@@ -215,15 +215,15 @@
 
     // Update Mode Status Badges
     const badgeMap = {
-      manual: { text: "Manual Control Active", cls: "bg-blue-50 text-blue-800 border-blue-200" },
-      adaptive: { text: "Adaptive Comfort Loop Active", cls: "bg-emerald-50 text-emerald-800 border-emerald-200" },
-      scheduling: { text: "Scheduled Policy Active", cls: "bg-purple-50 text-purple-800 border-purple-200" },
-      ml: { text: `${state.ml.algorithm.toUpperCase()} AI Optimization Active`, cls: "bg-amber-50 text-amber-800 border-amber-200" }
+      manual: { text: "Manual Control Active", cls: "bg-teal-50 text-teal-800 border-teal-200" },
+      adaptive: { text: "Adaptive Comfort Loop Active", cls: "bg-teal-50 text-teal-800 border-teal-200" },
+      scheduling: { text: "Scheduled Policy Active", cls: "bg-slate-50 text-slate-800 border-slate-200" },
+      ml: { text: `${state.ml.algorithm.toUpperCase()} AI Optimization Active`, cls: "bg-slate-50 text-slate-800 border-slate-200" }
     };
     const cur = badgeMap[mode];
     const topBadge = document.getElementById("active-mode-badge");
     if (topBadge && cur) {
-      topBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-current animate-pulse"></span> ${cur.text}`;
+      topBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-current"></span> ${cur.text}`;
       topBadge.className = `px-3 py-1 rounded-full text-xs font-bold font-mono border inline-flex items-center gap-2 ${cur.cls}`;
     }
 
@@ -376,12 +376,12 @@
 
     tbody.innerHTML = state.scheduleEntries.map(entry => {
       const active = isScheduleActiveNow(entry, clock);
-      const rowCls = active ? "bg-purple-50/70" : "hover:bg-slate-50/80";
+      const rowCls = active ? "bg-slate-50/70" : "hover:bg-slate-50/80";
       const acBadge = entry.acPower === "on"
-        ? `<span class="px-2 py-0.5 rounded font-mono font-bold bg-blue-50 text-blue-800 border border-blue-200">ON ${Math.round(entry.acSp)}°C</span>`
+        ? `<span class="px-2 py-0.5 rounded font-mono font-bold bg-teal-50 text-teal-800 border border-teal-200">ON ${Math.round(entry.acSp)}°C</span>`
         : `<span class="px-2 py-0.5 rounded font-mono font-bold bg-slate-100 text-slate-600 border border-slate-200">OFF</span>`;
       const statusBadge = active
-        ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">Aktif Sekarang</span>`
+        ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 text-teal-800 border border-teal-300">Aktif Sekarang</span>`
         : `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500">Terjadwal</span>`;
       return `
         <tr class="${rowCls} transition-colors">
@@ -390,12 +390,12 @@
           <td class="py-2.5 px-3 text-slate-600">${entry.days}</td>
           <td class="py-2.5 px-3">${acBadge}</td>
           <td class="py-2.5 px-3 font-mono uppercase text-slate-600">${entry.acFan}</td>
-          <td class="py-2.5 px-3 font-mono font-semibold text-amber-800">${entry.z1}%</td>
-          <td class="py-2.5 px-3 font-mono font-semibold text-blue-800">${entry.z2}%</td>
+          <td class="py-2.5 px-3 font-mono font-semibold text-slate-800">${entry.z1}%</td>
+          <td class="py-2.5 px-3 font-mono font-semibold text-teal-800">${entry.z2}%</td>
           <td class="py-2.5 px-3">${statusBadge}</td>
           <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
-            <button onclick="window.ExperimentService.applyScheduleEntry(${entry.id})" class="px-2 py-1 rounded bg-purple-50 hover:bg-purple-100 text-purple-700 font-semibold text-[11px] cursor-pointer" title="Terapkan sesi ini sekarang">Run</button>
-            <button onclick="window.ExperimentService.deleteScheduleEntry(${entry.id})" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-[11px] cursor-pointer" title="Hapus jadwal">🗑</button>
+            <button onclick="window.ExperimentService.applyScheduleEntry(${entry.id})" class="px-2 py-1 rounded bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-[11px] cursor-pointer" title="Terapkan sesi ini sekarang">Run</button>
+            <button onclick="window.ExperimentService.deleteScheduleEntry(${entry.id})" class="px-2 py-1 rounded bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-[11px] cursor-pointer" title="Hapus jadwal">Hapus</button>
           </td>
         </tr>
       `;
@@ -491,15 +491,15 @@
     const badge = document.getElementById("ac-actuator-badge");
 
     if (state.ac.power) {
-      if (btnOn) btnOn.className = "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white shadow-xs transition-all";
+      if (btnOn) btnOn.className = "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-[#0f6b64] text-white shadow-xs transition-all";
       if (btnOff) btnOff.className = "px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-500 hover:bg-slate-100 transition-all";
       if (badge) {
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> AC ON (Aktif)`;
-        badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 inline-flex items-center gap-1.5";
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-teal-500"></span> AC ON (Aktif)`;
+        badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-800 border border-teal-200 inline-flex items-center gap-1.5";
       }
     } else {
       if (btnOn) btnOn.className = "px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-500 hover:bg-slate-100 transition-all";
-      if (btnOff) btnOff.className = "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-rose-600 text-white shadow-xs transition-all";
+      if (btnOff) btnOff.className = "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-white shadow-xs transition-all";
       if (badge) {
         badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-400"></span> AC OFF (Standby)`;
         badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 inline-flex items-center gap-1.5";
@@ -542,10 +542,10 @@
         deltaEl.className = "text-xs text-teal-700 font-medium mt-1";
       } else if (delta < 0) {
         deltaEl.textContent = `Pendinginan aktif: ${Math.abs(delta)} °C di bawah suhu ruangan`;
-        deltaEl.className = "text-xs text-blue-700 font-medium mt-1";
+        deltaEl.className = "text-xs text-teal-700 font-medium mt-1";
       } else {
         deltaEl.textContent = `Setback: +${delta} °C di atas suhu ruangan`;
-        deltaEl.className = "text-xs text-amber-700 font-medium mt-1";
+        deltaEl.className = "text-xs text-slate-700 font-medium mt-1";
       }
     }
     updatePendingSummary();
@@ -621,9 +621,9 @@
 
   function renderAcFeaturesUi() {
     const items = [
-      { id: "btn-ac-swing", lbl: "exp-ac-swing-lbl", on: state.ac.swing, cls: "bg-sky-700 text-white border-sky-700" },
-      { id: "btn-ac-turbo", lbl: "exp-ac-turbo-lbl", on: state.ac.turbo, cls: "bg-indigo-700 text-white border-indigo-700" },
-      { id: "btn-ac-econo", lbl: "exp-ac-econo-lbl", on: state.ac.econo, cls: "bg-emerald-700 text-white border-emerald-700" }
+      { id: "btn-ac-swing", lbl: "exp-ac-swing-lbl", on: state.ac.swing, cls: "bg-[#0f6b64] text-white border-[#0f6b64]" },
+      { id: "btn-ac-turbo", lbl: "exp-ac-turbo-lbl", on: state.ac.turbo, cls: "bg-[#0f6b64] text-white border-[#0f6b64]" },
+      { id: "btn-ac-econo", lbl: "exp-ac-econo-lbl", on: state.ac.econo, cls: "bg-[#0f6b64] text-white border-teal-700" }
     ];
     items.forEach(it => {
       const btn = document.getElementById(it.id);
@@ -734,15 +734,15 @@
     const badge = document.getElementById("light-actuator-badge");
 
     if (state.lighting.power) {
-      if (btnOn) btnOn.className = "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-amber-600 text-white shadow-xs transition-all";
+      if (btnOn) btnOn.className = "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-[#0f6b64] text-white shadow-xs transition-all";
       if (btnOff) btnOff.className = "px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-500 hover:bg-slate-100 transition-all";
       if (badge) {
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span> 4 Fixture Aktif (PWM Dimming)`;
-        badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 inline-flex items-center gap-1.5";
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-500"></span> 4 Fixture Aktif (PWM Dimming)`;
+        badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-50 text-slate-800 border border-slate-200 inline-flex items-center gap-1.5";
       }
     } else {
       if (btnOn) btnOn.className = "px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-500 hover:bg-slate-100 transition-all";
-      if (btnOff) btnOff.className = "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-rose-600 text-white shadow-xs transition-all";
+      if (btnOff) btnOff.className = "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-white shadow-xs transition-all";
       if (badge) {
         badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-400"></span> Seluruh Fixture Padam (0%)`;
         badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 inline-flex items-center gap-1.5";
@@ -850,7 +850,7 @@
 
     document.querySelectorAll(".light-preset-btn").forEach(btn => {
       if (btn.getAttribute("data-preset") === preset) {
-        btn.className = "light-preset-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-amber-700 text-white shadow-2xs";
+        btn.className = "light-preset-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-[#0f6b64] text-white shadow-2xs";
       } else {
         btn.className = "light-preset-btn px-3 py-1.5 text-xs font-medium rounded-lg text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors";
       }
@@ -879,13 +879,13 @@
     if (statusBadge) {
       if (predLux >= 350 && predLux <= 550) {
         statusBadge.textContent = "Sesuai SNI (350-500 Lux)";
-        statusBadge.className = "text-emerald-700 font-bold";
+        statusBadge.className = "text-teal-700 font-bold";
       } else if (predLux < 350) {
         statusBadge.textContent = "Kurang Cahaya (<350 Lux)";
-        statusBadge.className = "text-amber-700 font-bold";
+        statusBadge.className = "text-slate-700 font-bold";
       } else {
         statusBadge.textContent = "Terlalu Terang (>550 Lux)";
-        statusBadge.className = "text-blue-700 font-bold";
+        statusBadge.className = "text-teal-700 font-bold";
       }
     }
   }
@@ -904,7 +904,7 @@
     moga: {
       name: "MOGA / NSGA-II (Genetic Algorithm)",
       tag: "Evolutionary Algorithm",
-      badgeClass: "bg-blue-50 text-blue-800 border-blue-200",
+      badgeClass: "bg-teal-50 text-teal-800 border-teal-200",
       description: "Algoritma genetika berbasis non-dominated sorting dan crowding distance. Menggunakan kromosom biner/real untuk memutasi setpoint suhu dan tingkat reduksi lampu secara evolusioner.",
       advantages: "Sangat handal menghindari lokal minimum pada sistem multi-variabel non-linear.",
       typicalSavings: "20% – 26%",
@@ -913,7 +913,7 @@
     rl: {
       name: "Deep Reinforcement Learning (DDPG / PPO)",
       tag: "Neural Agent",
-      badgeClass: "bg-purple-50 text-purple-800 border-purple-200",
+      badgeClass: "bg-slate-50 text-slate-800 border-slate-200",
       description: "Model Actor-Critic kontinu yang belajar aksi kontrol optimal secara online berdasarkan fungsi reward gabungan: R = -(w_e·Energy + w_t·|PMV| + w_l·LuxError).",
       advantages: "Mampu beradaptasi secara dinamis dengan pola cuaca eksternal dan lonjakan hunian tak terduga.",
       typicalSavings: "24% – 31%",
@@ -922,7 +922,7 @@
     lstm_mpc: {
       name: "LSTM Model Predictive Control (MPC)",
       tag: "Deep Predictive MPC",
-      badgeClass: "bg-amber-50 text-amber-800 border-amber-200",
+      badgeClass: "bg-slate-50 text-slate-800 border-slate-200",
       description: "Memadukan Long Short-Term Memory neural network untuk memprediksi suhu dan beban termal 30–60 menit ke depan, kemudian mengoptimalkan aksi pendinginan bertahap (anti short-cycling).",
       advantages: "Mencegah overshoot suhu dan meminimalkan tarikan daya puncak kompresor saat jam sibuk.",
       typicalSavings: "18% – 25%",
@@ -931,7 +931,7 @@
     fuzzy: {
       name: "Takagi-Sugeno Fuzzy Inference (FIS)",
       tag: "Rule-Based Fuzzy",
-      badgeClass: "bg-rose-50 text-rose-800 border-rose-200",
+      badgeClass: "bg-slate-50 text-slate-800 border-slate-200",
       description: "Sistem inferensi fuzzy Takagi-Sugeno dengan fungsi keanggotaan Gaussian yang memetakan deviasi suhu netral tropis, iluminansi outdoor, dan okupansi ke setpoint AC & PWM.",
       advantages: "Sangat transparan, respon halus bebas osilasi, dan cepat dievaluasi di edge.",
       typicalSavings: "16% – 22%",
@@ -967,7 +967,7 @@
     if (state.activeMode === "ml") {
       const topBadge = document.getElementById("active-mode-badge");
       if (topBadge) {
-        topBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-current animate-pulse"></span> ${algoKey.toUpperCase()} AI Optimization Active`;
+        topBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-current"></span> ${algoKey.toUpperCase()} AI Optimization Active`;
       }
       addAuditLog("AI ENGINE", "Pilih Algoritma AI", algo.name, true);
     }
@@ -984,10 +984,10 @@
     if (note) {
       if (state.ml.tradeoffAlpha < 0.35) {
         note.textContent = "Prioritas Kenyamanan Maksimal (PMV Netral 0.0, Suhu Lebih Sejuk)";
-        note.className = "text-xs text-blue-700 font-medium";
+        note.className = "text-xs text-teal-700 font-medium";
       } else if (state.ml.tradeoffAlpha > 0.65) {
         note.textContent = "Prioritas Penghematan Energi Ekstrem (Tset Lebih Tinggi, Daylight Dominan)";
-        note.className = "text-xs text-amber-700 font-medium";
+        note.className = "text-xs text-slate-700 font-medium";
       } else {
         note.textContent = "Kompromi Seimbang Pareto Optimal (Standar ISO 7730 & Efisiensi BEMS)";
         note.className = "text-xs text-teal-700 font-medium";
@@ -1111,9 +1111,9 @@
   function showToast(msg, type = "success") {
     const toast = document.createElement("div");
     toast.className = `fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl shadow-lg text-xs font-semibold text-white transition-all transform translate-y-2 opacity-0 flex items-center gap-2 ${
-      type === "success" ? "bg-teal-800 border border-teal-600" : "bg-rose-800 border border-rose-600"
+      type === "success" ? "bg-teal-800 border border-teal-600" : "bg-slate-800 border border-slate-700"
     }`;
-    toast.innerHTML = `<svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> ${msg}`;
+    toast.innerHTML = `<svg class="w-4 h-4 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> ${msg}`;
     document.body.appendChild(toast);
     setTimeout(() => {
       toast.classList.remove("translate-y-2", "opacity-0");
@@ -1158,8 +1158,8 @@
     if (!tbody) return;
     tbody.innerHTML = state.auditLog.map(row => {
       const badgeCls = row.ok === false
-        ? "bg-rose-50 text-rose-700 border-rose-200"
-        : "bg-emerald-50 text-emerald-700 border-emerald-200";
+        ? "bg-slate-50 text-slate-700 border-slate-200"
+        : "bg-teal-50 text-teal-700 border-teal-200";
       return `
       <tr class="hover:bg-slate-50/80 transition-colors">
         <td class="py-2 px-3 font-mono text-slate-500">${row.time}</td>
@@ -1185,13 +1185,13 @@
     if (mqttEl) {
       if (isOnline) {
         mqttEl.textContent = brokerStatus === "online" ? "Terhubung (Online)" : "Terhubung (Backend API)";
-        mqttEl.className = "text-emerald-700 font-bold";
+        mqttEl.className = "text-teal-700 font-bold";
       } else if (brokerStatus === "offline") {
         mqttEl.textContent = "Terputus (Offline)";
-        mqttEl.className = "text-rose-700 font-bold";
+        mqttEl.className = "text-slate-700 font-bold";
       } else {
         mqttEl.textContent = "Menghubungkan...";
-        mqttEl.className = "text-amber-700 font-bold";
+        mqttEl.className = "text-slate-700 font-bold";
       }
     }
 
@@ -1251,7 +1251,7 @@
             {
               label: "Garis Setpoint Target (°C)",
               data: [24.0, 24.0, 24.0, 24.0, 24.0, 24.0, 24.0, 24.0, 24.0, 24.0, 24.0, 24.0],
-              borderColor: "#e11d48",
+              borderColor: "#0f172a",
               borderDash: [5, 4],
               borderWidth: 2,
               pointRadius: 0,
@@ -1260,7 +1260,7 @@
             {
               label: "Konsumsi Daya Kompresor (kW)",
               data: [2.15, 2.10, 1.95, 1.70, 1.45, 1.25, 0.95, 0.82, 0.80, 0.85, 0.82, 0.80],
-              borderColor: "#2563eb",
+              borderColor: "#0f6b64",
               backgroundColor: "rgba(37, 99, 235, 0.06)",
               borderWidth: 2,
               fill: true,
@@ -1339,8 +1339,8 @@
             {
               label: "Solusi Terpilih (Deploy Ready)",
               data: [{ x: 23.4, y: 5.4 }],
-              backgroundColor: "#f59e0b",
-              borderColor: "#b45309",
+              backgroundColor: "#475569",
+              borderColor: "#475569",
               borderWidth: 3,
               pointRadius: 10
             }

@@ -29,9 +29,9 @@
   }
 
   /* Live value status classes */
-  .live-ok   { color: #047857 !important; }
-  .live-warn { color: #b45309 !important; font-weight: 700; }
-  .live-bad  { color: #be123c !important; font-weight: 800; }
+  .live-ok   { color: #0f6b64 !important; }
+  .live-warn { color: #475569 !important; font-weight: 700; }
+  .live-bad  { color: #0f172a !important; font-weight: 800; }
   .live-unknown { color: #94a3b8 !important; }
 </style>
 </head>
@@ -46,22 +46,22 @@
     <section class="page-head">
       <div class="flex flex-wrap items-center justify-between gap-4 pb-1">
         <div>
-          <h1 class="text-2xl lg:text-[1.75rem] font-bold text-slate-900 tracking-tight">Operational &amp; Environmental Monitoring Dashboard</h1>
+          <h1 class="text-2xl lg:text-[1.75rem] font-bold text-slate-900 tracking-tight">Operational &amp; Environmental Monitoring</h1>
           <p class="text-xs text-slate-500 mt-1">
-            Building Energy Management &amp; Indoor Environmental Quality (BEMS) · Real-Time Living Lab Facility Telemetry
+            Ringkasan telemetri real-time BEMS Living Lab.
           </p>
         </div>
         <div class="flex items-center gap-4">
           <div class="text-right flex flex-col items-end">
             <div class="flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" title="Sistem Aktif (Live)"></span>
+              <span class="w-2 h-2 rounded-full bg-teal-500" title="Sistem Aktif (Live)"></span>
               <span class="text-[10px] font-bold tracking-wider text-slate-400 uppercase font-mono">WAKTU SISTEM (UTC+7)</span>
             </div>
             <span id="mqtt-last-update-big" class="font-mono text-lg font-bold text-slate-800 leading-tight">--.--.-- (UTC+7)</span>
             <div class="flex items-center gap-1 mt-0.5 text-[11px] font-mono text-slate-500">
               <span class="text-slate-400">Refresh data:</span>
               <button type="button" id="telemetry-countdown-badge" onclick="window.BemsClock ? window.BemsClock.refreshNow() : null" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200/80 font-bold transition-all cursor-pointer shadow-2xs" title="Klik untuk refresh data sekarang">
-                <svg class="w-3 h-3 text-teal-600 animate-spin" style="animation-duration: 3s;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                <svg class="w-3 h-3 text-teal-600" style="animation-duration: 3s;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                 <span id="telemetry-countdown-val">5 detik</span>
               </button>
             </div>
@@ -133,12 +133,12 @@
           <div class="kpi-card bg-white rounded-xl border border-slate-200/90 shadow-sm p-4 flex flex-col justify-between">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Workplane Lux</span>
-              <svg class="w-4 h-4 text-amber-500 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+              <svg class="w-4 h-4 text-slate-500 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
             </div>
             <div class="mt-2">
               <div class="text-3xl font-bold tracking-tight text-slate-900 font-mono"><span id="summary-avg-lux">169</span> <span class="text-sm font-normal text-slate-500 font-sans">lx</span></div>
               <div class="mt-3">
-                <span id="summary-lux-status" class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-amber-50 text-amber-800 border border-amber-200">Daylight Level</span>
+                <span id="summary-lux-status" class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-slate-50 text-slate-800 border border-slate-200">Daylight Level</span>
               </div>
             </div>
             <p class="text-[11px] text-slate-400 mt-2 font-medium">Average WB1–WB4</p>
@@ -148,7 +148,7 @@
           <div class="kpi-card bg-white rounded-xl border border-slate-200/90 shadow-sm p-4 flex flex-col justify-between">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Outdoor Temp</span>
-              <svg class="w-4 h-4 text-amber-500 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414M17.95 16.95l-1.414-1.414M7.05 7.05L5.636 5.636M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+              <svg class="w-4 h-4 text-slate-500 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414M17.95 16.95l-1.414-1.414M7.05 7.05L5.636 5.636M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
             </div>
             <div class="mt-2">
               <div class="flex items-baseline justify-between gap-1 whitespace-nowrap">
@@ -156,7 +156,7 @@
                 <span id="summary-out-hum" class="text-xs font-semibold text-teal-600 font-mono">46.6 %RH</span>
               </div>
               <div class="mt-3">
-                <span id="summary-delta-temp" class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-amber-50 text-amber-800 border border-amber-200">Delta: +2.1°C</span>
+                <span id="summary-delta-temp" class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-slate-50 text-slate-800 border border-slate-200">Delta: +2.1°C</span>
               </div>
             </div>
             <p class="text-[11px] text-slate-400 mt-2 font-medium">FS74-485 · Slave 10</p>
@@ -185,12 +185,12 @@
 
       <!-- ── Snapshot Alert Banner ── -->
       <section aria-label="Environmental Evaluation Alert">
-        <div class="rounded-xl border border-amber-200/90 bg-amber-50/90 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900 shadow-sm">
+        <div class="rounded-xl border border-slate-200/90 bg-slate-50/90 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-900 shadow-sm">
           <div class="flex items-center gap-2">
-            <span class="text-amber-600 font-bold">ⓘ</span>
+            <span class="text-slate-600 font-bold">ⓘ</span>
             <span>Notice: Task illuminance alert. Average <strong id="alert-lux">169 lx</strong> against 500 lx target; Desk WB4 reading 0 lx. Average indoor temperature is within Comfortably Warm range (27–28.5°C).</span>
           </div>
-          <div class="font-mono text-[11px] text-amber-700/80 shrink-0 font-medium">
+          <div class="font-mono text-[11px] text-slate-700/80 shrink-0 font-medium">
             SNAPSHOT <span id="alert-timestamp">21.05.00</span>
           </div>
         </div>
@@ -229,10 +229,10 @@
                 <span class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">TEMP</span>
                 <div class="flex items-baseline justify-between mt-0.5">
                   <span id="sht-sht-1-temp" class="text-2xl font-bold tracking-tight text-slate-900 font-mono">29.8 °C</span>
-                  <span id="sht-sht-1-comfort" class="text-[11px] font-medium text-amber-700">Warm</span>
+                  <span id="sht-sht-1-comfort" class="text-[11px] font-medium text-slate-700">Warm</span>
                 </div>
                 <div class="w-full bg-slate-100 rounded-full h-1 mt-1 overflow-hidden">
-                  <div id="sht-sht-1-temp-bar" class="bg-amber-500 h-1 rounded-full transition-all duration-500" style="width: 65%;"></div>
+                  <div id="sht-sht-1-temp-bar" class="bg-slate-500 h-1 rounded-full transition-all duration-500" style="width: 65%;"></div>
                 </div>
               </div>
               <div class="flex items-baseline justify-between mt-3 text-xs">
@@ -259,10 +259,10 @@
                 <span class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">TEMP</span>
                 <div class="flex items-baseline justify-between mt-0.5">
                   <span id="sht-sht-2-temp" class="text-2xl font-bold tracking-tight text-slate-900 font-mono">28.4 °C</span>
-                  <span id="sht-sht-2-comfort" class="text-[11px] font-medium text-amber-700">Warm</span>
+                  <span id="sht-sht-2-comfort" class="text-[11px] font-medium text-slate-700">Warm</span>
                 </div>
                 <div class="w-full bg-slate-100 rounded-full h-1 mt-1 overflow-hidden">
-                  <div id="sht-sht-2-temp-bar" class="bg-amber-500 h-1 rounded-full transition-all duration-500" style="width: 55%;"></div>
+                  <div id="sht-sht-2-temp-bar" class="bg-slate-500 h-1 rounded-full transition-all duration-500" style="width: 55%;"></div>
                 </div>
               </div>
               <div class="flex items-baseline justify-between mt-3 text-xs">
@@ -289,10 +289,10 @@
                 <span class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">TEMP</span>
                 <div class="flex items-baseline justify-between mt-0.5">
                   <span id="sht-sht-3-temp" class="text-2xl font-bold tracking-tight text-slate-900 font-mono">27.3 °C</span>
-                  <span id="sht-sht-3-comfort" class="text-[11px] font-medium text-amber-700">Warm</span>
+                  <span id="sht-sht-3-comfort" class="text-[11px] font-medium text-slate-700">Warm</span>
                 </div>
                 <div class="w-full bg-slate-100 rounded-full h-1 mt-1 overflow-hidden">
-                  <div id="sht-sht-3-temp-bar" class="bg-amber-500 h-1 rounded-full transition-all duration-500" style="width: 48%;"></div>
+                  <div id="sht-sht-3-temp-bar" class="bg-slate-500 h-1 rounded-full transition-all duration-500" style="width: 48%;"></div>
                 </div>
               </div>
               <div class="flex items-baseline justify-between mt-3 text-xs">
@@ -319,10 +319,10 @@
                 <span class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">TEMP</span>
                 <div class="flex items-baseline justify-between mt-0.5">
                   <span id="sht-sht-4-temp" class="text-2xl font-bold tracking-tight text-slate-900 font-mono">29.0 °C</span>
-                  <span id="sht-sht-4-comfort" class="text-[11px] font-medium text-amber-700">Warm</span>
+                  <span id="sht-sht-4-comfort" class="text-[11px] font-medium text-slate-700">Warm</span>
                 </div>
                 <div class="w-full bg-slate-100 rounded-full h-1 mt-1 overflow-hidden">
-                  <div id="sht-sht-4-temp-bar" class="bg-amber-500 h-1 rounded-full transition-all duration-500" style="width: 60%;"></div>
+                  <div id="sht-sht-4-temp-bar" class="bg-slate-500 h-1 rounded-full transition-all duration-500" style="width: 60%;"></div>
                 </div>
               </div>
               <div class="flex items-baseline justify-between mt-3 text-xs">
@@ -349,10 +349,10 @@
                 <span class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">TEMP</span>
                 <div class="flex items-baseline justify-between mt-0.5">
                   <span id="sht-sht-5-temp" class="text-2xl font-bold tracking-tight text-slate-900 font-mono">28.0 °C</span>
-                  <span id="sht-sht-5-comfort" class="text-[11px] font-medium text-amber-700">Warm</span>
+                  <span id="sht-sht-5-comfort" class="text-[11px] font-medium text-slate-700">Warm</span>
                 </div>
                 <div class="w-full bg-slate-100 rounded-full h-1 mt-1 overflow-hidden">
-                  <div id="sht-sht-5-temp-bar" class="bg-amber-500 h-1 rounded-full transition-all duration-500" style="width: 52%;"></div>
+                  <div id="sht-sht-5-temp-bar" class="bg-slate-500 h-1 rounded-full transition-all duration-500" style="width: 52%;"></div>
                 </div>
               </div>
               <div class="flex items-baseline justify-between mt-3 text-xs">
@@ -379,10 +379,10 @@
                 <span class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">TEMP</span>
                 <div class="flex items-baseline justify-between mt-0.5">
                   <span id="sht-sht-6-temp" class="text-2xl font-bold tracking-tight text-slate-900 font-mono">27.7 °C</span>
-                  <span id="sht-sht-6-comfort" class="text-[11px] font-medium text-amber-700">Warm</span>
+                  <span id="sht-sht-6-comfort" class="text-[11px] font-medium text-slate-700">Warm</span>
                 </div>
                 <div class="w-full bg-slate-100 rounded-full h-1 mt-1 overflow-hidden">
-                  <div id="sht-sht-6-temp-bar" class="bg-amber-500 h-1 rounded-full transition-all duration-500" style="width: 50%;"></div>
+                  <div id="sht-sht-6-temp-bar" class="bg-slate-500 h-1 rounded-full transition-all duration-500" style="width: 50%;"></div>
                 </div>
               </div>
               <div class="flex items-baseline justify-between mt-3 text-xs">
@@ -457,7 +457,7 @@
               <div>
                 <div class="flex items-center justify-between mb-2">
                   <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">DESK LUX DISTRIBUTION</span>
-                  <span class="text-[10px] text-amber-700 font-medium">Target 500 lx</span>
+                  <span class="text-[10px] text-slate-700 font-medium">Target 500 lx</span>
                 </div>
                 <div class="space-y-2 mt-1">
                   <!-- WB1 -->
@@ -467,7 +467,7 @@
                       <span id="nnzn-lx1" class="font-bold font-mono">225 lx</span>
                     </div>
                     <div class="w-full bg-slate-100 rounded-full h-1 mt-0.5 overflow-hidden">
-                      <div id="nnzn-lx1-bar" class="bg-amber-500 h-1 rounded-full" style="width: 45%;"></div>
+                      <div id="nnzn-lx1-bar" class="bg-slate-500 h-1 rounded-full" style="width: 45%;"></div>
                     </div>
                   </div>
                   <!-- WB2 -->
@@ -477,7 +477,7 @@
                       <span id="nnzn-lx2" class="font-bold font-mono">131 lx</span>
                     </div>
                     <div class="w-full bg-slate-100 rounded-full h-1 mt-0.5 overflow-hidden">
-                      <div id="nnzn-lx2-bar" class="bg-amber-500 h-1 rounded-full" style="width: 26%;"></div>
+                      <div id="nnzn-lx2-bar" class="bg-slate-500 h-1 rounded-full" style="width: 26%;"></div>
                     </div>
                   </div>
                   <!-- WB3 -->
@@ -487,7 +487,7 @@
                       <span id="nnzn-lx3" class="font-bold font-mono">319 lx</span>
                     </div>
                     <div class="w-full bg-slate-100 rounded-full h-1 mt-0.5 overflow-hidden">
-                      <div id="nnzn-lx3-bar" class="bg-amber-500 h-1 rounded-full" style="width: 64%;"></div>
+                      <div id="nnzn-lx3-bar" class="bg-slate-500 h-1 rounded-full" style="width: 64%;"></div>
                     </div>
                   </div>
                   <!-- WB4 -->
@@ -522,7 +522,7 @@
             <div>
               <div class="flex items-center justify-between mb-1">
                 <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">OUTDOOR TEMP &amp; RH</span>
-                <svg class="w-4 h-4 text-amber-500 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414M17.95 16.95l-1.414-1.414M7.05 7.05L5.636 5.636M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                <svg class="w-4 h-4 text-slate-500 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414M17.95 16.95l-1.414-1.414M7.05 7.05L5.636 5.636M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
               </div>
               <div class="flex items-baseline justify-between">
                 <div>
@@ -541,7 +541,7 @@
                 <span id="nnzn-irradiance" class="text-base font-bold text-slate-900 font-mono">20.0 W/m²</span>
               </div>
               <div class="w-full bg-slate-100 rounded-full h-1 overflow-hidden">
-                <div id="nnzn-irradiance-bar" class="bg-amber-500 h-1 rounded-full transition-all duration-700" style="width: 2%;"></div>
+                <div id="nnzn-irradiance-bar" class="bg-slate-500 h-1 rounded-full transition-all duration-700" style="width: 2%;"></div>
               </div>
               <div class="flex justify-between text-[10px] text-slate-400 mt-1 font-mono">
                 <span>0 W/m²</span>
@@ -600,11 +600,11 @@
                 Average Indoor Temp (°C)
               </span>
               <span class="flex items-center gap-1.5">
-                <span class="w-3 h-0.5 border-b-2 border-dashed border-sky-600 inline-block"></span>
+                <span class="w-3 h-0.5 border-b-2 border-dashed border-teal-600 inline-block"></span>
                 Outdoor Temp (°C)
               </span>
               <span class="flex items-center gap-1.5">
-                <span class="w-3 h-0.5 bg-amber-600 inline-block"></span>
+                <span class="w-3 h-0.5 bg-slate-600 inline-block"></span>
                 Solar Irradiance (×10 W/m²)
               </span>
             </div>
@@ -752,25 +752,25 @@
             {
               label: "Outdoor Temp (°C)",
               data: [null, 30.5, 30.5, 30.5, 30.5, 30.5, 30.5, 30.5, 30.5, 30.5],
-              borderColor: "#0284c7",
+              borderColor: "#475569",
               backgroundColor: "transparent",
               borderWidth: 1.8,
               borderDash: [4, 4],
               tension: 0.2,
               pointRadius: 3,
               pointHoverRadius: 5,
-              pointBackgroundColor: "#0284c7",
+              pointBackgroundColor: "#475569",
             },
             {
               label: "Solar Irradiance (x10 W/m²)",
               data: [null, null, null, null, null, null, null, null, null, 2.0],
-              borderColor: "#b45309",
+              borderColor: "#94a3b8",
               backgroundColor: "transparent",
               borderWidth: 1.8,
               tension: 0.2,
               pointRadius: 3.5,
               pointHoverRadius: 5,
-              pointBackgroundColor: "#b45309",
+              pointBackgroundColor: "#94a3b8",
             }
           ]
         },

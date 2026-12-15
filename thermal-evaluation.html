@@ -20,19 +20,14 @@
       <section class="page-head">
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div class="flex items-center gap-2 mb-1">
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 text-teal-800 border border-teal-200 uppercase tracking-wider font-mono">Thermodynamic Standards</span>
-              <span class="text-slate-400 text-xs">·</span>
-              <span class="text-xs text-slate-500 font-medium">Standar Evaluasi Termal ISO 7730:2005, ISO 7726 &amp; ASHRAE 55-2023</span>
-            </div>
             <h1 class="page-title text-2xl font-bold text-slate-900 tracking-tight">Thermal Comfort &amp; MRT Evaluation</h1>
-            <p class="page-subtitle text-sm text-slate-500 mt-1">Evaluasi kenyamanan termal komprehensif berbasis model Fanger (PMV/PPD), estimasi Mean Radiant Temperature (MRT) dari sensor bola radiasi (globe thermometer), suhu operatif (Top), dan pemetaan 6 titik node SHT31.</p>
+            <p class="page-subtitle text-sm text-slate-500 mt-1">Evaluasi PMV/PPD, Mean Radiant Temperature (MRT), suhu operatif, dan 6 node SHT31.</p>
           </div>
 
           <!-- Aksi Ekspor Laporan & Status Kepatuhan -->
           <div class="flex flex-wrap items-center gap-2.5">
-            <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold font-mono inline-flex items-center gap-1.5 shadow-2xs">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> ISO 7730: Memenuhi Kategori I (Kelas A)
+            <span class="px-3 py-1.5 rounded-xl bg-teal-50 text-teal-800 border border-teal-200 text-xs font-bold font-mono inline-flex items-center gap-1.5 shadow-2xs">
+              <span class="w-2 h-2 rounded-full bg-teal-500"></span> ISO 7730: Memenuhi Kategori I (Kelas A)
             </span>
             <button id="btn-export-thermal" onclick="window.BemsExport ? window.BemsExport.openModal('sensors_sht31') : null" class="px-4 py-2 rounded-lg bg-[#0f6b64] hover:bg-[#0b544e] text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 hover:shadow cursor-pointer" title="Export Evaluasi Kenyamanan Termal (ISO 7730)">
               <svg class="w-3.5 h-3.5 text-teal-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
@@ -64,7 +59,7 @@
               <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono">Sensasi</span>
             </div>
             <strong id="kpi-thermal-pmv" class="text-2xl font-bold text-teal-900 font-mono tracking-tight block">+0.14</strong>
-            <p id="thermal-sensation-label" class="text-xs text-emerald-700 font-medium mt-1">Sensasi: Netral Nyaman (0)</p>
+            <p id="thermal-sensation-label" class="text-xs text-teal-700 font-medium mt-1">Sensasi: Netral Nyaman (0)</p>
           </div>
           <div class="pt-3 border-t border-slate-100 mt-3 flex items-center justify-between text-xs text-slate-500 font-mono">
             <span>Ambang Ideal:</span>
@@ -73,29 +68,29 @@
         </div>
 
         <!-- Card 2: PPD (Predicted Percentage of Dissatisfied) -->
-        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 hover:border-blue-300 transition-all flex flex-col justify-between">
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 hover:border-teal-300 transition-all flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Prediksi Ketidakpuasan PPD</span>
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 font-mono">&lt; 10% Ideal</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono">&lt; 10% Ideal</span>
             </div>
-            <strong id="kpi-thermal-ppd" class="text-2xl font-bold text-blue-900 font-mono tracking-tight block">5.4 %</strong>
+            <strong id="kpi-thermal-ppd" class="text-2xl font-bold text-teal-900 font-mono tracking-tight block">5.4 %</strong>
             <p class="text-xs text-slate-500 mt-1">Minimum teoritis Fanger adalah 5.0%</p>
           </div>
           <div class="pt-3 border-t border-slate-100 mt-3 flex items-center justify-between text-xs text-slate-500 font-mono">
             <span>Tingkat Kepuasan:</span>
-            <strong class="text-emerald-700 font-bold">94.6% Penghuni Puas</strong>
+            <strong class="text-teal-700 font-bold">94.6% Penghuni Puas</strong>
           </div>
         </div>
 
         <!-- Card 3: Mean Radiant Temperature (MRT) -->
-        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 hover:border-amber-300 transition-all flex flex-col justify-between">
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 hover:border-slate-300 transition-all flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Radiant Temp (MRT - Tr)</span>
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 font-mono">ISO 7726</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-50 text-slate-800 border border-slate-200 font-mono">ISO 7726</span>
             </div>
-            <strong id="kpi-thermal-mrt" class="text-2xl font-bold text-amber-900 font-mono tracking-tight block">25.1 °C</strong>
+            <strong id="kpi-thermal-mrt" class="text-2xl font-bold text-slate-900 font-mono tracking-tight block">25.1 °C</strong>
             <p id="thermal-delta-tr" class="text-xs text-slate-500 mt-1 font-mono">Δ(Tr - Ta): +0.90 °C</p>
           </div>
           <div class="pt-3 border-t border-slate-100 mt-3 flex items-center justify-between text-xs text-slate-500 font-mono">
@@ -105,13 +100,13 @@
         </div>
 
         <!-- Card 4: Operative Temperature (Top) -->
-        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 hover:border-indigo-300 transition-all flex flex-col justify-between">
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 hover:border-slate-300 transition-all flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Operative Temp (Top)</span>
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 font-mono">Ta &amp; Tr Blend</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-50 text-slate-700 border border-slate-200 font-mono">Ta &amp; Tr Blend</span>
             </div>
-            <strong id="kpi-thermal-top" class="text-2xl font-bold text-indigo-900 font-mono tracking-tight block">24.65 °C</strong>
+            <strong id="kpi-thermal-top" class="text-2xl font-bold text-slate-900 font-mono tracking-tight block">24.65 °C</strong>
             <p class="text-xs text-slate-500 mt-1">Bobot gabungan konveksi &amp; radiasi</p>
           </div>
           <div class="pt-3 border-t border-slate-100 mt-3 flex items-center justify-between text-xs text-slate-500 font-mono">
@@ -121,18 +116,18 @@
         </div>
 
         <!-- Card 5: Kategori ISO 7730 / EN 16798-1 -->
-        <div class="bg-gradient-to-br from-emerald-50/70 via-white to-teal-50/50 rounded-2xl border border-emerald-200/80 shadow-sm p-4 hover:border-emerald-300 transition-all flex flex-col justify-between">
+        <div class="bg-white via-white rounded-2xl border border-teal-200/80 shadow-sm p-4 hover:border-teal-300 transition-all flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-semibold text-emerald-800 uppercase tracking-wider">Kategori EN 16798-1</span>
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-900 font-mono">Kelas Mutu</span>
+              <span class="text-xs font-semibold text-teal-800 uppercase tracking-wider">Kategori EN 16798-1</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-100 text-teal-900 font-mono">Kelas Mutu</span>
             </div>
-            <strong id="kpi-thermal-cat" class="text-xl font-bold text-emerald-900 font-mono tracking-tight block">Kategori I (Kelas A)</strong>
+            <strong id="kpi-thermal-cat" class="text-xl font-bold text-teal-900 font-mono tracking-tight block">Kategori I (Kelas A)</strong>
             <p class="text-xs text-slate-500 mt-1">Highest Comfort Standard</p>
           </div>
-          <div class="pt-3 border-t border-emerald-100 mt-3 flex items-center justify-between text-xs text-slate-500 font-mono">
+          <div class="pt-3 border-t border-teal-100 mt-3 flex items-center justify-between text-xs text-slate-500 font-mono">
             <span>Kepatuhan:</span>
-            <span id="kpi-thermal-cat-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">ISO 7730 Compliant</span>
+            <span id="kpi-thermal-cat-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-800 border border-teal-200">ISO 7730 Compliant</span>
           </div>
         </div>
 
@@ -149,9 +144,9 @@
             <p class="text-xs text-slate-500 mt-0.5">Penghuni merasakan netralitas termal jika jarum indikator berada di dalam zona hijau toska (-0.5 &le; PMV &le; +0.5).</p>
           </div>
           <div class="flex items-center gap-3 text-xs font-mono">
-            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-500"></span> Dingin (-3)</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500"></span> Zona Nyaman (0)</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-500"></span> Panas (+3)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-teal-500"></span> Dingin (-3)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-teal-500"></span> Zona Nyaman (0)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-slate-500"></span> Panas (+3)</span>
           </div>
         </div>
 
@@ -165,21 +160,21 @@
             <div class="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[6px] border-t-slate-900"></div>
           </div>
 
-          <!-- Batang Gradien Skala -->
-          <div class="h-6 rounded-xl overflow-hidden relative shadow-inner flex" style="background: linear-gradient(90deg, #3b82f6 0%, #06b6d4 25%, #10b981 40%, #14b8a6 50%, #10b981 60%, #f59e0b 75%, #ef4444 100%);">
+          <!-- Batang Skala -->
+          <div class="h-6 rounded-xl overflow-hidden relative flex" style="background: linear-gradient(90deg, #94a3b8 0%, #cbd5e1 25%, #0d9488 45%, #0f6b64 50%, #0d9488 55%, #64748b 75%, #0f172a 100%);">
             <!-- Shaded Safe Comfort Zone Overlay Outline -->
             <div class="absolute inset-y-0 left-[41.66%] right-[41.66%] border-2 border-white/80 rounded-sm bg-white/10" title="Zona Nyaman Target: -0.5 s/d +0.5"></div>
           </div>
 
           <!-- Ticks & Labels -->
           <div class="flex justify-between text-xs font-mono text-slate-500 mt-2 px-1">
-            <div class="text-left"><strong class="text-blue-700">-3</strong><br><span class="text-[10px] text-slate-400">Dingin</span></div>
-            <div class="text-center"><strong class="text-cyan-700">-2</strong><br><span class="text-[10px] text-slate-400">Sejuk</span></div>
+            <div class="text-left"><strong class="text-teal-700">-3</strong><br><span class="text-[10px] text-slate-400">Dingin</span></div>
+            <div class="text-center"><strong class="text-teal-700">-2</strong><br><span class="text-[10px] text-slate-400">Sejuk</span></div>
             <div class="text-center"><strong class="text-teal-700">-1</strong><br><span class="text-[10px] text-slate-400">Agak Sejuk</span></div>
-            <div class="text-center"><strong class="text-emerald-700 font-bold">0</strong><br><span class="text-[10px] text-emerald-700 font-bold">Neutral</span></div>
-            <div class="text-center"><strong class="text-amber-700">+1</strong><br><span class="text-[10px] text-slate-400">Agak Hangat</span></div>
-            <div class="text-center"><strong class="text-orange-700">+2</strong><br><span class="text-[10px] text-slate-400">Hangat</span></div>
-            <div class="text-right"><strong class="text-rose-700">+3</strong><br><span class="text-[10px] text-slate-400">Panas</span></div>
+            <div class="text-center"><strong class="text-teal-700 font-bold">0</strong><br><span class="text-[10px] text-teal-700 font-bold">Neutral</span></div>
+            <div class="text-center"><strong class="text-slate-700">+1</strong><br><span class="text-[10px] text-slate-400">Agak Hangat</span></div>
+            <div class="text-center"><strong class="text-slate-700">+2</strong><br><span class="text-[10px] text-slate-400">Hangat</span></div>
+            <div class="text-right"><strong class="text-slate-700">+3</strong><br><span class="text-[10px] text-slate-400">Panas</span></div>
           </div>
         </div>
       </section>
@@ -214,7 +209,7 @@
               <h2 class="text-base font-bold text-slate-900">Evaluasi Termal Multi-Zona (6 Titik Node SHT31)</h2>
               <p class="text-xs text-slate-500 mt-0.5">Distribusi suhu udara (Ta), radiasi (Tr), suhu operatif (Top), dan indeks PMV di seluruh area lab.</p>
             </div>
-            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 font-mono">Spatial Radar/Bar</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono">Spatial Radar/Bar</span>
           </div>
 
           <div class="h-[300px] w-full mt-3">
@@ -223,7 +218,7 @@
 
           <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs text-slate-500 font-mono">
             <span>Variasi Top Antar-Zona: <strong class="text-slate-800">&plusmn;0.8 °C (Sangat Seragam)</strong></span>
-            <span>Warmest Node: <strong class="text-amber-700">Node G (Server Area)</strong></span>
+            <span>Warmest Node: <strong class="text-slate-700">Node G (Server Area)</strong></span>
           </div>
         </div>
 
@@ -267,11 +262,11 @@
           <div class="bg-slate-50/70 p-3.5 rounded-xl border border-slate-200/80">
             <div class="flex items-center justify-between mb-1.5">
               <label for="calc-tg" class="text-xs font-bold text-slate-700">Globe Temperature (Tg / Tr)</label>
-              <span class="text-xs font-mono font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+              <span class="text-xs font-mono font-bold text-slate-800 bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
                 <span id="calc-tg-val">24.9</span> °C
               </span>
             </div>
-            <input type="range" id="calc-tg" min="18.0" max="35.0" step="0.1" value="24.9" class="w-full accent-amber-600 cursor-pointer">
+            <input type="range" id="calc-tg" min="18.0" max="35.0" step="0.1" value="24.9" class="w-full accent-slate-600 cursor-pointer">
             <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1">
               <span>18.0 °C</span>
               <span>25.0 °C</span>
@@ -283,11 +278,11 @@
           <div class="bg-slate-50/70 p-3.5 rounded-xl border border-slate-200/80">
             <div class="flex items-center justify-between mb-1.5">
               <label for="calc-rh" class="text-xs font-bold text-slate-700">Relative Humidity (RH)</label>
-              <span class="text-xs font-mono font-bold text-blue-800 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+              <span class="text-xs font-mono font-bold text-teal-800 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
                 <span id="calc-rh-val">58</span> %
               </span>
             </div>
-            <input type="range" id="calc-rh" min="20" max="90" step="1" value="58" class="w-full accent-blue-600 cursor-pointer">
+            <input type="range" id="calc-rh" min="20" max="90" step="1" value="58" class="w-full accent-teal-600 cursor-pointer">
             <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1">
               <span>20 %</span>
               <span>55 %</span>
@@ -299,11 +294,11 @@
           <div class="bg-slate-50/70 p-3.5 rounded-xl border border-slate-200/80">
             <div class="flex items-center justify-between mb-1.5">
               <label for="calc-vel" class="text-xs font-bold text-slate-700">Kecepatan Udara (va)</label>
-              <span class="text-xs font-mono font-bold text-cyan-800 bg-cyan-50 px-2 py-0.5 rounded border border-cyan-200">
+              <span class="text-xs font-mono font-bold text-teal-800 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
                 <span id="calc-vel-val">0.12</span> m/s
               </span>
             </div>
-            <input type="range" id="calc-vel" min="0.05" max="1.00" step="0.01" value="0.12" class="w-full accent-cyan-600 cursor-pointer">
+            <input type="range" id="calc-vel" min="0.05" max="1.00" step="0.01" value="0.12" class="w-full accent-teal-600 cursor-pointer">
             <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1">
               <span>0.05 m/s</span>
               <span>0.15 m/s</span>
@@ -339,7 +334,7 @@
           </div>
 
           <!-- Info Box: Standard Constants -->
-          <div class="sm:col-span-2 bg-gradient-to-br from-teal-50/60 to-slate-50 p-3.5 rounded-xl border border-teal-200/70 flex flex-col justify-between">
+          <div class="sm:col-span-2 bg-white p-3.5 rounded-xl border border-teal-200/70 flex flex-col justify-between">
             <div>
               <span class="text-xs font-bold text-teal-900 block mb-1">Instrumen Fisik BEMS Living Lab</span>
               <p class="text-xs text-slate-600 leading-relaxed">

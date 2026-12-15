@@ -41,7 +41,7 @@ function showLoadError() {
   const main = document.getElementById("main-content");
   if (!main) return;
   const banner = document.createElement("div");
-  banner.className = "card p-4 text-sm text-red-400";
+  banner.className = "card p-4 text-sm text-slate-400";
   banner.setAttribute("role", "alert");
   banner.textContent = "Failed to load data from server. Please reload the page.";
   main.prepend(banner);

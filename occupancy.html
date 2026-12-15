@@ -38,26 +38,26 @@
         <div class="flex flex-wrap items-center justify-between gap-4 pb-1">
           <div>
             <div class="flex items-center gap-2.5">
-              <h1 class="text-2xl lg:text-[1.75rem] font-bold text-slate-900 tracking-tight">Occupancy Monitoring &amp; AI Vision Feed</h1>
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 live-dot"></span> Smart Room Live
+              <h1 class="text-2xl lg:text-[1.75rem] font-bold text-slate-900 tracking-tight">Occupancy Monitoring</h1>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-700 border border-teal-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#0f6b64]"></span> Smart Room Live
               </span>
             </div>
             <p class="text-xs text-slate-500 mt-1">
-              Building Energy Management &amp; Indoor Environmental Quality (BEMS) · Smart Room Camera API &amp; YOLOv8 Detection Integration
+              Deteksi jumlah penghuni dan umpan kamera YOLOv8 Smart Room.
             </p>
           </div>
           <div class="flex items-center gap-4">
             <div class="text-right flex flex-col items-end">
               <div class="flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" title="Sistem Aktif (Live)"></span>
+                <span class="w-2 h-2 rounded-full bg-teal-500" title="Sistem Aktif (Live)"></span>
                 <span class="text-[10px] font-bold tracking-wider text-slate-400 uppercase font-mono">WAKTU SISTEM (UTC+7)</span>
               </div>
               <span id="mqtt-last-update-big" class="font-mono text-lg font-bold text-slate-800 leading-tight">--.--.-- (UTC+7)</span>
               <div class="flex items-center gap-1 mt-0.5 text-[11px] font-mono text-slate-500">
                 <span class="text-slate-400">Refresh data:</span>
                 <button type="button" id="telemetry-countdown-badge" onclick="window.BemsClock ? window.BemsClock.refreshNow() : null" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200/80 font-bold transition-all cursor-pointer shadow-2xs" title="Klik untuk refresh data sekarang">
-                  <svg class="w-3 h-3 text-teal-600 animate-spin" style="animation-duration: 3s;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                  <svg class="w-3 h-3 text-teal-600" style="animation-duration: 3s;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                   <span id="telemetry-countdown-val">5 detik</span>
                 </button>
               </div>
@@ -109,7 +109,7 @@
             <div class="mt-2">
               <div class="text-3xl font-bold tracking-tight text-slate-900 font-mono whitespace-nowrap" id="top-presence-status">Terdeteksi</div>
               <div class="mt-3">
-                <span id="top-presence-pill" class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Active Detection</span>
+                <span id="top-presence-pill" class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-teal-50 text-teal-700 border border-teal-200">Active Detection</span>
               </div>
             </div>
             <p class="text-[11px] text-slate-400 mt-2 font-medium">Auto HVAC &amp; Lampu Aktif</p>
@@ -119,12 +119,12 @@
           <div class="kpi-card bg-white rounded-xl border border-slate-200/90 shadow-sm p-4 flex flex-col justify-between">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Estimasi MET</span>
-              <svg class="w-4 h-4 text-amber-500 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              <svg class="w-4 h-4 text-slate-500 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
             </div>
             <div class="mt-2">
               <div class="text-3xl font-bold tracking-tight text-slate-900 font-mono whitespace-nowrap" id="top-met-val">1.2 MET</div>
               <div class="mt-3">
-                <span id="top-activity-badge" class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-amber-50 text-amber-800 border border-amber-200">Aktivitas Ringan</span>
+                <span id="top-activity-badge" class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-slate-50 text-slate-800 border border-slate-200">Aktivitas Ringan</span>
               </div>
             </div>
             <p class="text-[11px] text-slate-400 mt-2 font-medium">Heuristik BBox Motion (ISO 7730)</p>
@@ -175,7 +175,7 @@
             <!-- Top HUD Bar Overlay -->
             <div class="absolute top-3 left-3 right-3 flex items-center justify-between z-20 pointer-events-none">
               <div class="flex items-center gap-2">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-rose-600/90 text-white font-mono font-bold text-xs shadow tracking-wider">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-slate-600/90 text-white font-mono font-bold text-xs shadow tracking-wider">
                   <span class="w-2 h-2 rounded-full bg-white live-dot"></span> LIVE
                 </span>
                 <span id="overlay-person-badge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-teal-600/90 text-white font-sans text-xs font-semibold shadow">
@@ -207,7 +207,7 @@
                 <span id="fallback-status-text" class="text-xs text-teal-400 font-mono">
                   ● Server Smartroom (<span id="fallback-url-target">Cloud Proxy</span>)
                 </span>
-                <a id="smartroom-login-link" href="/video_feed?token=bems2026" target="_blank" class="px-3 py-1 rounded bg-teal-700 hover:bg-teal-600 text-white text-xs font-semibold shadow transition-colors flex items-center gap-1">
+                <a id="smartroom-login-link" href="/video_feed?token=bems2026" target="_blank" class="px-3 py-1 rounded bg-teal-700 hover:bg-[#0f6b64] text-white text-xs font-semibold shadow transition-colors flex items-center gap-1">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                   Buka Feed Langsung
                 </a>
@@ -244,7 +244,7 @@
                 Refresh Stream
               </button>
               <button id="sim-toggle-btn" onclick="toggleSimMode()" class="px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5">
-                <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 <span id="sim-mode-text">Mode Simulasi AI</span>
               </button>
             </div>
@@ -320,7 +320,7 @@
             <!-- 7. Estimated MET -->
             <div class="p-3 rounded-lg border border-slate-100 bg-slate-50/70">
               <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">ESTIMATED MET</span>
-              <span id="cam-met-val" class="font-mono text-base font-bold text-amber-700 mt-1 block">1.2</span>
+              <span id="cam-met-val" class="font-mono text-base font-bold text-slate-700 mt-1 block">1.2</span>
               <span class="text-[10px] text-slate-400">Metabolic Rate</span>
             </div>
 
@@ -584,20 +584,20 @@
     </div>
 
     <!-- Petunjuk Raspberry Pi -->
-    <div class="p-3.5 bg-amber-50/80 border border-amber-200/90 rounded-xl text-amber-950 text-xs space-y-1.5 leading-relaxed mb-4">
-      <div class="font-bold flex items-center gap-1.5 text-amber-900">
-        <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    <div class="p-3.5 bg-slate-50/80 border border-slate-200/90 rounded-xl text-slate-950 text-xs space-y-1.5 leading-relaxed mb-4">
+      <div class="font-bold flex items-center gap-1.5 text-slate-900">
+        <svg class="w-4 h-4 text-slate-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         How to Stream Camera Feeds from Raspberry Pi:
       </div>
-      <ol class="list-decimal pl-4 space-y-1 text-[11px] text-amber-900/90">
+      <ol class="list-decimal pl-4 space-y-1 text-[11px] text-slate-900/90">
         <li><strong>Jalankan Smart Room di Raspi:</strong> Masuk ke folder dashboard lalu jalankan server:
-          <br/><code class="bg-amber-100/80 px-1 py-0.5 rounded font-mono text-[10px]">cd ~/smartroom/dashboard &amp;&amp; python3 app.py</code>
+          <br/><code class="bg-slate-100/80 px-1 py-0.5 rounded font-mono text-[10px]">cd ~/smartroom/dashboard &amp;&amp; python3 app.py</code>
         </li>
         <li><strong>Cari IP Raspberry Pi:</strong> Buka terminal Raspi dan ketik:
-          <br/><code class="bg-amber-100/80 px-1 py-0.5 rounded font-mono text-[10px]">hostname -I</code> (misal: <span class="font-bold">192.168.1.50</span> atau <span class="font-bold">10.18.13.xxx</span>).
+          <br/><code class="bg-slate-100/80 px-1 py-0.5 rounded font-mono text-[10px]">hostname -I</code> (misal: <span class="font-bold">192.168.1.50</span> atau <span class="font-bold">10.18.13.xxx</span>).
         </li>
         <li><strong>Same Wi-Fi/LAN Network:</strong> Ensure this host and the Raspberry Pi are on the same local subnet or Tailscale.</li>
-        <li><strong>Enter URL:</strong> Input <code class="bg-amber-100/80 px-1 py-0.5 rounded font-mono text-amber-900">http://&lt;IP_RASPI&gt;:5000/video_feed</code> in the field below.</code> pada kotak di bawah lalu klik <strong>Save &amp; Apply</strong>.</li>
+        <li><strong>Enter URL:</strong> Input <code class="bg-slate-100/80 px-1 py-0.5 rounded font-mono text-slate-900">http://&lt;IP_RASPI&gt;:5000/video_feed</code> in the field below.</code> pada kotak di bawah lalu klik <strong>Save &amp; Apply</strong>.</li>
       </ol>
     </div>
 
@@ -760,15 +760,15 @@
         if (statusBox) {
           if (data.status === "active") {
             const proxyNote = data.proxy ? ` (Cloud Proxy → ${data.backend || 'Raspberry Pi'})` : "";
-            statusBox.innerHTML = `<span class="text-teal-600 font-bold">✓ KONEKSI SUKSES:</span> Status: ${data.status}, Res: ${data.width}x${data.height}, FPS: ${data.fps}${proxyNote}`;
+            statusBox.innerHTML = `<span class="text-teal-600 font-bold">KONEKSI SUKSES:</span> Status: ${data.status}, Res: ${data.width}x${data.height}, FPS: ${data.fps}${proxyNote}`;
           } else {
-            statusBox.innerHTML = `<span class="text-amber-600 font-bold">⚠ STATUS OFFLINE:</span> Kamera merespons tetapi offline (${data.message || 'Standby'}).`;
+            statusBox.innerHTML = `<span class="text-slate-600 font-bold">STATUS OFFLINE:</span> Kamera merespons tetapi offline (${data.message || 'Standby'}).`;
           }
         }
       })
       .catch(err => {
         if (statusBox) {
-          statusBox.innerHTML = `<span class="text-rose-600 font-bold">✗ GAGAL:</span> Server belum aktif (${err.message}). Gunakan mode simulasi AI jika kamera fisik sedang nonaktif.`;
+          statusBox.innerHTML = `<span class="text-slate-600 font-bold">GAGAL:</span> Server belum aktif (${err.message}). Gunakan mode simulasi AI jika kamera fisik sedang nonaktif.`;
         }
       });
   }
@@ -887,7 +887,7 @@
     }
     if (topPresP) {
       topPresP.textContent = count > 0 ? "Active Detection" : "Standby / Eco";
-      topPresP.className   = `inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full ${count > 0 ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-slate-100 text-slate-500 border border-slate-200"}`;
+      topPresP.className   = `inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full ${count > 0 ? "bg-teal-50 text-teal-700 border border-teal-200" : "bg-slate-100 text-slate-500 border border-slate-200"}`;
     }
 
     // Video Overlay badge
@@ -951,7 +951,7 @@
     simTime += 0.05;
 
     // Background Room Wireframe
-    ctx.fillStyle = "#090d16";
+    ctx.fillStyle = "#0f172a";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     // Grid Floor
@@ -1019,7 +1019,7 @@
     ctx.stroke();
 
     // Timestamp & Watermark on canvas
-    ctx.fillStyle = "#34d399";
+    ctx.fillStyle = "#14b8a6";
     ctx.font = "12px monospace";
     ctx.fillText("Smart Room Camera - YOLOv8n Edge Vision (Sim)", 20, 30);
     ctx.fillText(`FPS: 30.0 | Persons Detected: 2`, 20, 50);

@@ -134,7 +134,7 @@
       title: "Export Data Indoor Environmental Quality (IEQ)",
       subtitle: "Sensor Workstation SHT31 (6 Node) — PostgreSQL bems_db",
       badge: "PostgreSQL bems_db",
-      badgeClass: "bg-blue-100 text-blue-800",
+      badgeClass: "bg-teal-100 text-teal-800",
       description: "Dataset kualitas lingkungan dalam ruang dari 6 meja kerja living lab (SHT-1 s/d SHT-6).",
       parameters: "Suhu Udara (°C), Kelembapan Relatif (RH %), Titik Embun / Dew Point (°C), Heat Index (°C)",
       targetTable: "bems_telemetry.sht31_readings",
@@ -145,7 +145,7 @@
       title: "Export Data Stasiun Cuaca Outdoor (RS485)",
       subtitle: "Stasiun Cuaca NNZN & Sensor Lingkungan — PostgreSQL bems_db",
       badge: "PostgreSQL bems_db",
-      badgeClass: "bg-blue-100 text-blue-800",
+      badgeClass: "bg-teal-100 text-teal-800",
       description: "Dataset kondisi mikroklimat luar ruangan dari stasiun cuaca terintegrasi RS485 Modbus.",
       parameters: "Suhu Luar (°C), RH Luar (%), Radiasi Matahari (W/m²), Iluminansi (Lux), CO₂ Outdoor (ppm), Kecepatan Angin (m/s)",
       targetTable: "bems_telemetry.nnzn_weather",
@@ -156,7 +156,7 @@
       title: "Export Data Monitoring Energi Listrik (Submetering)",
       subtitle: "Submetering Beban Daya Gedung — Database MySQL (api_energy.php)",
       badge: "MySQL Energy",
-      badgeClass: "bg-amber-100 text-amber-800",
+      badgeClass: "bg-slate-100 text-slate-800",
       description: "Dataset submetering energi listrik lengkap: AC Inverter (Ch-1), Stop Kontak (Ch-2), Lampu (Ch-3), dan Total Demand Beban Daya Gedung.",
       parameters: "Timestamp, Channel_ID, Channel_Name, Tegangan (V), Arus (A), Frekuensi (Hz), Daya Aktif (kW), Reactive/Apparent Power, Power Factor, kWh, Biaya (Rp), Emisi CO₂",
       targetTable: "MySQL iotlabun_sbms.data_energy",
@@ -167,7 +167,7 @@
       title: "Export Data Okupansi & Headcount Living Lab",
       subtitle: "Sensor Radar mmWave 24GHz & Deteksi Okupansi — PostgreSQL bems_db",
       badge: "PostgreSQL bems_db",
-      badgeClass: "bg-blue-100 text-blue-800",
+      badgeClass: "bg-teal-100 text-teal-800",
       description: "Dataset deteksi keberadaan manusia dan jumlah orang di dalam ruang living lab.",
       parameters: "Timestamp, Room_ID, Headcount (Jumlah Orang), Motion Detected (Pergerakan), Tingkat Kepercayaan / Confidence, Metode Deteksi",
       targetTable: "bems_telemetry.occupancy",
@@ -178,7 +178,7 @@
       title: "Export Riwayat Operasional & Energi AC Split",
       subtitle: "Monitoring Energi Unit AC Inverter (Ch-1) — Database MySQL",
       badge: "MySQL Energy",
-      badgeClass: "bg-amber-100 text-amber-800",
+      badgeClass: "bg-slate-100 text-slate-800",
       description: "Riwayat telemetri kelistrikan dan beban daya unit pendingin udara (AC Split Inverter).",
       parameters: "Timestamp, Tegangan (V), Arus (A), Frekuensi (Hz), Daya Aktif (kW), Reactive/Apparent Power, Konsumsi (kWh), Biaya & CO₂",
       targetTable: "MySQL iotlabun_sbms (Ch-1 AC)",
@@ -189,7 +189,7 @@
       title: "Export Telemetri & Parameter Iluminansi Pencahayaan",
       subtitle: "Pilihan Dataset: 5 Parameter Lux (PostgreSQL) atau Submetering Daya (MySQL)",
       badge: "Lighting Dataset",
-      badgeClass: "bg-amber-100 text-amber-800",
+      badgeClass: "bg-slate-100 text-slate-800",
       description: "Dataset komprehensif sistem pencahayaan living lab: 5 parameter evaluasi iluminansi visual (Eavg, U0, Emin, IC, VDI) dari PostgreSQL atau telemetri kelistrikan submeter Ch-3 dari MySQL.",
       parameters: "Eavg (Lux), Uniformity (U0), Emin (Lux), Compliance IC (%), Discomfort VDI, Tegangan, Arus, Daya (W), Energi (kWh)",
       targetTable: "bems_telemetry.lighting_metrics & MySQL iotlabun_sbms (Ch-3)",
@@ -224,7 +224,7 @@
       title: "Export Data Survei Kepuasan Termal Penghuni",
       subtitle: "Survei Kenyamanan Lingkungan — Database BEMS",
       badge: "Survei Penghuni",
-      badgeClass: "bg-emerald-100 text-emerald-800",
+      badgeClass: "bg-teal-100 text-teal-800",
       description: "Dataset hasil kuesioner dan voting respon kepuasan termal penghuni (Thermal Sensation Vote / TSV & ASHRAE 55).",
       parameters: "Timestamp, Zona Meja Kerja, Skor TSV (-3 s/d +3), Preferensi Suhu, Penerangan, Kecepatan Udara, Status AC",
       targetTable: "bems_feedback.thermal_survey",
@@ -235,7 +235,7 @@
       title: "Export Data Prediksi IEQ & Beban Energi",
       subtitle: "Hasil Model AI Forecasting (LSTM, XGBoost, Random Forest)",
       badge: "AI Prediction Engine",
-      badgeClass: "bg-indigo-100 text-indigo-800",
+      badgeClass: "bg-slate-100 text-slate-800",
       description: "Dataset riwayat prediksi beban energi gedung dan temperatur ruangan masa depan (forecast horizon 1h - 24h).",
       parameters: "Timestamp, Forecast_Horizon_Hours, Actual_Load_kW, Predicted_Load_kW, Actual_Indoor_Temp_C, Predicted_Indoor_Temp_C, Model_Name, MAE, RMSE",
       targetTable: "bems_analytics.predictions",
@@ -246,7 +246,7 @@
       title: "Export Hasil Optimasi MOGA (Multi-Objective GA)",
       subtitle: "Pareto Optimal Front — Efisiensi Energi vs Kenyamanan Termal",
       badge: "MOGA Optimization",
-      badgeClass: "bg-cyan-100 text-cyan-800",
+      badgeClass: "bg-teal-100 text-teal-800",
       description: "Dataset solusi optimal Pareto: trade-off konsumsi energi listrik vs PMV/PPD kenyamanan termal penghuni.",
       parameters: "Generasi, Individu, Setpoint_AC_C, Dimming_Lux, Total_Power_kW, PMV, PPD_Pct, Status_Pareto",
       targetTable: "bems_optimization.moga_results",
@@ -257,7 +257,7 @@
       title: "Export Hasil Optimasi MOPSO (Multi-Objective PSO)",
       subtitle: "Swarm Pareto Front — Konsumsi Daya vs Ketidaknyamanan",
       badge: "MOPSO Optimization",
-      badgeClass: "bg-cyan-100 text-cyan-800",
+      badgeClass: "bg-teal-100 text-teal-800",
       description: "Dataset konvergensi partikel optimasi kawanan untuk setpoint optimal AC dan pencahayaan.",
       parameters: "Iterasi, Partikel_ID, Posisi_AC_C, Posisi_Lux, Fitness_Energi, Fitness_Kenyamanan, GBest",
       targetTable: "bems_optimization.mopso_results",
@@ -268,7 +268,7 @@
       title: "Export Dataset Skenario Eksperimen",
       subtitle: "Pengujian Protokol Living Lab — Sensor & Energi",
       badge: "Experiment Mode",
-      badgeClass: "bg-amber-100 text-amber-800",
+      badgeClass: "bg-slate-100 text-slate-800",
       description: "Dataset pengukuran khusus selama sesi uji eksperimental dan skenario kendali otomatis.",
       parameters: "Timestamp, Skenario_ID, Baseline_kW, Test_kW, Penghematan_Pct, Suhu_Rata_Rata_C",
       targetTable: "bems_analytics.experiment_logs",
@@ -279,7 +279,7 @@
       title: "Export Dataset Historis BEMS Living Lab (CSV)",
       subtitle: "Sensor Telemetri (PostgreSQL) & Monitoring Energi (MySQL)",
       badge: "Universal Export",
-      badgeClass: "bg-purple-100 text-purple-800",
+      badgeClass: "bg-slate-100 text-slate-800",
       description: "Pilih dataset historis yang ingin diekspor ke file CSV:",
       defaultCategory: "integrated_all",
       options: [
@@ -313,7 +313,7 @@
       title: "Export Dataset BEMS Living Lab (CSV)",
       subtitle: "Sensor Telemetri (PostgreSQL) & Monitoring Energi (MySQL)",
       badge: "Universal Export",
-      badgeClass: "bg-purple-100 text-purple-800",
+      badgeClass: "bg-slate-100 text-slate-800",
       description: "Pilih dataset yang ingin diekspor dari sistem BEMS Living Lab:",
       defaultCategory: "integrated_all",
       options: [
@@ -436,7 +436,7 @@
     return `
       <div class="bg-white rounded-2xl shadow-2xl border border-slate-200/90 w-full max-w-xl overflow-hidden transform transition-all animate-in fade-in zoom-in-95">
         <!-- Modal Header -->
-        <div class="px-6 py-4 bg-gradient-to-r from-teal-800 to-teal-900 text-white flex items-center justify-between">
+        <div class="px-6 py-4 bg-[#0f6b64] text-white flex items-center justify-between">
           <div class="flex items-center gap-3">
             <div class="w-9 h-9 rounded-xl bg-teal-700/60 flex items-center justify-center text-teal-200">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
@@ -590,7 +590,7 @@
       btn.disabled = true;
       btn.innerHTML = `<svg class="w-4 h-4 animate-spin text-teal-300" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg> Menyiapkan CSV...`;
 
-      statusBox.className = "p-3 rounded-xl text-xs font-mono bg-blue-50 text-blue-800 border border-blue-200 block";
+      statusBox.className = "p-3 rounded-xl text-xs font-mono bg-teal-50 text-teal-800 border border-teal-200 block";
       statusBox.textContent = "Mengambil data dari database...";
 
       try {
@@ -745,14 +745,14 @@
           }, `bems_dataset_${fromDate}_to_${toDate}.csv`);
         }
 
-        statusBox.className = "p-3 rounded-xl text-xs font-mono bg-emerald-50 text-emerald-800 border border-emerald-200 block";
-        statusBox.textContent = "✓ Berhasil mengunduh dataset CSV!";
+        statusBox.className = "p-3 rounded-xl text-xs font-mono bg-teal-50 text-teal-800 border border-teal-200 block";
+        statusBox.textContent = " Berhasil mengunduh dataset CSV!";
         setTimeout(() => {
           closeModal();
           statusBox.classList.add("hidden");
         }, 1500);
       } catch (err) {
-        statusBox.className = "p-3 rounded-xl text-xs font-mono bg-rose-50 text-rose-800 border border-rose-200 block";
+        statusBox.className = "p-3 rounded-xl text-xs font-mono bg-slate-50 text-slate-800 border border-slate-200 block";
         statusBox.textContent = "Gagal export CSV: " + err.message;
       } finally {
         btn.disabled = false;

@@ -131,9 +131,9 @@ const APP_CONFIG = {
     TARIF_KWH: 1500,     // IDR/kWh
     CARBON_FACTOR: 0.85, // kg CO2 per kWh
     CHANNELS: {
-      1: { id: "ac",     label: "Air Conditioning (HVAC)", color: "#1e40af", maxKw: 3.0 },
-      2: { id: "outlet", label: "Plug Load / Receptacle",  color: "#059669", maxKw: 1.0 },
-      3: { id: "lamp",   label: "Interior Lighting",       color: "#d97706", maxKw: 0.5 },
+      1: { id: "ac",     label: "Air Conditioning (HVAC)", color: "#0f6b64", maxKw: 3.0 },
+      2: { id: "outlet", label: "Plug Load / Receptacle",  color: "#0d9488", maxKw: 1.0 },
+      3: { id: "lamp",   label: "Interior Lighting",       color: "#64748b", maxKw: 0.5 },
     }
   },
 

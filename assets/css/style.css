@@ -191,24 +191,15 @@ span[id*="mqtt-"],
 }
 
 .mqtt-pulse-dot--online {
-  background-color: #10b981;
-  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
-  animation: dotPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  background-color: #0f6b64;
 }
 
 .mqtt-pulse-dot--connecting {
-  background-color: #f59e0b;
-  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
-  animation: dotPulse 1.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  background-color: #64748b;
 }
 
 .mqtt-pulse-dot--offline {
-  background-color: #ef4444;
-}
-
-@keyframes dotPulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.45; transform: scale(0.85); }
+  background-color: #94a3b8;
 }
 
 .app-body {
@@ -253,9 +244,9 @@ body {
 }
 
 .status-dot { width: 8px; height: 8px; border-radius: 9999px; display: inline-block; }
-.status-ok { background: #198754; }
-.status-warn { background: #b7791f; }
-.status-bad { background: #b42318; }
+.status-ok { background: #0f6b64; }
+.status-warn { background: #475569; }
+.status-bad { background: #0f172a; }
 
 .sidebar-shell {
   width: 210px;

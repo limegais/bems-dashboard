@@ -29,7 +29,7 @@
     pmv: 0.14,
     ppd: 5.4,
     category: "Kategori I (Kelas A)",
-    categoryClass: "bg-emerald-50 text-emerald-800 border-emerald-200",
+    categoryClass: "bg-teal-50 text-teal-800 border-teal-200",
 
     // Multi-zone SHT31 sensor network (SHT-1 s.d SHT-6)
     zones: [
@@ -125,7 +125,7 @@
       return {
         label: "Kategori I (Kelas A)",
         desc: "Category I: High Standard (Special Spaces)",
-        badgeClass: "bg-emerald-50 text-emerald-800 border-emerald-200"
+        badgeClass: "bg-teal-50 text-teal-800 border-teal-200"
       };
     } else if (absPmv <= 0.5 && ppd <= 10.0) {
       return {
@@ -137,13 +137,13 @@
       return {
         label: "Kategori III (Kelas C)",
         desc: "Category II: Normal Standard (New/Existing Buildings)",
-        badgeClass: "bg-amber-50 text-amber-800 border-amber-200"
+        badgeClass: "bg-slate-50 text-slate-800 border-slate-200"
       };
     } else {
       return {
         label: "Kategori IV (Di Luar Standar)",
         desc: "Perlu Penyesuaian Setpoint AC / Ventilasi",
-        badgeClass: "bg-rose-50 text-rose-800 border-rose-200"
+        badgeClass: "bg-slate-50 text-slate-800 border-slate-200"
       };
     }
   }
@@ -200,12 +200,12 @@
 
     // Update Sensation text
     let sensasi = "Netral";
-    let sensasiColor = "text-emerald-700";
-    if (state.pmv > 1.5) { sensasi = "Hot (+2/+3)"; sensasiColor = "text-rose-700"; }
-    else if (state.pmv > 0.5) { sensasi = "Warm (+1)"; sensasiColor = "text-amber-700"; }
-    else if (state.pmv > -0.5) { sensasi = "Netral Nyaman (0)"; sensasiColor = "text-emerald-700"; }
-    else if (state.pmv > -1.5) { sensasi = "Cool (-1)"; sensasiColor = "text-cyan-700"; }
-    else { sensasi = "Cold (-2/-3)"; sensasiColor = "text-blue-700"; }
+    let sensasiColor = "text-teal-700";
+    if (state.pmv > 1.5) { sensasi = "Hot (+2/+3)"; sensasiColor = "text-slate-700"; }
+    else if (state.pmv > 0.5) { sensasi = "Warm (+1)"; sensasiColor = "text-slate-700"; }
+    else if (state.pmv > -0.5) { sensasi = "Netral Nyaman (0)"; sensasiColor = "text-teal-700"; }
+    else if (state.pmv > -1.5) { sensasi = "Cool (-1)"; sensasiColor = "text-teal-700"; }
+    else { sensasi = "Cold (-2/-3)"; sensasiColor = "text-teal-700"; }
 
     setEl("thermal-sensation-label", `Sensasi: ${sensasi}`);
     const sensSpan = document.getElementById("thermal-sensation-label");
@@ -239,9 +239,9 @@
       const catZone = getCategory(fangerZone.pmv, fangerZone.ppd);
       const pmvSign = fangerZone.pmv > 0 ? "+" : "";
 
-      let statusBadge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Optimal</span>`;
+      let statusBadge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-teal-50 text-teal-700 border border-teal-200">Optimal</span>`;
       if (Math.abs(fangerZone.pmv) > 0.5) {
-        statusBadge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Perhatian</span>`;
+        statusBadge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-50 text-slate-700 border border-slate-200">Perhatian</span>`;
       }
 
       return `
@@ -253,7 +253,7 @@
           <td class="py-3 px-4 font-mono font-semibold text-slate-800 text-xs">${fmt(z.ta, 1)} °C</td>
           <td class="py-3 px-4 font-mono font-semibold text-slate-800 text-xs">${fmt(trZone, 1)} °C</td>
           <td class="py-3 px-4 font-mono font-semibold text-slate-800 text-xs">${fmt(topZone, 1)} °C</td>
-          <td class="py-3 px-4 font-mono font-bold ${Math.abs(fangerZone.pmv) <= 0.5 ? 'text-teal-700' : 'text-amber-700'} text-xs">
+          <td class="py-3 px-4 font-mono font-bold ${Math.abs(fangerZone.pmv) <= 0.5 ? 'text-teal-700' : 'text-slate-700'} text-xs">
             ${pmvSign}${fmt(fangerZone.pmv, 2)}
           </td>
           <td class="py-3 px-4 font-mono text-slate-700 text-xs">${fmt(fangerZone.ppd, 1)}%</td>
@@ -303,7 +303,7 @@
             data: currentPoint,
             pointRadius: 7,
             pointHoverRadius: 9,
-            pointBackgroundColor: "#0284c7",
+            pointBackgroundColor: "#475569",
             pointBorderColor: "#ffffff",
             pointBorderWidth: 2.5,
             showLine: false
@@ -433,8 +433,8 @@
             type: "line",
             label: "PMV Indeks (-3 s/d +3)",
             data: pmvData,
-            borderColor: "#e11d48",
-            backgroundColor: "#e11d48",
+            borderColor: "#0f172a",
+            backgroundColor: "#0f172a",
             borderWidth: 2,
             pointRadius: 4,
             pointHoverRadius: 6,
@@ -474,7 +474,7 @@
             title: {
               display: true,
               text: "Indeks PMV",
-              color: "#e11d48",
+              color: "#0f172a",
               font: { family: "Source Sans 3", size: 11, weight: "bold" }
             },
             grid: { display: false },
@@ -482,7 +482,7 @@
               stepSize: 0.5,
               callback: v => (v > 0 ? `+${v}` : v),
               font: { size: 10, family: "Source Sans 3" },
-              color: "#e11d48"
+              color: "#0f172a"
             }
           }
         },

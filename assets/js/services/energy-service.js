@@ -107,13 +107,13 @@
   function evaluatePf(pf) {
     const v = parseFloat(pf || 0);
     if (v >= 0.95) {
-      return { text: "Sangat Baik (PF ≥ 0.95)", bg: "bg-emerald-50", textCol: "text-emerald-700", border: "border-emerald-200" };
+      return { text: "Sangat Baik (PF ≥ 0.95)", bg: "bg-teal-50", textCol: "text-teal-700", border: "border-teal-200" };
     }
     if (v >= 0.85) {
-      return { text: "Nominal Operating", bg: "bg-blue-50", textCol: "text-blue-700", border: "border-blue-200" };
+      return { text: "Nominal Operating", bg: "bg-teal-50", textCol: "text-teal-700", border: "border-teal-200" };
     }
     if (v > 0) {
-      return { text: "Rendah (Induktif)", bg: "bg-amber-50", textCol: "text-amber-700", border: "border-amber-200" };
+      return { text: "Rendah (Induktif)", bg: "bg-slate-50", textCol: "text-slate-700", border: "border-slate-200" };
     }
     return { text: "Siaga (Standby)", bg: "bg-slate-50", textCol: "text-slate-600", border: "border-slate-200" };
   }
@@ -232,10 +232,10 @@
     if (pwrBadge) {
       if (totPower > 3.5) {
         pwrBadge.textContent = "Peak Demand";
-        pwrBadge.className = "inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-rose-50 text-rose-700 border border-rose-200";
+        pwrBadge.className = "inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-slate-50 text-slate-700 border border-slate-200";
       } else if (totPower > 1.5) {
         pwrBadge.textContent = "Intermediate Load";
-        pwrBadge.className = "inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-amber-50 text-amber-700 border border-amber-200";
+        pwrBadge.className = "inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-slate-50 text-slate-700 border border-slate-200";
       } else {
         pwrBadge.textContent = "Efisiensi Tinggi";
         pwrBadge.className = "inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-teal-50 text-teal-700 border border-teal-200";
@@ -441,13 +441,13 @@
             {
               label: "Frekuensi (Hz)",
               data: [],
-              borderColor: "#0284c7",
+              borderColor: "#475569",
               backgroundColor: gradCyan,
               borderWidth: 2.2,
               pointRadius: 0,
               pointHoverRadius: 6,
               pointHoverBackgroundColor: "#ffffff",
-              pointHoverBorderColor: "#0284c7",
+              pointHoverBorderColor: "#475569",
               pointHoverBorderWidth: 2.5,
               tension: 0.38,
               fill: true
@@ -510,13 +510,13 @@
             {
               label: "AC (A)",
               data: [],
-              borderColor: "#1e40af",
+              borderColor: "#0f6b64",
               backgroundColor: gradBlue,
               borderWidth: 2,
               pointRadius: 0,
               pointHoverRadius: 5,
               pointHoverBackgroundColor: "#ffffff",
-              pointHoverBorderColor: "#1e40af",
+              pointHoverBorderColor: "#0f6b64",
               pointHoverBorderWidth: 2,
               tension: 0.38,
               fill: true
@@ -524,13 +524,13 @@
             {
               label: "Outlet (A)",
               data: [],
-              borderColor: "#059669",
+              borderColor: "#0d9488",
               backgroundColor: gradGreen,
               borderWidth: 2,
               pointRadius: 0,
               pointHoverRadius: 5,
               pointHoverBackgroundColor: "#ffffff",
-              pointHoverBorderColor: "#059669",
+              pointHoverBorderColor: "#0d9488",
               pointHoverBorderWidth: 2,
               tension: 0.38,
               fill: true
@@ -538,13 +538,13 @@
             {
               label: "Lampu (A)",
               data: [],
-              borderColor: "#d97706",
+              borderColor: "#64748b",
               backgroundColor: gradAmber,
               borderWidth: 2,
               pointRadius: 0,
               pointHoverRadius: 5,
               pointHoverBackgroundColor: "#ffffff",
-              pointHoverBorderColor: "#d97706",
+              pointHoverBorderColor: "#64748b",
               pointHoverBorderWidth: 2,
               tension: 0.38,
               fill: true
@@ -612,7 +612,7 @@
             {
               label: "AC (kW)",
               data: [],
-              borderColor: "#2563eb",
+              borderColor: "#0f6b64",
               backgroundColor: gradHeroBlue,
               borderWidth: 2.2,
               tension: 0.38,
@@ -620,13 +620,13 @@
               pointRadius: 0,
               pointHoverRadius: 6,
               pointHoverBackgroundColor: "#ffffff",
-              pointHoverBorderColor: "#2563eb",
+              pointHoverBorderColor: "#0f6b64",
               pointHoverBorderWidth: 2.5
             },
             {
               label: "Outlet (kW)",
               data: [],
-              borderColor: "#059669",
+              borderColor: "#0d9488",
               backgroundColor: gradHeroGreen,
               borderWidth: 2.2,
               tension: 0.38,
@@ -634,13 +634,13 @@
               pointRadius: 0,
               pointHoverRadius: 6,
               pointHoverBackgroundColor: "#ffffff",
-              pointHoverBorderColor: "#059669",
+              pointHoverBorderColor: "#0d9488",
               pointHoverBorderWidth: 2.5
             },
             {
               label: "Lampu (kW)",
               data: [],
-              borderColor: "#d97706",
+              borderColor: "#64748b",
               backgroundColor: gradHeroAmber,
               borderWidth: 2.2,
               tension: 0.38,
@@ -648,13 +648,13 @@
               pointRadius: 0,
               pointHoverRadius: 6,
               pointHoverBackgroundColor: "#ffffff",
-              pointHoverBorderColor: "#d97706",
+              pointHoverBorderColor: "#64748b",
               pointHoverBorderWidth: 2.5
             },
             {
               label: "Total Daya (kW)",
               data: [],
-              borderColor: "#7c3aed",
+              borderColor: "#334155",
               backgroundColor: "transparent",
               borderWidth: 2.2,
               borderDash: [5, 4],
@@ -663,7 +663,7 @@
               pointRadius: 0,
               pointHoverRadius: 6,
               pointHoverBackgroundColor: "#ffffff",
-              pointHoverBorderColor: "#7c3aed",
+              pointHoverBorderColor: "#334155",
               pointHoverBorderWidth: 2.5
             }
           ]
@@ -712,8 +712,8 @@
           datasets: [
             {
               data: [9531.35, 37.72, 34.40],
-              backgroundColor: ["#2563eb", "#059669", "#d97706"],
-              hoverBackgroundColor: ["#1d4ed8", "#047857", "#b45309"],
+              backgroundColor: ["#0f6b64", "#0d9488", "#64748b"],
+              hoverBackgroundColor: ["#0b544e", "#0f6b64", "#475569"],
               borderWidth: 2,
               borderColor: "#ffffff",
               hoverOffset: 6
@@ -757,7 +757,7 @@
             {
               label: "Tegangan AC",
               data: [],
-              borderColor: "#2563eb",
+              borderColor: "#0f6b64",
               backgroundColor: gradAcVolt,
               borderWidth: 2.2,
               tension: 0.35,
@@ -769,7 +769,7 @@
             {
               label: "Tegangan Outlet",
               data: [],
-              borderColor: "#059669",
+              borderColor: "#0d9488",
               backgroundColor: gradOutVolt,
               borderWidth: 2.0,
               tension: 0.35,
@@ -781,7 +781,7 @@
             {
               label: "Tegangan Lampu",
               data: [],
-              borderColor: "#d97706",
+              borderColor: "#64748b",
               backgroundColor: "transparent",
               borderWidth: 1.8,
               tension: 0.35,
@@ -848,7 +848,7 @@
             {
               label: "AC",
               data: [],
-              borderColor: "#2563eb",
+              borderColor: "#0f6b64",
               backgroundColor: gradKwhAc,
               borderWidth: 2.2,
               tension: 0.35,
@@ -859,7 +859,7 @@
             {
               label: "Outlet",
               data: [],
-              borderColor: "#059669",
+              borderColor: "#0d9488",
               backgroundColor: gradKwhOut,
               borderWidth: 2.0,
               tension: 0.35,
@@ -870,7 +870,7 @@
             {
               label: "Lampu",
               data: [],
-              borderColor: "#d97706",
+              borderColor: "#64748b",
               backgroundColor: gradKwhLamp,
               borderWidth: 1.8,
               tension: 0.35,
@@ -1159,7 +1159,7 @@
       btnCum.addEventListener("click", () => {
         if (activeKwhMode === "cum") return;
         activeKwhMode = "cum";
-        btnCum.className = "px-2.5 py-1 text-[11px] font-semibold rounded-md bg-white text-blue-700 shadow-2xs border border-slate-200 transition-all";
+        btnCum.className = "px-2.5 py-1 text-[11px] font-semibold rounded-md bg-white text-teal-700 shadow-2xs border border-slate-200 transition-all";
         btnWh.className = "px-2.5 py-1 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition-all";
         updateKwhChartDisplay();
       });
@@ -1167,7 +1167,7 @@
       btnWh.addEventListener("click", () => {
         if (activeKwhMode === "wh") return;
         activeKwhMode = "wh";
-        btnWh.className = "px-2.5 py-1 text-[11px] font-semibold rounded-md bg-white text-blue-700 shadow-2xs border border-slate-200 transition-all";
+        btnWh.className = "px-2.5 py-1 text-[11px] font-semibold rounded-md bg-white text-teal-700 shadow-2xs border border-slate-200 transition-all";
         btnCum.className = "px-2.5 py-1 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition-all";
         updateKwhChartDisplay();
       });
@@ -1253,7 +1253,7 @@
         id: "M-01",
         name: "Air Conditioner (AC)",
         kwhId: 1,
-        color: "text-blue-700",
+        color: "text-teal-700",
         pwr: metrics.ac.power,
         volt: metrics.ac.voltage,
         curr: metrics.ac.current,
@@ -1266,7 +1266,7 @@
         id: "M-02",
         name: "Stop Kontak (Outlet)",
         kwhId: 2,
-        color: "text-emerald-700",
+        color: "text-teal-700",
         pwr: metrics.outlet.power,
         volt: metrics.outlet.voltage,
         curr: metrics.outlet.current,
@@ -1279,7 +1279,7 @@
         id: "M-03",
         name: "Pencahayaan (Lamp)",
         kwhId: 3,
-        color: "text-amber-700",
+        color: "text-slate-700",
         pwr: metrics.lamp.power,
         volt: metrics.lamp.voltage,
         curr: metrics.lamp.current,
@@ -1293,7 +1293,7 @@
     tbody.innerHTML = rows.map(r => {
       const isOnline = r.volt > 50;
       const statusBadge = isOnline
-        ? '<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>Aktif</span>'
+        ? '<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200"><span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>Aktif</span>'
         : '<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-50 text-slate-500 border border-slate-200">Siaga</span>';
 
       return `
@@ -1377,10 +1377,10 @@
     if (!badge || !text) return;
 
     if (online) {
-      badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-sm";
+      badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200 shadow-sm";
       text.textContent = "MySQL Live Connected";
     } else {
-      badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 shadow-sm";
+      badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-50 text-slate-700 border border-slate-200 shadow-sm";
       text.textContent = errorMsg ? `Koneksi Terputus (${errorMsg})` : "Koneksi Terputus";
     }
   }

@@ -128,11 +128,11 @@
       const acStatusBadge = document.getElementById("ac-operational-badge");
       if (acStatusBadge) {
         if (isRunning) {
-          acStatusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Kompresor Running`;
-          acStatusBadge.className = "px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center gap-1.5";
+          acStatusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-teal-500"></span> Kompresor Running`;
+          acStatusBadge.className = "px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200 inline-flex items-center gap-1.5";
         } else {
-          acStatusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Standby / Siklus Jeda`;
-          acStatusBadge.className = "px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 inline-flex items-center gap-1.5";
+          acStatusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-400"></span> Standby / Siklus Jeda`;
+          acStatusBadge.className = "px-3 py-1 rounded-full text-xs font-semibold bg-slate-50 text-slate-700 border border-slate-200 inline-flex items-center gap-1.5";
         }
       }
 
@@ -371,7 +371,7 @@
             {
               label: "Sisi Jendela (SHT-1)",
               data: [],
-              borderColor: "#f59e0b",
+              borderColor: "#475569",
               backgroundColor: "transparent",
               borderWidth: 1.8,
               tension: 0.35,
@@ -382,7 +382,7 @@
             {
               label: "Sisi Dalam (SHT-3)",
               data: [],
-              borderColor: "#3b82f6",
+              borderColor: "#475569",
               backgroundColor: "transparent",
               borderWidth: 1.8,
               tension: 0.35,
@@ -393,7 +393,7 @@
             {
               label: "Target Setpoint AC (Tset = 24°C)",
               data: [],
-              borderColor: "#dc2626",
+              borderColor: "#0f172a",
               borderDash: [5, 5],
               backgroundColor: "transparent",
               borderWidth: 1.8,
@@ -452,7 +452,7 @@
             {
               label: "Daya Aktif AC (kW)",
               data: [],
-              borderColor: "#2563eb",
+              borderColor: "#0f6b64",
               backgroundColor: gradPwr,
               borderWidth: 2.2,
               tension: 0.35,
@@ -464,7 +464,7 @@
             {
               label: "Arus Beban AC (A)",
               data: [],
-              borderColor: "#10b981",
+              borderColor: "#14b8a6",
               backgroundColor: "transparent",
               borderWidth: 1.8,
               tension: 0.35,
@@ -503,7 +503,7 @@
               suggestedMax: 2.5,
               grid: { color: "#f1f5f9", borderDash: [3, 3] },
               ticks: {
-                color: "#2563eb",
+                color: "#0f6b64",
                 font: { size: 11, weight: "600" },
                 callback: (v) => v + " kW"
               }
@@ -515,7 +515,7 @@
               suggestedMax: 10.0,
               grid: { display: false },
               ticks: {
-                color: "#10b981",
+                color: "#14b8a6",
                 font: { size: 11, weight: "600" },
                 callback: (v) => v + " A"
               }
@@ -541,7 +541,7 @@
             {
               label: "Indeks PMV Aktual",
               data: [],
-              borderColor: "#10b981",
+              borderColor: "#14b8a6",
               backgroundColor: gradComfort,
               borderWidth: 2.2,
               tension: 0.35,
@@ -667,7 +667,7 @@
     const el = document.getElementById("ac-ctrl-feedback");
     if (!el) return;
     el.textContent = msg;
-    el.className = `font-mono text-xs ${ok ? "text-emerald-700 font-semibold" : "text-rose-700 font-semibold"}`;
+    el.className = `font-mono text-xs ${ok ? "text-teal-700 font-semibold" : "text-slate-700 font-semibold"}`;
   }
 
   function renderAcControlUi() {
@@ -675,10 +675,10 @@
     const btnOff = document.getElementById("ac-ctrl-power-off");
     if (btnOn && btnOff) {
       btnOn.className = acCtrlState.power
-        ? "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white shadow-xs transition-all cursor-pointer"
+        ? "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-[#0f6b64] text-white shadow-xs transition-all cursor-pointer"
         : "px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-500 hover:bg-slate-200 transition-all cursor-pointer";
       btnOff.className = !acCtrlState.power
-        ? "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-rose-600 text-white shadow-xs transition-all cursor-pointer"
+        ? "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-white shadow-xs transition-all cursor-pointer"
         : "px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-500 hover:bg-slate-200 transition-all cursor-pointer";
     }
     const btnManual = document.getElementById("ac-ctrl-op-manual");
@@ -689,7 +689,7 @@
         ? "px-2.5 py-1 text-[11px] font-bold rounded-lg bg-teal-800 text-white shadow-xs transition-all cursor-pointer"
         : "px-2.5 py-1 text-[11px] font-medium rounded-lg text-slate-500 hover:bg-slate-200 transition-all cursor-pointer";
       btnAdaptive.className = isAdaptive
-        ? "px-2.5 py-1 text-[11px] font-bold rounded-lg bg-blue-700 text-white shadow-xs transition-all cursor-pointer"
+        ? "px-2.5 py-1 text-[11px] font-bold rounded-lg bg-[#0f6b64] text-white shadow-xs transition-all cursor-pointer"
         : "px-2.5 py-1 text-[11px] font-medium rounded-lg text-slate-500 hover:bg-slate-200 transition-all cursor-pointer";
     }
     setEl("ac-ctrl-temp-val", String(acCtrlState.temp));
@@ -706,9 +706,9 @@
         : "ac-ctrl-mode-btn px-1.5 py-1 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer";
     });
     const featureBtns = [
-      { btnId: "btn-ac-ctrl-swing", lblId: "ac-ctrl-swing-lbl", active: acCtrlState.swing, cls: "bg-sky-700 text-white border-sky-700" },
-      { btnId: "btn-ac-ctrl-turbo", lblId: "ac-ctrl-turbo-lbl", active: acCtrlState.turbo, cls: "bg-indigo-700 text-white border-indigo-700" },
-      { btnId: "btn-ac-ctrl-econo", lblId: "ac-ctrl-econo-lbl", active: acCtrlState.econo, cls: "bg-emerald-700 text-white border-emerald-700" }
+      { btnId: "btn-ac-ctrl-swing", lblId: "ac-ctrl-swing-lbl", active: acCtrlState.swing, cls: "bg-[#0f6b64] text-white border-[#0f6b64]" },
+      { btnId: "btn-ac-ctrl-turbo", lblId: "ac-ctrl-turbo-lbl", active: acCtrlState.turbo, cls: "bg-[#0f6b64] text-white border-[#0f6b64]" },
+      { btnId: "btn-ac-ctrl-econo", lblId: "ac-ctrl-econo-lbl", active: acCtrlState.econo, cls: "bg-[#0f6b64] text-white border-teal-700" }
     ];
     featureBtns.forEach(f => {
       const b = document.getElementById(f.btnId);
@@ -742,7 +742,7 @@
       const dhtStr = ac.temperature !== null && ac.temperature !== undefined ? ` · DHT ${parseFloat(ac.temperature).toFixed(1)}°C` : "";
       badge.textContent = `Aktual: ${ac.ac_state || "--"} · ${ac.ac_temp ?? "--"}°C · ${ac.ac_fan_mode || "--"} · Fan ${fanLbl} · ${ac.ac_mode || "MANUAL"}${dhtStr}`;
       badge.className = ac.ac_state === "ON"
-        ? "px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200"
+        ? "px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-teal-50 text-teal-800 border border-teal-200"
         : "px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-100 text-slate-700 border border-slate-200";
     }
     if (Date.now() >= acCtrlState.feedbackLockUntil) {

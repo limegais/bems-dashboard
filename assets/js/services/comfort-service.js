@@ -177,7 +177,7 @@
             btnGuest.className = "px-3 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer";
           } else {
             btnAdmin.className = "px-3 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer";
-            btnGuest.className = "px-3 py-1 rounded-md text-xs font-bold bg-amber-600 text-white shadow-xs cursor-pointer";
+            btnGuest.className = "px-3 py-1 rounded-md text-xs font-bold bg-[#0f6b64] text-white shadow-xs cursor-pointer";
           }
         }
       } else {
@@ -200,8 +200,8 @@
     applyRoleVisibility();
     showToast(
       state.adminPreviewGuest
-        ? "👤 Beralih ke Pratinjau Tampilan Guest (Hasil Disembunyikan)"
-        : "👑 Beralih ke Mode Administrator (Akses Penuh Hasil & Analisis)",
+        ? "Pratinjau Tampilan Guest (Hasil Disembunyikan)"
+        : "Mode Administrator (Akses Penuh)",
       state.adminPreviewGuest ? "amber" : "teal"
     );
   }
@@ -281,7 +281,7 @@
 
     const statusEl = document.getElementById("tsv-status-text");
     if (statusEl) {
-      statusEl.innerHTML = `<span class="text-teal-800 font-bold font-mono not-italic">✓ Selected: ${TSV_MAP[String(val)]}</span>`;
+      statusEl.innerHTML = `<span class="text-teal-800 font-bold font-mono not-italic">Dipilih: ${TSV_MAP[String(val)]}</span>`;
     }
   }
 
@@ -303,7 +303,7 @@
 
     const statusEl = document.getElementById("tpv-status-text");
     if (statusEl) {
-      statusEl.innerHTML = `<span class="text-teal-800 font-bold font-mono not-italic">✓ Selected: ${TPV_MAP[String(val)]}</span>`;
+      statusEl.innerHTML = `<span class="text-teal-800 font-bold font-mono not-italic">Dipilih: ${TPV_MAP[String(val)]}</span>`;
     }
   }
 
@@ -325,7 +325,7 @@
 
     const statusEl = document.getElementById("thermal-sat-status-text");
     if (statusEl) {
-      statusEl.innerHTML = `<span class="text-teal-800 font-bold font-mono not-italic">✓ Selected: ${THERMAL_SAT_MAP[String(val)]}</span>`;
+      statusEl.innerHTML = `<span class="text-teal-800 font-bold font-mono not-italic">Dipilih: ${THERMAL_SAT_MAP[String(val)]}</span>`;
     }
   }
 
@@ -380,7 +380,7 @@
 
     const statusEl = document.getElementById("lsv-status-text");
     if (statusEl) {
-      statusEl.innerHTML = `<span class="text-teal-800 font-bold font-mono not-italic">✓ Selected: ${LSV_MAP[String(val)]}</span>`;
+      statusEl.innerHTML = `<span class="text-teal-800 font-bold font-mono not-italic">Dipilih: ${LSV_MAP[String(val)]}</span>`;
     }
   }
 
@@ -402,7 +402,7 @@
 
     const statusEl = document.getElementById("lpv-status-text");
     if (statusEl) {
-      statusEl.innerHTML = `<span class="text-teal-800 font-bold font-mono not-italic">✓ Selected: ${LPV_MAP[String(val)]}</span>`;
+      statusEl.innerHTML = `<span class="text-teal-800 font-bold font-mono not-italic">Dipilih: ${LPV_MAP[String(val)]}</span>`;
     }
   }
 
@@ -424,7 +424,7 @@
 
     const statusEl = document.getElementById("vsav-status-text");
     if (statusEl) {
-      statusEl.innerHTML = `<span class="text-teal-800 font-bold font-mono not-italic">✓ Selected: ${VSAV_MAP[String(val)]}</span>`;
+      statusEl.innerHTML = `<span class="text-teal-800 font-bold font-mono not-italic">Dipilih: ${VSAV_MAP[String(val)]}</span>`;
     }
   }
 
@@ -465,7 +465,7 @@
     if (event) event.preventDefault();
 
     if (state.thermal.tsv === null && state.thermal.tpv === null && state.thermal.sat === null) {
-      showToast("⚠️ Harap pilih minimal salah satu opsi sensasi termal sebelum mengirim.", "amber");
+      showToast("Harap pilih minimal salah satu opsi sensasi termal sebelum mengirim.", "amber");
       return;
     }
 
@@ -502,7 +502,7 @@
 
     // Tampilkan konfirmasi sukses
     showSuccessModal(
-      "🌡️ Thermal Feedback Berhasil Terkirim!",
+      "Thermal Feedback Terkirim",
       `Suara kenyamanan suhu Anda di <strong>${room}</strong> telah dicatat ke sistem BEMS Living Lab. Data ini langsung menyelaraskan setpoint suhu ruangan.`
     );
   }
@@ -512,7 +512,7 @@
     if (event) event.preventDefault();
 
     if (state.visual.lsv === null && state.visual.lpv === null && state.visual.vsav === null) {
-      showToast("⚠️ Harap pilih minimal salah satu opsi sensasi visual sebelum mengirim.", "amber");
+      showToast("Harap pilih minimal salah satu opsi sensasi visual sebelum mengirim.", "amber");
       return;
     }
 
@@ -549,7 +549,7 @@
 
     // Tampilkan konfirmasi sukses
     showSuccessModal(
-      "💡 Visual Feedback Berhasil Terkirim!",
+      "Visual Feedback Terkirim",
       `Suara kenyamanan pencahayaan Anda di <strong>${room}</strong> telah dicatat ke sistem BEMS Living Lab. Data ini langsung menyelaraskan tingkat peredupan (dimmer) lampu.`
     );
   }
@@ -561,8 +561,8 @@
     if (existing) existing.remove();
 
     const guestNotice = isGuest
-      ? `<div class="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs">
-           🔒 <strong>Catatan:</strong> Sebagai tamu (Guest), Anda telah menyelesaikan pengisian kuesioner. Hasil evaluasi kumulatif dan analisis grafik diproteksi dan hanya dapat diakses oleh Administrator BEMS.
+      ? `<div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs">
+           <strong>Catatan:</strong> Sebagai tamu (Guest), Anda telah menyelesaikan pengisian kuesioner. Hasil evaluasi kumulatif dan analisis grafik diproteksi dan hanya dapat diakses oleh Administrator BEMS.
          </div>`
       : "";
 
@@ -571,8 +571,8 @@
     modal.className = "fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200";
     modal.innerHTML = `
       <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 text-slate-800 text-left space-y-4">
-        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl font-bold">
-          ✓
+        <div class="w-12 h-12 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center text-2xl font-bold">
+          
         </div>
         <div>
           <h3 class="text-base font-bold text-slate-900">${title}</h3>
@@ -591,9 +591,9 @@
 
   function showToast(msg, theme = "teal") {
     let bg = "bg-teal-800 border-teal-600";
-    if (theme === "sky") bg = "bg-sky-700 border-sky-500";
-    if (theme === "blue") bg = "bg-blue-700 border-blue-500";
-    if (theme === "amber") bg = "bg-amber-800 border-amber-600";
+    if (theme === "sky") bg = "bg-teal-700 border-teal-500";
+    if (theme === "blue") bg = "bg-teal-700 border-teal-500";
+    if (theme === "amber") bg = "bg-slate-800 border-slate-600";
 
     const toast = document.createElement("div");
     toast.className = `fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl shadow-lg text-xs font-semibold text-white ${bg} border transition-all flex items-center gap-2`;
@@ -621,8 +621,8 @@
     tbody.innerHTML = state.recentVotes.map(v => {
       const isThermal = v.category === "thermal";
       const catBadge = isThermal
-        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-teal-800 border border-teal-200">🌡️ Termal</span>`
-        : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">💡 Visual</span>`;
+        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-teal-800 border border-teal-200"> Termal</span>`
+        : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-50 text-slate-800 border border-slate-200"> Visual</span>`;
 
       return `
         <tr class="hover:bg-slate-50/80 transition-colors">
@@ -667,7 +667,7 @@
               label: "Distribusi Suara Penghuni (%)",
               data: [1.7, 3.4, 15.5, 58.6, 13.8, 5.2, 1.8],
               backgroundColor: [
-                "#3b82f6", "#60a5fa", "#93c5fd", "#2563eb", "#f59e0b", "#f97316", "#ef4444"
+                "#475569", "#64748b", "#94a3b8", "#0f6b64", "#475569", "#334155", "#0f172a"
               ],
               borderRadius: 6
             }
@@ -713,7 +713,7 @@
             {
               label: "Respon Nyata Penghuni",
               data: samplePoints,
-              backgroundColor: "#2563eb",
+              backgroundColor: "#0f6b64",
               pointRadius: 6,
               pointHoverRadius: 8
             },
@@ -725,7 +725,7 @@
                 { x: 26.0, y: +2.3 }
               ],
               showLine: true,
-              borderColor: "#e11d48",
+              borderColor: "#0f172a",
               borderDash: [5, 4],
               borderWidth: 2,
               pointRadius: 0
@@ -775,7 +775,7 @@
               label: "Distribusi Suara Pencahayaan (%)",
               data: [1.7, 3.4, 12.1, 62.1, 13.8, 5.2, 1.7],
               backgroundColor: [
-                "#0284c7", "#38bdf8", "#7dd3fc", "#0369a1", "#f59e0b", "#f97316", "#ef4444"
+                "#475569", "#64748b", "#94a3b8", "#334155", "#475569", "#334155", "#0f172a"
               ],
               borderRadius: 6
             }
@@ -820,7 +820,7 @@
             {
               label: "Respon Responden (Tingkat Lux)",
               data: samplePoints,
-              backgroundColor: "#0284c7",
+              backgroundColor: "#475569",
               pointRadius: 6,
               pointHoverRadius: 8
             },
@@ -832,7 +832,7 @@
                 { x: 860, y: +3.0 }
               ],
               showLine: true,
-              borderColor: "#ea580c",
+              borderColor: "#334155",
               borderDash: [5, 4],
               borderWidth: 2,
               pointRadius: 0
@@ -924,7 +924,7 @@
           sent = true;
         }
         if (!sent) {
-          showToast("⚠️ Harap pilih minimal salah satu opsi sensasi termal atau visual sebelum mengirim.", "amber");
+          showToast(" Harap pilih minimal salah satu opsi sensasi termal atau visual sebelum mengirim.", "amber");
         }
       }
     },

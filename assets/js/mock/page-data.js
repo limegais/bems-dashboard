@@ -19,9 +19,9 @@ const MOCK_PAGE_DATA = {
       {
         target: "kpi-indoor-main",
         items: [
-          { label: "Average Temperature", value: "24.6 °C", note: "Target 24–26 °C · all zones", noteClass: "text-emerald-500" },
-          { label: "Relative Humidity", value: "56 %RH", note: "Within 40–60 %RH nominal range", noteClass: "text-emerald-500" },
-          { label: "Average CO₂ Level", value: "810 ppm", note: "Lab B: 1,040 ppm · review ventilation", noteClass: "text-amber-600" },
+          { label: "Average Temperature", value: "24.6 °C", note: "Target 24–26 °C · all zones", noteClass: "text-teal-500" },
+          { label: "Relative Humidity", value: "56 %RH", note: "Within 40–60 %RH nominal range", noteClass: "text-teal-500" },
+          { label: "Average CO₂ Level", value: "810 ppm", note: "Lab B: 1,040 ppm · review ventilation", noteClass: "text-slate-600" },
           { label: "Workplane Illuminance", value: "458 lux", note: "Task target 350–550 lux", noteClass: "text-teal-600" }
         ]
       }
@@ -35,7 +35,7 @@ const MOCK_PAGE_DATA = {
         items: [
           { label: "Outdoor Temperature", value: "31.2 °C", note: "+6.6 °C vs indoor average", noteClass: "text-teal-600" },
           { label: "Outdoor Humidity", value: "64 %RH", note: "Daily average 69 %RH", noteClass: "text-teal-600" },
-          { label: "Solar Irradiance", value: "620 W/m²", note: "Demo telemetry · backup sensor", noteClass: "text-amber-600" },
+          { label: "Solar Irradiance", value: "620 W/m²", note: "Demo telemetry · backup sensor", noteClass: "text-slate-600" },
           { label: "Wind Velocity", value: "2.4 m/s", note: "Southeast heading · 135°", noteClass: "text-teal-600" }
         ]
       }
@@ -162,7 +162,7 @@ const MOCK_PAGE_DATA = {
           { label: "Average PMV Index", value: "+0.18", note: "Neutral · target range −0.5 to +0.5", noteClass: "text-teal-600" },
           { label: "Average PPD", value: "5.7 %", note: "Below 10% benchmark limit", noteClass: "text-teal-600" },
           { label: "Mean Radiant Temp (MRT)", value: "25.1 °C", note: "Globe thermometer estimate", noteClass: "text-teal-600" },
-          { label: "Compliant Zones", value: "6 / 6 zones", note: "Lounge using 14:00 sample", noteClass: "text-amber-400" }
+          { label: "Compliant Zones", value: "6 / 6 zones", note: "Lounge using 14:00 sample", noteClass: "text-slate-400" }
         ]
       }
     ]

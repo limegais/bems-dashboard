@@ -131,9 +131,9 @@ function setBadge(id, text, type) {
   if (!el || !text) return;
   el.textContent = text;
   el.className = "px-2 py-0.5 text-[11px] font-semibold rounded-full transition-colors " +
-    (type === "ok" ? "bg-emerald-50 text-emerald-700 border border-emerald-200" :
-     type === "warn" ? "bg-amber-50 text-amber-700 border border-amber-200" :
-     type === "bad" ? "bg-rose-50 text-rose-700 border border-rose-200" :
+    (type === "ok" ? "bg-teal-50 text-teal-700 border border-teal-200" :
+     type === "warn" ? "bg-slate-50 text-slate-700 border border-slate-200" :
+     type === "bad" ? "bg-slate-50 text-slate-700 border border-slate-200" :
      "bg-slate-100 text-slate-600 border border-slate-200");
 }
 
@@ -262,7 +262,7 @@ function updateDom(changedNode, changedKey) {
   const nnznBadge = document.getElementById("nnzn-bridge-badge");
   if (nnznBadge) {
     nnznBadge.className = "px-2 py-0.5 text-xs font-semibold rounded-full " +
-      (nnznSt === "online" ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-slate-100 text-slate-600");
+      (nnznSt === "online" ? "bg-teal-50 text-teal-700 border border-teal-200" : "bg-slate-100 text-slate-600");
   }
 
   /* ══════════════════ SHT31 NODES (6 WORKBENCH) ════════════════════════ */
@@ -293,7 +293,7 @@ function updateDom(changedNode, changedKey) {
         const bar = document.getElementById(`sht-${tgt}-temp-bar`);
         if (bar) {
           bar.className = "h-1.5 rounded-full transition-all duration-500 " +
-            (t > 30 ? "bg-rose-500" : t > 27 ? "bg-amber-500" : "bg-emerald-500");
+            (t > 30 ? "bg-slate-500" : t > 27 ? "bg-slate-500" : "bg-teal-500");
         }
       }
 
@@ -302,7 +302,7 @@ function updateDom(changedNode, changedKey) {
       if (pel) {
         pel.textContent = st === "online" ? "Live" : st === "offline" ? "Offline" : "—";
         pel.className   = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold " +
-          (st === "online" ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-slate-100 text-slate-500 border border-slate-200");
+          (st === "online" ? "bg-teal-50 text-teal-700 border border-teal-200" : "bg-slate-100 text-slate-500 border border-slate-200");
       }
 
       // Evaluation status per node
