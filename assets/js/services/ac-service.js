@@ -656,7 +656,11 @@
     temp: 24,
     fan: "med",
     mode: "cool",
-    userTouched: false
+    opMode: "MANUAL",
+    swing: false,
+    turbo: false,
+    econo: false,
+    feedbackLockUntil: 0
   };
 
   function setAcCtrlFeedback(msg, ok = true) {
@@ -677,6 +681,17 @@
         ? "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-rose-600 text-white shadow-xs transition-all cursor-pointer"
         : "px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-500 hover:bg-slate-200 transition-all cursor-pointer";
     }
+    const btnManual = document.getElementById("ac-ctrl-op-manual");
+    const btnAdaptive = document.getElementById("ac-ctrl-op-adaptive");
+    if (btnManual && btnAdaptive) {
+      const isAdaptive = acCtrlState.opMode === "ADAPTIVE";
+      btnManual.className = !isAdaptive
+        ? "px-2.5 py-1 text-[11px] font-bold rounded-lg bg-teal-800 text-white shadow-xs transition-all cursor-pointer"
+        : "px-2.5 py-1 text-[11px] font-medium rounded-lg text-slate-500 hover:bg-slate-200 transition-all cursor-pointer";
+      btnAdaptive.className = isAdaptive
+        ? "px-2.5 py-1 text-[11px] font-bold rounded-lg bg-blue-700 text-white shadow-xs transition-all cursor-pointer"
+        : "px-2.5 py-1 text-[11px] font-medium rounded-lg text-slate-500 hover:bg-slate-200 transition-all cursor-pointer";
+    }
     setEl("ac-ctrl-temp-val", String(acCtrlState.temp));
     document.querySelectorAll(".ac-ctrl-fan-btn").forEach(btn => {
       const active = btn.getAttribute("data-ac-fan") === acCtrlState.fan;
@@ -687,8 +702,23 @@
     document.querySelectorAll(".ac-ctrl-mode-btn").forEach(btn => {
       const active = btn.getAttribute("data-ac-mode") === acCtrlState.mode;
       btn.className = active
-        ? "ac-ctrl-mode-btn px-2 py-1 text-xs font-bold rounded-lg bg-teal-800 text-white shadow-xs cursor-pointer"
-        : "ac-ctrl-mode-btn px-2 py-1 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer";
+        ? "ac-ctrl-mode-btn px-1.5 py-1 text-xs font-bold rounded-lg bg-teal-800 text-white shadow-xs cursor-pointer"
+        : "ac-ctrl-mode-btn px-1.5 py-1 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer";
+    });
+    const featureBtns = [
+      { btnId: "btn-ac-ctrl-swing", lblId: "ac-ctrl-swing-lbl", active: acCtrlState.swing, cls: "bg-sky-700 text-white border-sky-700" },
+      { btnId: "btn-ac-ctrl-turbo", lblId: "ac-ctrl-turbo-lbl", active: acCtrlState.turbo, cls: "bg-indigo-700 text-white border-indigo-700" },
+      { btnId: "btn-ac-ctrl-econo", lblId: "ac-ctrl-econo-lbl", active: acCtrlState.econo, cls: "bg-emerald-700 text-white border-emerald-700" }
+    ];
+    featureBtns.forEach(f => {
+      const b = document.getElementById(f.btnId);
+      const l = document.getElementById(f.lblId);
+      if (l) l.textContent = f.active ? "ON" : "OFF";
+      if (b) {
+        b.className = f.active
+          ? `px-2 py-1 text-[11px] font-bold rounded-lg border shadow-xs cursor-pointer ${f.cls}`
+          : "px-2 py-1 text-[11px] font-semibold rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer";
+      }
     });
   }
 
@@ -696,28 +726,34 @@
     const ac = window.liveData?.smartroom?.ac;
     const badge = document.getElementById("ac-ctrl-hw-badge");
     const brokerStatus = window.liveData?.status?.broker || "connecting";
+    const apiConnected = window.liveData?.status?.smartroomApiConnected === true;
     if (!ac || !ac.lastSeen) {
       if (badge) {
-        badge.textContent = brokerStatus === "online"
+        badge.textContent = (brokerStatus === "online" || apiConnected)
           ? "MQTT Terhubung · Menunggu telemetri AC..."
           : brokerStatus === "offline"
-          ? "MQTT Terputus (cek bridge.py)"
+          ? "MQTT Terputus (cek bridge.py / server.py)"
           : "Menghubungkan MQTT...";
       }
       return;
     }
     if (badge) {
       const fanLbl = window.SmartroomControl ? window.SmartroomControl.numberToFanLabel(ac.fan_speed).toUpperCase() : ac.fan_speed;
-      badge.textContent = `Aktual: ${ac.ac_state || "--"} · ${ac.ac_temp ?? "--"}°C · ${ac.ac_fan_mode || "--"} · Fan ${fanLbl} · ${ac.ac_mode || "MANUAL"}`;
+      const dhtStr = ac.temperature !== null && ac.temperature !== undefined ? ` · DHT ${parseFloat(ac.temperature).toFixed(1)}°C` : "";
+      badge.textContent = `Aktual: ${ac.ac_state || "--"} · ${ac.ac_temp ?? "--"}°C · ${ac.ac_fan_mode || "--"} · Fan ${fanLbl} · ${ac.ac_mode || "MANUAL"}${dhtStr}`;
       badge.className = ac.ac_state === "ON"
         ? "px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200"
         : "px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-100 text-slate-700 border border-slate-200";
     }
-    if (!acCtrlState.userTouched) {
+    if (Date.now() >= acCtrlState.feedbackLockUntil) {
       if (ac.ac_state) acCtrlState.power = ac.ac_state === "ON";
       if (ac.ac_temp) acCtrlState.temp = Math.round(parseFloat(ac.ac_temp));
       if (ac.fan_speed && window.SmartroomControl) acCtrlState.fan = window.SmartroomControl.numberToFanLabel(ac.fan_speed);
       if (ac.ac_fan_mode) acCtrlState.mode = String(ac.ac_fan_mode).toLowerCase();
+      if (ac.ac_mode) acCtrlState.opMode = String(ac.ac_mode).toUpperCase();
+      acCtrlState.swing = !!ac.swing;
+      acCtrlState.turbo = !!ac.turbo;
+      acCtrlState.econo = !!ac.econo;
       renderAcControlUi();
     }
   }
@@ -733,6 +769,11 @@
       syncAcSmartroomFeedback();
       window.addEventListener("bems:mqtt-status", syncAcSmartroomFeedback);
       window.addEventListener("bems:smartroom-ac-update", syncAcSmartroomFeedback);
+      window.addEventListener("bems:smartroom-control-error", (ev) => {
+        if (ev?.detail?.apiPath?.includes("/ac/")) {
+          setAcCtrlFeedback(`Gagal mengirim ke MQTT: ${ev.detail.message}`, false);
+        }
+      });
       pollTimer = setInterval(fetchLiveAcData, POLL_INTERVAL);
     },
     stop: function () {
@@ -749,9 +790,18 @@
     exportCSV: function () {
       exportAcCSV();
     },
+    setControlMode: function (mode) {
+      const m = String(mode || "MANUAL").toUpperCase();
+      acCtrlState.feedbackLockUntil = Date.now() + 4000;
+      acCtrlState.opMode = m;
+      renderAcControlUi();
+      const ok = window.SmartroomControl ? !!window.SmartroomControl.setAcMode(m, { force: true }) : false;
+      setAcCtrlFeedback(ok ? `Mode kontrol AC diubah ke ${m}.` : "Gagal: MQTT belum terhubung ke broker.", ok);
+    },
     setPower: function (on) {
-      acCtrlState.userTouched = true;
+      acCtrlState.feedbackLockUntil = Date.now() + 5000;
       acCtrlState.power = !!on;
+      acCtrlState.opMode = "MANUAL";
       renderAcControlUi();
       const ok = window.SmartroomControl
         ? window.SmartroomControl.sendAcPower(acCtrlState.power, { temperature: acCtrlState.temp, fan: acCtrlState.fan, mode: acCtrlState.mode })
@@ -759,34 +809,46 @@
       setAcCtrlFeedback(ok ? `Perintah AC ${on ? "ON" : "OFF"} terkirim ke MQTT.` : "Gagal: MQTT belum terhubung ke broker.", ok);
     },
     adjustTemp: function (delta) {
-      acCtrlState.userTouched = true;
+      acCtrlState.feedbackLockUntil = Date.now() + 5000;
       acCtrlState.temp = Math.max(16, Math.min(30, acCtrlState.temp + delta));
+      acCtrlState.power = true;
+      acCtrlState.opMode = "MANUAL";
       renderAcControlUi();
       const ok = window.SmartroomControl
-        ? window.SmartroomControl.sendAcSettings({ temperature: acCtrlState.temp, fan: acCtrlState.fan, mode: acCtrlState.mode, power: acCtrlState.power })
+        ? window.SmartroomControl.sendAcSettings({ temperature: acCtrlState.temp, fan: acCtrlState.fan, mode: acCtrlState.mode, power: true })
         : false;
       setAcCtrlFeedback(ok ? `Setpoint ${acCtrlState.temp}°C terkirim ke MQTT.` : "Gagal: MQTT belum terhubung ke broker.", ok);
     },
     setFan: function (fan) {
-      acCtrlState.userTouched = true;
+      acCtrlState.feedbackLockUntil = Date.now() + 5000;
       acCtrlState.fan = fan;
+      acCtrlState.power = true;
+      acCtrlState.opMode = "MANUAL";
       renderAcControlUi();
       const ok = window.SmartroomControl
-        ? window.SmartroomControl.sendAcSettings({ temperature: acCtrlState.temp, fan: acCtrlState.fan, mode: acCtrlState.mode, power: acCtrlState.power })
+        ? window.SmartroomControl.sendAcSettings({ temperature: acCtrlState.temp, fan: acCtrlState.fan, mode: acCtrlState.mode, power: true })
         : false;
       setAcCtrlFeedback(ok ? `Fan ${fan.toUpperCase()} terkirim ke MQTT.` : "Gagal: MQTT belum terhubung ke broker.", ok);
     },
     setMode: function (mode) {
-      acCtrlState.userTouched = true;
+      acCtrlState.feedbackLockUntil = Date.now() + 5000;
       acCtrlState.mode = mode;
+      acCtrlState.power = true;
+      acCtrlState.opMode = "MANUAL";
       renderAcControlUi();
       const ok = window.SmartroomControl
-        ? window.SmartroomControl.sendAcSettings({ temperature: acCtrlState.temp, fan: acCtrlState.fan, mode: acCtrlState.mode, power: acCtrlState.power })
+        ? window.SmartroomControl.sendAcSettings({ temperature: acCtrlState.temp, fan: acCtrlState.fan, mode: acCtrlState.mode, power: true })
         : false;
       setAcCtrlFeedback(ok ? `Mode ${mode.toUpperCase()} terkirim ke MQTT.` : "Gagal: MQTT belum terhubung ke broker.", ok);
     },
     sendAction: function (actionCmd) {
-      acCtrlState.userTouched = true;
+      acCtrlState.feedbackLockUntil = Date.now() + 5000;
+      acCtrlState.power = actionCmd !== "POWER_OFF";
+      acCtrlState.opMode = "MANUAL";
+      if (actionCmd === "SWING_TOGGLE") acCtrlState.swing = !acCtrlState.swing;
+      else if (actionCmd === "TURBO") { acCtrlState.turbo = !acCtrlState.turbo; acCtrlState.econo = false; }
+      else if (actionCmd === "ECONO") { acCtrlState.econo = !acCtrlState.econo; acCtrlState.turbo = false; }
+      renderAcControlUi();
       const ok = window.SmartroomControl
         ? window.SmartroomControl.sendAcAction(actionCmd, { temperature: acCtrlState.temp, fan: acCtrlState.fan, mode: acCtrlState.mode, power: acCtrlState.power })
         : false;

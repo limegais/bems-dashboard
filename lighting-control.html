@@ -230,10 +230,34 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <span id="light-ctrl-hw-badge" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-100 text-slate-600 border border-slate-200">Status Lampu: Menunggu MQTT...</span>
+            <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" title="Mode Kontrol Smartroom Lampu">
+              <button id="light-ctrl-op-manual" onclick="window.LightingService.setControlMode('MANUAL')" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-amber-700 text-white shadow-xs transition-all cursor-pointer">MANUAL</button>
+              <button id="light-ctrl-op-adaptive" onclick="window.LightingService.setControlMode('ADAPTIVE')" class="px-2.5 py-1 text-[11px] font-medium rounded-lg text-slate-500 hover:bg-slate-200 transition-all cursor-pointer">ADAPTIVE</button>
+            </div>
             <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
               <button id="light-ctrl-power-on" onclick="window.LightingService.setPower(true)" class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-amber-600 text-white shadow-xs transition-all cursor-pointer">ON</button>
               <button id="light-ctrl-power-off" onclick="window.LightingService.setPower(false)" class="px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-500 hover:bg-slate-200 transition-all cursor-pointer">OFF</button>
             </div>
+          </div>
+        </div>
+
+        <!-- Live ESP32 Lamp Node Readings (BH1750 + PIR Motion) -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4 p-3 bg-slate-50/90 rounded-xl border border-slate-200/80 text-center font-mono text-xs">
+          <div>
+            <span class="text-[10px] text-slate-400 uppercase block">BH1750 Sensor 1</span>
+            <strong id="light-ctrl-lux1" class="text-sm font-bold text-sky-700">-- lx</strong>
+          </div>
+          <div>
+            <span class="text-[10px] text-slate-400 uppercase block">BH1750 Sensor 2</span>
+            <strong id="light-ctrl-lux2" class="text-sm font-bold text-blue-700">-- lx</strong>
+          </div>
+          <div>
+            <span class="text-[10px] text-slate-400 uppercase block">BH1750 Sensor 3</span>
+            <strong id="light-ctrl-lux3" class="text-sm font-bold text-indigo-700">-- lx</strong>
+          </div>
+          <div>
+            <span class="text-[10px] text-slate-400 uppercase block">PIR Motion</span>
+            <strong id="light-ctrl-motion" class="text-sm font-bold text-slate-500">IDLE</strong>
           </div>
         </div>
 
@@ -262,6 +286,7 @@
             <button onclick="window.LightingService.applyPreset(30, 75)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Daylight (30/75)</button>
             <button onclick="window.LightingService.applyPreset(70, 75)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Kuliah (70/75)</button>
             <button onclick="window.LightingService.applyPreset(100, 100)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Max (100/100)</button>
+            <button onclick="window.LightingService.syncZone2ToZone1()" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 cursor-pointer" title="Samakan kecerahan Zona 2 mengikuti Zona 1">Sync Z2 = Z1</button>
           </div>
           <span id="light-ctrl-feedback" class="text-xs font-mono text-slate-500">Siap mengirim perintah manual ke Smartroom Lampu.</span>
         </div>
@@ -743,8 +768,8 @@
 <script src="assets/js/services/page-data-service.js"></script>
 <script src="assets/js/services/export-service.js?v=17"></script>
 <script src="assets/js/components/layout.js?v=17"></script>
-<script src="assets/js/core/mqtt-client.js?v=21"></script>
-<script src="assets/js/services/lighting-service.js?v=21"></script>
+<script src="assets/js/core/mqtt-client.js?v=23"></script>
+<script src="assets/js/services/lighting-service.js?v=23"></script>
 <script src="assets/js/pages/page-init.js"></script>
 
 <script>

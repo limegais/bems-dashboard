@@ -537,10 +537,9 @@
     const z1 = Math.max(0, Math.min(100, Math.round(sol.lampZ1Pct)));
     const z2 = Math.max(0, Math.min(100, Math.round(sol.lampZ2Pct)));
     if (window.SmartroomControl) {
-      const okAcOn = window.SmartroomControl.sendAcPower(true, { temperature: tInt, fan: sol.fan, mode: "COOL" });
       const okAcSet = window.SmartroomControl.sendAcSettings({ temperature: tInt, fan: sol.fan, mode: "COOL", power: true });
       const okLamp = window.SmartroomControl.sendLampBrightness(z1, z2, { source: "dashboard" });
-      ok = okAcOn && okAcSet && okLamp;
+      ok = okAcSet && okLamp;
     }
 
     const toast = document.createElement("div");

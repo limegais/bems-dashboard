@@ -789,7 +789,8 @@
     z2: 0,
     lastZ1: 70,
     lastZ2: 75,
-    userTouched: false
+    opMode: "MANUAL",
+    feedbackLockUntil: 0
   };
 
   function setLightCtrlFeedback(msg, ok = true) {
@@ -811,6 +812,17 @@
         ? "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-rose-600 text-white shadow-xs transition-all cursor-pointer"
         : "px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-500 hover:bg-slate-200 transition-all cursor-pointer";
     }
+    const btnManual = document.getElementById("light-ctrl-op-manual");
+    const btnAdaptive = document.getElementById("light-ctrl-op-adaptive");
+    if (btnManual && btnAdaptive) {
+      const isAdaptive = lightCtrlState.opMode === "ADAPTIVE";
+      btnManual.className = !isAdaptive
+        ? "px-2.5 py-1 text-[11px] font-bold rounded-lg bg-amber-700 text-white shadow-xs transition-all cursor-pointer"
+        : "px-2.5 py-1 text-[11px] font-medium rounded-lg text-slate-500 hover:bg-slate-200 transition-all cursor-pointer";
+      btnAdaptive.className = isAdaptive
+        ? "px-2.5 py-1 text-[11px] font-bold rounded-lg bg-blue-700 text-white shadow-xs transition-all cursor-pointer"
+        : "px-2.5 py-1 text-[11px] font-medium rounded-lg text-slate-500 hover:bg-slate-200 transition-all cursor-pointer";
+    }
     const s1 = document.getElementById("light-ctrl-z1-slider");
     const s2 = document.getElementById("light-ctrl-z2-slider");
     if (s1) s1.value = lightCtrlState.z1;
@@ -823,27 +835,39 @@
     const lamp = window.liveData?.smartroom?.lamp;
     const badge = document.getElementById("light-ctrl-hw-badge");
     const brokerStatus = window.liveData?.status?.broker || "connecting";
+    const apiConnected = window.liveData?.status?.smartroomApiConnected === true;
     if (!lamp || !lamp.lastSeen) {
       if (badge) {
-        badge.textContent = brokerStatus === "online"
+        badge.textContent = (brokerStatus === "online" || apiConnected)
           ? "MQTT Terhubung · Menunggu telemetri Lampu..."
           : brokerStatus === "offline"
-          ? "MQTT Terputus (cek bridge.py)"
+          ? "MQTT Terputus (cek bridge.py / server.py)"
           : "Menghubungkan MQTT...";
       }
       return;
     }
-    const b1 = parseInt(lamp.brightness1 ?? 0, 10);
-    const b2 = parseInt(lamp.brightness2 ?? 0, 10);
+    const b1 = Math.round(parseFloat(lamp.brightness1 ?? 0));
+    const b2 = Math.round(parseFloat(lamp.brightness2 ?? 0));
     if (badge) {
       badge.textContent = `Aktual: Z1 ${b1}% · Z2 ${b2}% · ${lamp.mode || "MANUAL"}`;
       badge.className = (b1 > 0 || b2 > 0)
         ? "px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-amber-50 text-amber-800 border border-amber-200"
         : "px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-100 text-slate-700 border border-slate-200";
     }
-    if (!lightCtrlState.userTouched) {
+    if (lamp.lux1 !== null && lamp.lux1 !== undefined) setEl("light-ctrl-lux1", `${parseFloat(lamp.lux1).toFixed(1)} lx`);
+    if (lamp.lux2 !== null && lamp.lux2 !== undefined) setEl("light-ctrl-lux2", `${parseFloat(lamp.lux2).toFixed(1)} lx`);
+    if (lamp.lux3 !== null && lamp.lux3 !== undefined) setEl("light-ctrl-lux3", `${parseFloat(lamp.lux3).toFixed(1)} lx`);
+    const motionEl = document.getElementById("light-ctrl-motion");
+    if (motionEl) {
+      const m = !!lamp.motion;
+      motionEl.textContent = m ? "ACTIVE" : "IDLE";
+      motionEl.className = m ? "text-sm font-bold text-emerald-700" : "text-sm font-bold text-slate-500";
+    }
+
+    if (Date.now() >= lightCtrlState.feedbackLockUntil) {
       lightCtrlState.z1 = b1;
       lightCtrlState.z2 = b2;
+      if (lamp.mode) lightCtrlState.opMode = String(lamp.mode).toUpperCase();
       if (b1 > 0) lightCtrlState.lastZ1 = b1;
       if (b2 > 0) lightCtrlState.lastZ2 = b2;
       renderLightControlUi();
@@ -861,6 +885,11 @@
       syncLightSmartroomFeedback();
       window.addEventListener("bems:mqtt-status", syncLightSmartroomFeedback);
       window.addEventListener("bems:smartroom-lamp-update", syncLightSmartroomFeedback);
+      window.addEventListener("bems:smartroom-control-error", (ev) => {
+        if (ev?.detail?.apiPath?.includes("/lamp/")) {
+          setLightCtrlFeedback(`Gagal mengirim ke MQTT: ${ev.detail.message}`, false);
+        }
+      });
       pollTimer = setInterval(fetchLiveLightingData, POLL_INTERVAL);
     },
     stop: function () {
@@ -877,8 +906,16 @@
     exportCSV: function () {
       exportLightingCSV();
     },
+    setControlMode: function (mode) {
+      const m = String(mode || "MANUAL").toUpperCase();
+      lightCtrlState.feedbackLockUntil = Date.now() + 4000;
+      lightCtrlState.opMode = m;
+      renderLightControlUi();
+      const ok = window.SmartroomControl ? !!window.SmartroomControl.setLampMode(m, { force: true }) : false;
+      setLightCtrlFeedback(ok ? `Mode kontrol Lampu diubah ke ${m}.` : "Gagal: MQTT belum terhubung ke broker.", ok);
+    },
     previewZone: function (zone, val) {
-      lightCtrlState.userTouched = true;
+      lightCtrlState.feedbackLockUntil = Date.now() + 5000;
       const pct = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
       if (zone === 1) lightCtrlState.z1 = pct;
       else lightCtrlState.z2 = pct;
@@ -886,15 +923,29 @@
     },
     setZone: function (zone, val) {
       this.previewZone(zone, val);
+      lightCtrlState.opMode = "MANUAL";
       if (lightCtrlState.z1 > 0) lightCtrlState.lastZ1 = lightCtrlState.z1;
       if (lightCtrlState.z2 > 0) lightCtrlState.lastZ2 = lightCtrlState.z2;
+      renderLightControlUi();
       const ok = window.SmartroomControl
         ? window.SmartroomControl.sendLampBrightness(lightCtrlState.z1, lightCtrlState.z2, { source: "dashboard" })
         : false;
       setLightCtrlFeedback(ok ? `Lampu Z1: ${lightCtrlState.z1}%, Z2: ${lightCtrlState.z2}% terkirim ke MQTT.` : "Gagal: MQTT belum terhubung ke broker.", ok);
     },
+    syncZone2ToZone1: function () {
+      lightCtrlState.feedbackLockUntil = Date.now() + 5000;
+      lightCtrlState.z2 = lightCtrlState.z1;
+      lightCtrlState.opMode = "MANUAL";
+      if (lightCtrlState.z2 > 0) lightCtrlState.lastZ2 = lightCtrlState.z2;
+      renderLightControlUi();
+      const ok = window.SmartroomControl
+        ? window.SmartroomControl.sendLampBrightness(lightCtrlState.z1, lightCtrlState.z2, { source: "dashboard" })
+        : false;
+      setLightCtrlFeedback(ok ? `Sync Z2 = Z1 (${lightCtrlState.z1}%) terkirim ke MQTT.` : "Gagal: MQTT belum terhubung ke broker.", ok);
+    },
     setPower: function (on) {
-      lightCtrlState.userTouched = true;
+      lightCtrlState.feedbackLockUntil = Date.now() + 5000;
+      lightCtrlState.opMode = "MANUAL";
       if (on) {
         lightCtrlState.z1 = lightCtrlState.z1 > 0 ? lightCtrlState.z1 : (lightCtrlState.lastZ1 || 70);
         lightCtrlState.z2 = lightCtrlState.z2 > 0 ? lightCtrlState.z2 : (lightCtrlState.lastZ2 || 75);
@@ -911,7 +962,8 @@
       setLightCtrlFeedback(ok ? `Lampu ${on ? "ON" : "OFF"} (${lightCtrlState.z1}% / ${lightCtrlState.z2}%) terkirim ke MQTT.` : "Gagal: MQTT belum terhubung ke broker.", ok);
     },
     applyPreset: function (z1, z2) {
-      lightCtrlState.userTouched = true;
+      lightCtrlState.feedbackLockUntil = Date.now() + 5000;
+      lightCtrlState.opMode = "MANUAL";
       lightCtrlState.z1 = z1;
       lightCtrlState.z2 = z2;
       if (z1 > 0) lightCtrlState.lastZ1 = z1;

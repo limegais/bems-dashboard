@@ -12,6 +12,7 @@ window.liveData = {
   nnzn: {},
   status: {
     broker: "connecting",
+    smartroomApiConnected: null,
     nnzn: "unknown",
     nodes: {},
   },
@@ -44,14 +45,16 @@ window.liveData = {
       ac_state: "OFF",
       ac_temp: 24,
       fan_speed: 2,
+      set_rh: 50,
       ac_mode: "MANUAL",
       ac_fan_mode: "COOL",
-      swing: true,
+      swing: false,
       turbo: false,
       econo: false,
       temperature: null,
       humidity: null,
-      lastSeen: null
+      lastSeen: null,
+      _modeSynced: false
     },
     lamp: {
       brightness1: 0,
@@ -62,7 +65,10 @@ window.liveData = {
       lux_avg: null,
       mode: "MANUAL",
       motion: false,
-      lastSeen: null
+      rssi: null,
+      uptime: null,
+      lastSeen: null,
+      _modeSynced: false
     },
     relays: {
       ac: null,
@@ -564,9 +570,17 @@ class MqttManager {
           ac.online = obj.status === "online";
           if (obj.ip) ac.ip = obj.ip;
         } else if (topic === "smartroom/ac/mode") {
-          if (obj.mode) ac.ac_mode = String(obj.mode).toUpperCase();
+          if (obj.mode) {
+            ac.ac_mode = String(obj.mode).toUpperCase();
+            ac._modeSynced = true;
+          }
         } else {
           Object.assign(ac, obj);
+          if (obj.ac_mode) {
+            ac.ac_mode = String(obj.ac_mode).toUpperCase();
+            ac._modeSynced = true;
+          }
+          if (obj.ac_fan_mode) ac.ac_fan_mode = String(obj.ac_fan_mode).toUpperCase();
           ac.online = true;
         }
         ac.lastSeen = Date.now();
@@ -582,9 +596,16 @@ class MqttManager {
         const obj = JSON.parse(payload);
         const lamp = window.liveData.smartroom.lamp;
         if (topic === "smartroom/lamp/mode") {
-          if (obj.mode) lamp.mode = String(obj.mode).toUpperCase();
+          if (obj.mode) {
+            lamp.mode = String(obj.mode).toUpperCase();
+            lamp._modeSynced = true;
+          }
         } else {
           Object.assign(lamp, obj);
+          if (obj.mode) {
+            lamp.mode = String(obj.mode).toUpperCase();
+            lamp._modeSynced = true;
+          }
         }
         lamp.lastSeen = Date.now();
         window.dispatchEvent(new CustomEvent("bems:smartroom-lamp-update", { detail: { topic, data: lamp } }));
@@ -656,8 +677,11 @@ class MqttManager {
   }
 }
 
-// ─── Smartroom Actuator Control Helper (AC & Lampu Manual Control) ──────────
+// ─── Smartroom Actuator Control Helper (AC & Lampu — Exact Smartroom Parity) ──
 window.SmartroomControl = {
+  _apiSyncTimer: null,
+  _lastApiStateTs: 0,
+
   fanToNumber(fan) {
     if (typeof fan === "number" && !isNaN(fan)) return Math.max(1, Math.min(4, Math.round(fan)));
     const s = String(fan || "").toLowerCase();
@@ -675,87 +699,282 @@ window.SmartroomControl = {
     if (num === 4) return "auto";
     return "med";
   },
-  isConnected() {
+  isWsConnected() {
     return !!(window.mqttManager && window.mqttManager.isConnected);
   },
-  setAcMode(mode = "MANUAL") {
-    if (!window.mqttManager) return false;
-    return window.mqttManager.publish("smartroom/ac/mode", { mode: String(mode).toUpperCase() });
+  isApiConnected() {
+    return window.liveData?.status?.smartroomApiConnected === true;
+  },
+  isConnected() {
+    return this.isWsConnected() || this.isApiConnected();
+  },
+  _canUseHttpApi() {
+    return typeof window !== "undefined" &&
+      window.location &&
+      (window.location.protocol === "http:" || window.location.protocol === "https:") &&
+      window.liveData?.status?.smartroomApiConnected !== false;
+  },
+  async _postApi(apiPath, payload) {
+    try {
+      const res = await fetch(apiPath, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (res.status === 404 || res.status === 405) {
+        window.liveData.status.smartroomApiConnected = false;
+        return false;
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.status === "error") {
+        window.dispatchEvent(new CustomEvent("bems:smartroom-control-error", {
+          detail: { apiPath, message: data.message || `HTTP ${res.status}` }
+        }));
+        return false;
+      }
+      window.liveData.status.smartroomApiConnected = true;
+      if (data.ac) {
+        Object.assign(window.liveData.smartroom.ac, data.ac);
+        window.dispatchEvent(new CustomEvent("bems:smartroom-ac-update", {
+          detail: { topic: "api/ac/control", data: window.liveData.smartroom.ac }
+        }));
+      }
+      if (data.lamp) {
+        Object.assign(window.liveData.smartroom.lamp, data.lamp);
+        window.dispatchEvent(new CustomEvent("bems:smartroom-lamp-update", {
+          detail: { topic: "api/lamp/control", data: window.liveData.smartroom.lamp }
+        }));
+      }
+      return true;
+    } catch (e) {
+      console.warn(`[SmartroomControl] HTTP API error (${apiPath}):`, e);
+      return false;
+    }
+  },
+  _send(topic, payloadObj, apiPath, preModePromise = null) {
+    if (this.isWsConnected()) {
+      return window.mqttManager.publish(topic, payloadObj, { qos: 1, retain: false });
+    }
+    if (this._canUseHttpApi()) {
+      const run = () => this._postApi(apiPath, payloadObj);
+      if (preModePromise && typeof preModePromise.then === "function") {
+        preModePromise.then(run);
+      } else {
+        run();
+      }
+      return true;
+    }
+    return false;
+  },
+  async syncFromBackendApi() {
+    if (typeof window === "undefined" || !window.location || !window.location.protocol.startsWith("http")) return;
+    if (window.liveData?.status?.smartroomApiConnected === false) return;
+    try {
+      const res = await fetch("/api/smartroom/state", { cache: "no-store" });
+      if (res.status === 404 || res.status === 405) {
+        window.liveData.status.smartroomApiConnected = false;
+        return;
+      }
+      if (!res.ok) return;
+      const data = await res.json();
+      const wasApi = window.liveData.status.smartroomApiConnected;
+      window.liveData.status.smartroomApiConnected = !!data.mqtt_connected;
+      if (wasApi !== window.liveData.status.smartroomApiConnected) {
+        window.dispatchEvent(new CustomEvent("bems:mqtt-status", { detail: { broker: window.liveData.status.broker, api: window.liveData.status.smartroomApiConnected } }));
+      }
+      const sr = data.smartroom;
+      if (!sr || this.isWsConnected()) return;
+      if (sr.ac && sr.ac.lastSeen) {
+        Object.assign(window.liveData.smartroom.ac, sr.ac);
+        window.dispatchEvent(new CustomEvent("bems:smartroom-ac-update", { detail: { topic: "api/smartroom/state", data: window.liveData.smartroom.ac } }));
+      }
+      if (sr.lamp && sr.lamp.lastSeen) {
+        Object.assign(window.liveData.smartroom.lamp, sr.lamp);
+        window.dispatchEvent(new CustomEvent("bems:smartroom-lamp-update", { detail: { topic: "api/smartroom/state", data: window.liveData.smartroom.lamp } }));
+      }
+      if (sr.camera && sr.camera.lastSeen && window.liveData.camera) {
+        Object.assign(window.liveData.camera, sr.camera);
+      }
+      if (sr.relays) {
+        Object.assign(window.liveData.smartroom.relays, sr.relays);
+      }
+    } catch (e) {
+      // Backend server.py might not be running (e.g. static npx serve)
+    }
+  },
+  startBackendSync() {
+    if (this._apiSyncTimer) return;
+    this.syncFromBackendApi();
+    this._apiSyncTimer = setInterval(() => {
+      if (!this.isWsConnected()) this.syncFromBackendApi();
+    }, 3500);
+  },
+
+  setAcMode(mode = "MANUAL", opts = {}) {
+    const m = String(mode || "MANUAL").toUpperCase();
+    const ac = window.liveData.smartroom.ac;
+    if (!opts.force && ac._modeSynced && ac.ac_mode === m) {
+      return Promise.resolve(true);
+    }
+    ac.ac_mode = m;
+    ac._modeSynced = true;
+    window.dispatchEvent(new CustomEvent("bems:smartroom-ac-update", { detail: { topic: "smartroom/ac/mode", data: ac } }));
+    if (this.isWsConnected()) {
+      const ok = window.mqttManager.publish("smartroom/ac/mode", { mode: m }, { qos: 1, retain: false });
+      return ok ? Promise.resolve(true) : false;
+    }
+    if (this._canUseHttpApi()) {
+      return this._postApi("/api/ac/mode", { mode: m });
+    }
+    return false;
+  },
+  _ensureAcManual(opts = {}) {
+    if (opts.ensureManual === false) return null;
+    const ac = window.liveData.smartroom.ac;
+    if (ac._modeSynced && ac.ac_mode === "MANUAL") return null;
+    return this.setAcMode("MANUAL");
+  },
+  _buildAcSnapshot(opts = {}) {
+    const ac = window.liveData.smartroom.ac;
+    const temp = Math.max(16, Math.min(30, Math.round(parseFloat(opts.temperature ?? ac.ac_temp ?? 24))));
+    const fan = this.fanToNumber(opts.fan ?? opts.fan_speed ?? ac.fan_speed ?? 2);
+    const setRh = Math.max(30, Math.min(80, Math.round(parseFloat(opts.set_rh ?? ac.set_rh ?? 50))));
+    const mode = String(opts.mode ?? ac.ac_fan_mode ?? "COOL").toUpperCase();
+    const isOn = opts.power !== undefined ? !!opts.power : (ac.ac_state === "ON");
+    return { temp, fan, setRh, mode, isOn, stateStr: isOn ? "ON" : "OFF" };
   },
   sendAcPower(on, opts = {}) {
-    if (!window.mqttManager) return false;
     const ac = window.liveData.smartroom.ac;
-    const temp = Math.max(16, Math.min(30, Math.round(parseFloat(opts.temperature ?? ac.ac_temp ?? 24))));
-    const fan = this.fanToNumber(opts.fan ?? ac.fan_speed ?? 2);
-    const mode = String(opts.mode ?? ac.ac_fan_mode ?? "COOL").toUpperCase();
-    const stateStr = on ? "ON" : "OFF";
+    const snap = this._buildAcSnapshot({ ...opts, power: !!on });
     const cmd = on ? "POWER_ON" : "POWER_OFF";
-    if (opts.ensureManual !== false) this.setAcMode("MANUAL");
-    return window.mqttManager.publish("smartroom/ac/control", {
+    const preMode = this._ensureAcManual(opts);
+    const payload = {
       command: cmd,
       action: cmd,
-      temperature: temp,
-      fan_speed: fan,
-      set_rh: 50,
-      mode: mode,
-      ac_state: stateStr,
-      power: stateStr
-    });
+      temperature: snap.temp,
+      fan_speed: snap.fan,
+      set_rh: snap.setRh,
+      mode: snap.mode,
+      ac_state: snap.stateStr,
+      power: snap.stateStr,
+      source: opts.source || "dashboard"
+    };
+    ac.ac_state = snap.stateStr;
+    ac.ac_temp = snap.temp;
+    ac.fan_speed = snap.fan;
+    ac.set_rh = snap.setRh;
+    ac.ac_fan_mode = snap.mode;
+    ac.lastSeen = Date.now();
+    window.dispatchEvent(new CustomEvent("bems:smartroom-ac-update", { detail: { topic: "smartroom/ac/control", data: ac } }));
+    return !!this._send("smartroom/ac/control", payload, "/api/ac/control", preMode);
   },
   sendAcSettings(opts = {}) {
-    if (!window.mqttManager) return false;
+    // esp.cpp forces acState=true on SET, so route power===false to POWER_OFF
+    if (opts.power === false) {
+      return this.sendAcPower(false, opts);
+    }
     const ac = window.liveData.smartroom.ac;
-    const temp = Math.max(16, Math.min(30, Math.round(parseFloat(opts.temperature ?? ac.ac_temp ?? 24))));
-    const fan = this.fanToNumber(opts.fan ?? ac.fan_speed ?? 2);
-    const mode = String(opts.mode ?? ac.ac_fan_mode ?? "COOL").toUpperCase();
-    const isOn = opts.power !== undefined ? !!opts.power : (ac.ac_state === "ON");
-    const stateStr = isOn ? "ON" : "OFF";
-    if (opts.ensureManual !== false) this.setAcMode("MANUAL");
-    return window.mqttManager.publish("smartroom/ac/control", {
+    const snap = this._buildAcSnapshot({ ...opts, power: true });
+    const preMode = this._ensureAcManual(opts);
+    const payload = {
       command: "SET",
-      temperature: temp,
-      set_rh: 50,
-      fan_speed: fan,
-      mode: mode,
       action: "SET",
-      ac_state: stateStr,
-      power: stateStr
-    });
+      temperature: snap.temp,
+      set_rh: snap.setRh,
+      fan_speed: snap.fan,
+      mode: snap.mode,
+      ac_state: "ON",
+      power: "ON",
+      source: opts.source || "dashboard"
+    };
+    ac.ac_state = "ON";
+    ac.ac_temp = snap.temp;
+    ac.fan_speed = snap.fan;
+    ac.set_rh = snap.setRh;
+    ac.ac_fan_mode = snap.mode;
+    ac.lastSeen = Date.now();
+    window.dispatchEvent(new CustomEvent("bems:smartroom-ac-update", { detail: { topic: "smartroom/ac/control", data: ac } }));
+    return !!this._send("smartroom/ac/control", payload, "/api/ac/control", preMode);
   },
   sendAcAction(actionCmd, opts = {}) {
-    if (!window.mqttManager) return false;
+    const cmd = String(actionCmd || "").toUpperCase();
     const ac = window.liveData.smartroom.ac;
-    const temp = Math.max(16, Math.min(30, Math.round(parseFloat(opts.temperature ?? ac.ac_temp ?? 24))));
-    const fan = this.fanToNumber(opts.fan ?? ac.fan_speed ?? 2);
-    const mode = String(opts.mode ?? ac.ac_fan_mode ?? "COOL").toUpperCase();
-    const isOn = opts.power !== undefined ? !!opts.power : (ac.ac_state === "ON");
-    const stateStr = isOn ? "ON" : "OFF";
-    if (opts.ensureManual !== false) this.setAcMode("MANUAL");
-    return window.mqttManager.publish("smartroom/ac/control", {
-      command: actionCmd,
-      action: actionCmd,
-      temperature: temp,
-      fan_speed: fan,
-      set_rh: 50,
-      mode: mode,
-      ac_state: stateStr,
-      power: stateStr
-    });
+    const snap = this._buildAcSnapshot(opts);
+    let nextTemp = snap.temp;
+    let nextMode = snap.mode;
+    let nextState = "ON";
+    if (cmd === "POWER_OFF") nextState = "OFF";
+    else if (cmd === "TEMP_UP") nextTemp = Math.min(30, nextTemp + 1);
+    else if (cmd === "TEMP_DOWN") nextTemp = Math.max(16, nextTemp - 1);
+    else if (cmd === "MODE_COOL") nextMode = "COOL";
+    else if (cmd === "MODE_HEAT") nextMode = "HEAT";
+    else if (cmd === "MODE_DRY") nextMode = "DRY";
+    else if (cmd === "MODE_FAN") nextMode = "FAN";
+    else if (cmd === "MODE_AUTO") nextMode = "AUTO";
+    else if (cmd === "SWING_TOGGLE") ac.swing = !ac.swing;
+    else if (cmd === "TURBO") { ac.turbo = !ac.turbo; ac.econo = false; }
+    else if (cmd === "ECONO") { ac.econo = !ac.econo; ac.turbo = false; }
+
+    const preMode = this._ensureAcManual(opts);
+    const payload = {
+      command: cmd,
+      action: cmd,
+      temperature: nextTemp,
+      fan_speed: snap.fan,
+      set_rh: snap.setRh,
+      mode: nextMode,
+      ac_state: nextState,
+      power: nextState,
+      source: opts.source || "dashboard"
+    };
+    ac.ac_state = nextState;
+    ac.ac_temp = nextTemp;
+    ac.fan_speed = snap.fan;
+    ac.set_rh = snap.setRh;
+    ac.ac_fan_mode = nextMode;
+    ac.lastSeen = Date.now();
+    window.dispatchEvent(new CustomEvent("bems:smartroom-ac-update", { detail: { topic: "smartroom/ac/control", data: ac } }));
+    return !!this._send("smartroom/ac/control", payload, "/api/ac/control", preMode);
   },
-  setLampMode(mode = "MANUAL") {
-    if (!window.mqttManager) return false;
-    return window.mqttManager.publish("smartroom/lamp/mode", { mode: String(mode).toUpperCase() });
+  setLampMode(mode = "MANUAL", opts = {}) {
+    const m = String(mode || "MANUAL").toUpperCase();
+    const lamp = window.liveData.smartroom.lamp;
+    if (!opts.force && lamp._modeSynced && lamp.mode === m) {
+      return Promise.resolve(true);
+    }
+    lamp.mode = m;
+    lamp._modeSynced = true;
+    window.dispatchEvent(new CustomEvent("bems:smartroom-lamp-update", { detail: { topic: "smartroom/lamp/mode", data: lamp } }));
+    if (this.isWsConnected()) {
+      const ok = window.mqttManager.publish("smartroom/lamp/mode", { mode: m }, { qos: 1, retain: false });
+      return ok ? Promise.resolve(true) : false;
+    }
+    if (this._canUseHttpApi()) {
+      return this._postApi("/api/lamp/mode", { mode: m });
+    }
+    return false;
+  },
+  _ensureLampManual(opts = {}) {
+    if (opts.ensureManual === false) return null;
+    const lamp = window.liveData.smartroom.lamp;
+    if (lamp._modeSynced && lamp.mode === "MANUAL") return null;
+    return this.setLampMode("MANUAL");
   },
   sendLampBrightness(b1, b2, opts = {}) {
-    if (!window.mqttManager) return false;
+    const lamp = window.liveData.smartroom.lamp;
     const v1 = Math.max(0, Math.min(100, Math.round(parseFloat(b1) || 0)));
     const v2 = Math.max(0, Math.min(100, Math.round(parseFloat(b2) || 0)));
-    if (opts.ensureManual !== false) this.setLampMode("MANUAL");
-    return window.mqttManager.publish("smartroom/lamp/control", {
+    const preMode = this._ensureLampManual(opts);
+    const payload = {
       brightness1: v1,
       brightness2: v2,
       source: opts.source || "dashboard"
-    });
+    };
+    lamp.brightness1 = v1;
+    lamp.brightness2 = v2;
+    lamp.lastSeen = Date.now();
+    window.dispatchEvent(new CustomEvent("bems:smartroom-lamp-update", { detail: { topic: "smartroom/lamp/control", data: lamp } }));
+    return !!this._send("smartroom/lamp/control", payload, "/api/lamp/control", preMode);
   }
 };
 
@@ -764,4 +983,5 @@ document.addEventListener("DOMContentLoaded", () => {
   window.mqttManager = new MqttManager();
   window.MqttClient = window.mqttManager;
   window.mqttManager.connect();
+  window.SmartroomControl.startBackendSync();
 });

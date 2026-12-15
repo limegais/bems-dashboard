@@ -25,7 +25,9 @@ import json
 import socket
 import urllib.request
 import urllib.parse
+import time
 from datetime import datetime, timezone, timedelta
+import threading
 import http.server
 import socketserver
 
@@ -36,6 +38,13 @@ try:
     HAS_PSYCOPG2 = True
 except ImportError:
     HAS_PSYCOPG2 = False
+
+# Try importing paho-mqtt for Smartroom direct TCP MQTT control (mirrors smartroom/dashboard/app.py)
+try:
+    import paho.mqtt.client as paho_mqtt
+    HAS_PAHO_MQTT = True
+except ImportError:
+    HAS_PAHO_MQTT = False
 
 PORT = int(os.getenv("PORT", 3001))
 DIRECTORY = os.path.dirname(os.path.abspath(__file__))
@@ -58,6 +67,333 @@ CAMERA_BACKENDS = [
     "http://127.0.0.1:5000"
 ]
 CAMERA_TOKEN = os.getenv("CAMERA_TOKEN", "bems2026")
+
+# ── Smartroom MQTT Direct Controller (mirrors smartroom/dashboard/app.py) ─────
+MQTT_HOST = os.getenv("MQTT_HOST", "128.199.206.166")
+MQTT_PORT = int(os.getenv("MQTT_PORT", "1883"))
+SMARTROOM_MQTT_USER = os.getenv("SMARTROOM_MQTT_USER", os.getenv("MQTT_USER", "labiot"))
+SMARTROOM_MQTT_PASS = os.getenv("SMARTROOM_MQTT_PASS", os.getenv("MQTT_PASS", "iotlabftuns2023"))
+
+
+class SmartroomMqttBridge:
+    """Persistent TCP MQTT client for Smartroom AC & Lamp control + live state cache."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.client = None
+        self.connected = False
+        self.state = {
+            "ac": {
+                "online": False,
+                "ip": None,
+                "ac_state": "OFF",
+                "ac_temp": 24,
+                "fan_speed": 2,
+                "set_rh": 50,
+                "ac_mode": "MANUAL",
+                "ac_fan_mode": "COOL",
+                "swing": False,
+                "turbo": False,
+                "econo": False,
+                "temperature": None,
+                "humidity": None,
+                "lastSeen": None,
+            },
+            "lamp": {
+                "brightness1": 0,
+                "brightness2": 0,
+                "lux1": None,
+                "lux2": None,
+                "lux3": None,
+                "lux_avg": None,
+                "mode": "MANUAL",
+                "motion": False,
+                "rssi": None,
+                "uptime": None,
+                "lastSeen": None,
+            },
+            "camera": {
+                "person_detected": False,
+                "person_count": 0,
+                "confidence": 0,
+                "lastSeen": None,
+            },
+            "relays": {"ac": None, "lp": None, "pp": None},
+        }
+
+    def start(self):
+        if not HAS_PAHO_MQTT:
+            sys.stderr.write("[BEMS-Smartroom] paho-mqtt not installed; HTTP->MQTT fallback disabled.\n")
+            return
+        try:
+            if hasattr(paho_mqtt, "CallbackAPIVersion"):
+                self.client = paho_mqtt.Client(
+                    paho_mqtt.CallbackAPIVersion.VERSION2,
+                    client_id=f"bems_web_smartroom_{os.getpid()}"
+                )
+            else:
+                self.client = paho_mqtt.Client(client_id=f"bems_web_smartroom_{os.getpid()}")
+            if SMARTROOM_MQTT_USER:
+                self.client.username_pw_set(SMARTROOM_MQTT_USER, SMARTROOM_MQTT_PASS)
+            self.client.reconnect_delay_set(min_delay=1, max_delay=15)
+            self.client.on_connect = self._on_connect
+            self.client.on_disconnect = self._on_disconnect
+            self.client.on_message = self._on_message
+            self.client.connect_async(MQTT_HOST, MQTT_PORT, 60)
+            self.client.loop_start()
+        except Exception as e:
+            sys.stderr.write(f"[BEMS-Smartroom] MQTT start error: {e}\n")
+
+    def _on_connect(self, client, userdata, flags, rc, properties=None):
+        ok = (not rc.is_failure) if hasattr(rc, "is_failure") else (int(rc) == 0)
+        self.connected = bool(ok)
+        if self.connected:
+            client.subscribe("smartroom/#", qos=1)
+            client.subscribe("neo-sbms/switch/+/state", qos=0)
+            sys.stdout.write(f"[BEMS-Smartroom] Connected to MQTT {MQTT_HOST}:{MQTT_PORT}\n")
+            sys.stdout.flush()
+
+    def _on_disconnect(self, client, userdata, *args):
+        self.connected = False
+
+    def _on_message(self, client, userdata, msg):
+        topic = msg.topic
+        raw = msg.payload.decode("utf-8", errors="replace").strip()
+        now_ms = int(time.time() * 1000)
+
+        if topic.startswith("neo-sbms/switch/"):
+            with self.lock:
+                if "relay_ac" in topic:
+                    self.state["relays"]["ac"] = raw.upper()
+                elif "relay_lp" in topic:
+                    self.state["relays"]["lp"] = raw.upper()
+                elif "relay_pp" in topic:
+                    self.state["relays"]["pp"] = raw.upper()
+            return
+
+        try:
+            obj = json.loads(raw)
+        except Exception:
+            return
+        if not isinstance(obj, dict):
+            return
+
+        with self.lock:
+            if topic == "smartroom/ac/connection":
+                self.state["ac"]["online"] = obj.get("status") == "online"
+                if obj.get("ip"):
+                    self.state["ac"]["ip"] = obj["ip"]
+                self.state["ac"]["lastSeen"] = now_ms
+            elif topic == "smartroom/ac/mode":
+                if obj.get("mode"):
+                    self.state["ac"]["ac_mode"] = str(obj["mode"]).upper()
+                self.state["ac"]["lastSeen"] = now_ms
+            elif topic in ("smartroom/ac/status", "smartroom/ac/sensors"):
+                self.state["ac"].update(obj)
+                self.state["ac"]["online"] = True
+                self.state["ac"]["lastSeen"] = now_ms
+            elif topic == "smartroom/lamp/mode":
+                if obj.get("mode"):
+                    self.state["lamp"]["mode"] = str(obj["mode"]).upper()
+                self.state["lamp"]["lastSeen"] = now_ms
+            elif topic == "smartroom/lamp/sensors":
+                self.state["lamp"].update(obj)
+                self.state["lamp"]["lastSeen"] = now_ms
+            elif topic.startswith("smartroom/camera/"):
+                self.state["camera"].update(obj)
+                self.state["camera"]["lastSeen"] = now_ms
+
+    def publish_json(self, topic, payload_dict, qos=1, retain=False):
+        if not self.client or not self.connected:
+            return False, "MQTT broker not connected"
+        try:
+            res = self.client.publish(topic, json.dumps(payload_dict), qos=qos, retain=retain)
+            if res.rc != 0:
+                return False, f"MQTT publish failed rc={res.rc}"
+            return True, None
+        except Exception as e:
+            return False, str(e)
+
+    def get_snapshot(self):
+        with self.lock:
+            return {
+                "mqtt_connected": self.connected,
+                "broker": f"{MQTT_HOST}:{MQTT_PORT}",
+                "smartroom": json.loads(json.dumps(self.state)),
+            }
+
+    def control_ac(self, data):
+        command = str(data.get("command", data.get("action", "")) or "").strip().upper()
+        with self.lock:
+            ac = self.state["ac"]
+            current_temp = int(round(float(ac.get("ac_temp", 24) or 24)))
+            current_fan = int(ac.get("fan_speed", 2) or 2)
+            current_rh = int(ac.get("set_rh", 50) or 50)
+            current_mode = str(ac.get("ac_fan_mode", "COOL") or "COOL").upper()
+            current_state = str(ac.get("ac_state", "OFF") or "OFF").upper()
+
+        def _clamp_int(val, lo, hi, fallback):
+            try:
+                return max(lo, min(hi, int(round(float(val)))))
+            except Exception:
+                return fallback
+
+        payload = {
+            "command": command or "SET",
+            "action": command or "SET",
+            "temperature": _clamp_int(data.get("temperature", current_temp), 16, 30, current_temp),
+            "fan_speed": _clamp_int(data.get("fan_speed", current_fan), 1, 4, current_fan),
+            "set_rh": _clamp_int(data.get("set_rh", current_rh), 30, 80, current_rh),
+            "mode": str(data.get("mode", current_mode) or current_mode).upper(),
+            "ac_state": str(data.get("ac_state", current_state) or current_state).upper(),
+        }
+        if "power" in data:
+            p = data["power"]
+            if isinstance(p, bool):
+                payload["ac_state"] = "ON" if p else "OFF"
+            else:
+                payload["ac_state"] = str(p).upper()
+        payload["power"] = payload["ac_state"]
+        if data.get("source"):
+            payload["source"] = str(data["source"])
+
+        mode_map = {
+            "MODE_COOL": "COOL",
+            "MODE_HEAT": "HEAT",
+            "MODE_DRY": "DRY",
+            "MODE_FAN": "FAN",
+            "MODE_AUTO": "AUTO",
+        }
+
+        with self.lock:
+            ac = self.state["ac"]
+            if command in ("POWER_ON", "ON", "TURN_ON"):
+                payload["command"] = "POWER_ON"
+                payload["action"] = "POWER_ON"
+                payload["ac_state"] = "ON"
+                payload["power"] = "ON"
+            elif command in ("POWER_OFF", "OFF", "TURN_OFF"):
+                payload["command"] = "POWER_OFF"
+                payload["action"] = "POWER_OFF"
+                payload["ac_state"] = "OFF"
+                payload["power"] = "OFF"
+            elif command == "TEMP_UP":
+                payload["temperature"] = min(30, current_temp + 1)
+                payload["ac_state"] = "ON"
+                payload["power"] = "ON"
+            elif command == "TEMP_DOWN":
+                payload["temperature"] = max(16, current_temp - 1)
+                payload["ac_state"] = "ON"
+                payload["power"] = "ON"
+            elif command in mode_map:
+                payload["mode"] = mode_map[command]
+                payload["ac_state"] = "ON"
+                payload["power"] = "ON"
+            elif command == "SWING_TOGGLE":
+                ac["swing"] = not bool(ac.get("swing", False))
+                payload["ac_state"] = "ON"
+                payload["power"] = "ON"
+            elif command == "TURBO":
+                ac["turbo"] = not bool(ac.get("turbo", False))
+                ac["econo"] = False
+                payload["ac_state"] = "ON"
+                payload["power"] = "ON"
+            elif command == "ECONO":
+                ac["econo"] = not bool(ac.get("econo", False))
+                ac["turbo"] = False
+                payload["ac_state"] = "ON"
+                payload["power"] = "ON"
+            elif command in ("SET", "SET_TEMP", "SET_TEMPERATURE", ""):
+                # esp.cpp forces acState=true on SET, so translate OFF to POWER_OFF
+                if payload["ac_state"] == "OFF":
+                    payload["command"] = "POWER_OFF"
+                    payload["action"] = "POWER_OFF"
+                else:
+                    payload["command"] = "SET"
+                    payload["action"] = "SET"
+                    payload["ac_state"] = "ON"
+                    payload["power"] = "ON"
+
+        ok, err = self.publish_json("smartroom/ac/control", payload, qos=1)
+        if not ok:
+            return False, {"status": "error", "message": err}
+
+        with self.lock:
+            ac = self.state["ac"]
+            ac["ac_temp"] = payload["temperature"]
+            ac["fan_speed"] = payload["fan_speed"]
+            ac["set_rh"] = payload["set_rh"]
+            ac["ac_state"] = payload["ac_state"]
+            ac["ac_fan_mode"] = payload["mode"]
+            ac["lastSeen"] = int(time.time() * 1000)
+            ac_copy = dict(ac)
+
+        return True, {
+            "status": "success",
+            "message": f"AC command sent: {payload['command']}",
+            "ac": ac_copy,
+            "payload": payload,
+        }
+
+    def set_ac_mode(self, mode):
+        mode_norm = str(mode or "MANUAL").strip().upper()
+        if mode_norm not in ("MANUAL", "ADAPTIVE"):
+            mode_norm = "MANUAL"
+        ok, err = self.publish_json("smartroom/ac/mode", {"mode": mode_norm}, qos=1)
+        if not ok:
+            return False, {"status": "error", "message": err}
+        with self.lock:
+            self.state["ac"]["ac_mode"] = mode_norm
+            self.state["ac"]["lastSeen"] = int(time.time() * 1000)
+        return True, {"status": "success", "mode": mode_norm}
+
+    def control_lamp(self, data):
+        def _clamp_pct(v):
+            try:
+                return max(0, min(100, int(round(float(v)))))
+            except Exception:
+                return 0
+
+        if "brightness1" in data:
+            b1 = _clamp_pct(data.get("brightness1", 0))
+            b2 = _clamp_pct(data.get("brightness2", b1))
+        elif "brightness" in data:
+            b1 = _clamp_pct(data.get("brightness", 0))
+            b2 = b1
+        else:
+            with self.lock:
+                b1 = _clamp_pct(self.state["lamp"].get("brightness1", 0))
+                b2 = _clamp_pct(self.state["lamp"].get("brightness2", 0))
+
+        payload = {
+            "brightness1": b1,
+            "brightness2": b2,
+            "source": str(data.get("source") or "dashboard"),
+        }
+        ok, err = self.publish_json("smartroom/lamp/control", payload, qos=1)
+        if not ok:
+            return False, {"status": "error", "message": err}
+        with self.lock:
+            self.state["lamp"]["brightness1"] = b1
+            self.state["lamp"]["brightness2"] = b2
+            self.state["lamp"]["lastSeen"] = int(time.time() * 1000)
+            lamp_copy = dict(self.state["lamp"])
+        return True, {"status": "success", "message": "Lamp command sent", "lamp": lamp_copy, "payload": payload}
+
+    def set_lamp_mode(self, mode):
+        mode_norm = str(mode or "MANUAL").strip().upper()
+        if mode_norm not in ("MANUAL", "ADAPTIVE"):
+            mode_norm = "MANUAL"
+        ok, err = self.publish_json("smartroom/lamp/mode", {"mode": mode_norm}, qos=1)
+        if not ok:
+            return False, {"status": "error", "message": err}
+        with self.lock:
+            self.state["lamp"]["mode"] = mode_norm
+            self.state["lamp"]["lastSeen"] = int(time.time() * 1000)
+        return True, {"status": "success", "mode": mode_norm}
+
+
+smartroom_bridge = SmartroomMqttBridge()
 
 
 def get_pg_connection():
@@ -232,6 +568,11 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
             self.handle_export_integrated_csv(query)
             return
 
+        # ── API Smartroom Live State (MQTT Cache) ────────────────────────────
+        if path in ["/api/smartroom/state", "/api/smartroom/data"]:
+            self.send_json_response(200, smartroom_bridge.get_snapshot())
+            return
+
         # ── API Multi-Objective Optimization (MOGA & MOPSO) ───────────────────
         if path == "/api/optimize":
             self.handle_api_optimize(query)
@@ -240,19 +581,52 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
         # Default static file handler
         super().do_GET()
 
+    def send_json_response(self, status_code, payload):
+        resp_bytes = json.dumps(payload).encode("utf-8")
+        self.send_response(status_code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_cors_headers()
+        self.send_header("Content-Length", str(len(resp_bytes)))
+        self.end_headers()
+        self.wfile.write(resp_bytes)
+
+    def _read_json_body(self):
+        content_length = int(self.headers.get("Content-Length", 0))
+        body = self.rfile.read(content_length) if content_length > 0 else b"{}"
+        try:
+            data = json.loads(body.decode("utf-8"))
+            return data if isinstance(data, dict) else {}
+        except Exception:
+            return {}
+
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         if path == "/api/camera/toggle":
             self.handle_camera_toggle(is_post=True)
             return
+        if path == "/api/ac/control":
+            data = self._read_json_body()
+            ok, res = smartroom_bridge.control_ac(data)
+            self.send_json_response(200 if ok else 503, res)
+            return
+        if path == "/api/ac/mode":
+            data = self._read_json_body()
+            ok, res = smartroom_bridge.set_ac_mode(data.get("mode", "MANUAL"))
+            self.send_json_response(200 if ok else 503, res)
+            return
+        if path == "/api/lamp/control":
+            data = self._read_json_body()
+            ok, res = smartroom_bridge.control_lamp(data)
+            self.send_json_response(200 if ok else 503, res)
+            return
+        if path == "/api/lamp/mode":
+            data = self._read_json_body()
+            ok, res = smartroom_bridge.set_lamp_mode(data.get("mode", "MANUAL"))
+            self.send_json_response(200 if ok else 503, res)
+            return
         if path == "/api/optimize":
-            content_length = int(self.headers.get("Content-Length", 0))
-            body = self.rfile.read(content_length) if content_length > 0 else b"{}"
-            try:
-                data = json.loads(body.decode("utf-8"))
-            except Exception:
-                data = {}
+            data = self._read_json_body()
             self.handle_api_optimize_post(data)
             return
         self.send_error(404, "Not Found")
@@ -336,6 +710,10 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
             "camera_proxy": {
                 "active": True,
                 "backends": CAMERA_BACKENDS
+            },
+            "smartroom_mqtt": {
+                "connected": smartroom_bridge.connected,
+                "broker": f"{MQTT_HOST}:{MQTT_PORT}"
             },
             "databases": {
                 "postgresql": {
@@ -997,6 +1375,7 @@ class ThreadingBemsServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
 
 
 def main():
+    smartroom_bridge.start()
     with ThreadingBemsServer(("0.0.0.0", PORT), BemsRequestHandler) as httpd:
         print(f"[BEMS-Web] Server aktif di http://0.0.0.0:{PORT} (Threading Mode)")
         print(f"[BEMS-Web] CSV Export Engine: Semicolon (;) Delimiter + CRLF + UTF-8 BOM Active")

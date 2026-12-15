@@ -173,6 +173,10 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <span id="ac-ctrl-hw-badge" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-100 text-slate-600 border border-slate-200">Status AC: Menunggu MQTT...</span>
+            <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" title="Mode Kontrol Smartroom AC">
+              <button id="ac-ctrl-op-manual" onclick="window.AcService.setControlMode('MANUAL')" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-teal-800 text-white shadow-xs transition-all cursor-pointer">MANUAL</button>
+              <button id="ac-ctrl-op-adaptive" onclick="window.AcService.setControlMode('ADAPTIVE')" class="px-2.5 py-1 text-[11px] font-medium rounded-lg text-slate-500 hover:bg-slate-200 transition-all cursor-pointer">ADAPTIVE</button>
+            </div>
             <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
               <button id="ac-ctrl-power-on" onclick="window.AcService.setPower(true)" class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white shadow-xs transition-all cursor-pointer">ON</button>
               <button id="ac-ctrl-power-off" onclick="window.AcService.setPower(false)" class="px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-500 hover:bg-slate-200 transition-all cursor-pointer">OFF</button>
@@ -207,18 +211,20 @@
             </div>
           </div>
 
-          <!-- AC Mode & Swing/Turbo -->
+          <!-- AC Mode & Swing/Turbo/Econo -->
           <div class="lg:col-span-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-2">
             <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block font-mono">Mode AC &amp; Fitur</span>
-            <div class="grid grid-cols-4 gap-1.5">
-              <button onclick="window.AcService.setMode('cool')" data-ac-mode="cool" class="ac-ctrl-mode-btn px-2 py-1 text-xs font-bold rounded-lg bg-teal-800 text-white shadow-xs cursor-pointer">Cool</button>
-              <button onclick="window.AcService.setMode('dry')" data-ac-mode="dry" class="ac-ctrl-mode-btn px-2 py-1 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">Dry</button>
-              <button onclick="window.AcService.setMode('fan')" data-ac-mode="fan" class="ac-ctrl-mode-btn px-2 py-1 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">Fan</button>
-              <button onclick="window.AcService.setMode('auto')" data-ac-mode="auto" class="ac-ctrl-mode-btn px-2 py-1 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">Auto</button>
+            <div class="grid grid-cols-5 gap-1">
+              <button onclick="window.AcService.setMode('cool')" data-ac-mode="cool" class="ac-ctrl-mode-btn px-1.5 py-1 text-xs font-bold rounded-lg bg-teal-800 text-white shadow-xs cursor-pointer">Cool</button>
+              <button onclick="window.AcService.setMode('dry')" data-ac-mode="dry" class="ac-ctrl-mode-btn px-1.5 py-1 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">Dry</button>
+              <button onclick="window.AcService.setMode('fan')" data-ac-mode="fan" class="ac-ctrl-mode-btn px-1.5 py-1 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">Fan</button>
+              <button onclick="window.AcService.setMode('heat')" data-ac-mode="heat" class="ac-ctrl-mode-btn px-1.5 py-1 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">Heat</button>
+              <button onclick="window.AcService.setMode('auto')" data-ac-mode="auto" class="ac-ctrl-mode-btn px-1.5 py-1 text-xs font-medium rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">Auto</button>
             </div>
-            <div class="flex items-center gap-1.5 pt-0.5">
-              <button onclick="window.AcService.sendAction('SWING_TOGGLE')" class="flex-1 px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">Swing</button>
-              <button onclick="window.AcService.sendAction('TURBO')" class="flex-1 px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">Turbo</button>
+            <div class="grid grid-cols-3 gap-1.5 pt-0.5">
+              <button id="btn-ac-ctrl-swing" onclick="window.AcService.sendAction('SWING_TOGGLE')" class="px-2 py-1 text-[11px] font-semibold rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">Swing: <span id="ac-ctrl-swing-lbl">OFF</span></button>
+              <button id="btn-ac-ctrl-turbo" onclick="window.AcService.sendAction('TURBO')" class="px-2 py-1 text-[11px] font-semibold rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">Turbo: <span id="ac-ctrl-turbo-lbl">OFF</span></button>
+              <button id="btn-ac-ctrl-econo" onclick="window.AcService.sendAction('ECONO')" class="px-2 py-1 text-[11px] font-semibold rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">Econo: <span id="ac-ctrl-econo-lbl">OFF</span></button>
             </div>
           </div>
         </div>
@@ -594,8 +600,8 @@
 <script src="assets/js/services/page-data-service.js"></script>
 <script src="assets/js/services/export-service.js?v=17"></script>
 <script src="assets/js/components/layout.js?v=17"></script>
-<script src="assets/js/core/mqtt-client.js?v=21"></script>
-<script src="assets/js/services/ac-service.js?v=21"></script>
+<script src="assets/js/core/mqtt-client.js?v=23"></script>
+<script src="assets/js/services/ac-service.js?v=23"></script>
 <script src="assets/js/pages/page-init.js"></script>
 
 <script>
