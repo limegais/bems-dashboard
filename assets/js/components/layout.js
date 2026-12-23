@@ -150,7 +150,7 @@ function renderTopbar(title, subtitle) {
   const roleBadgeHtml = `<span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-slate-100 text-slate-700 border border-slate-200">${currentUser} (${currentRole})</span>`;
 
   const authActionHtml = isGuest
-    ? `<a href="login.html" class="topbar-link text-xs font-semibold text-teal-700 hover:text-teal-900 transition-colors cursor-pointer">Login Admin</a>`
+    ? `<a href="login.html" class="topbar-link text-xs font-semibold text-teal-700 hover:text-teal-900 transition-colors cursor-pointer">Admin Login</a>`
     : `<button id="logout-btn" class="topbar-link text-xs text-slate-600 hover:text-slate-900 transition-colors cursor-pointer" aria-label="Sign Out">Sign Out</button>`;
 
   root.innerHTML = `
@@ -193,8 +193,8 @@ function renderTopbar(title, subtitle) {
 // ─── Real-Time Live Clock & Refresh Countdown Manager (BemsClock) ─────────────
 window.BemsClock = {
   intervalTimer: null,
-  refreshCycleSec: 5,        // Interval siklus auto-refresh default: 5 detik
-  secondsLeft: 5,            // Countdown waktu tersisa
+  refreshCycleSec: 5,        // Default auto-refresh cycle interval: 5 seconds
+  secondsLeft: 5,            // Remaining countdown seconds
   lastDataSync: null,
   isRefreshing: false,
 
@@ -226,7 +226,7 @@ window.BemsClock = {
     const now = new Date();
     const dateText = now.toLocaleDateString("en-US", { day: "2-digit", month: "short", year: "numeric" });
 
-    // 1. Update Jam Besar di Header (detik jalan terus)
+    // 1. Update big header clock (ticks every second)
     const bigClock = document.getElementById("mqtt-last-update-big");
     if (bigClock) bigClock.textContent = fullTimeStr;
 
@@ -237,11 +237,11 @@ window.BemsClock = {
     const topbarClock = document.getElementById("topbar-live-clock");
     if (topbarClock) topbarClock.textContent = `${dateText} · ${fullTimeStr}`;
 
-    // 3. Update Camera time overlay jika ada
+    // 3. Update camera time overlay if present
     const camOverlay = document.getElementById("camera-time-overlay");
     if (camOverlay) camOverlay.textContent = `${timeOnly} WIB`;
 
-    // 4. Hitung mundur auto-refresh data
+    // 4. Auto-refresh countdown
     if (!this.isRefreshing) {
       this.secondsLeft--;
       if (this.secondsLeft <= 0) {
@@ -255,17 +255,17 @@ window.BemsClock = {
   updateCountdownDom(sec, isUpdating) {
     const badges = document.querySelectorAll("#telemetry-countdown-val, .bems-refresh-countdown-val");
     badges.forEach(el => {
-      el.textContent = isUpdating ? "Memperbarui..." : `${sec} detik`;
+      el.textContent = isUpdating ? "Refreshing..." : `${sec} sec`;
     });
 
     const badgeContainers = document.querySelectorAll("#telemetry-countdown-badge, .bems-refresh-countdown-badge");
     badgeContainers.forEach(container => {
       if (isUpdating) {
         container.classList.add("bg-teal-100", "border-teal-400", "text-teal-900");
-        container.setAttribute("title", "Sedang memperbarui telemetri...");
+        container.setAttribute("title", "Refreshing telemetry...");
       } else {
         container.classList.remove("bg-teal-100", "border-teal-400", "text-teal-900");
-        container.setAttribute("title", `Data selanjutnya akan direfresh dalam ${sec} detik (Klik untuk refresh sekarang)`);
+        container.setAttribute("title", `Next data refresh in ${sec} seconds (Click to refresh now)`);
       }
     });
   },
@@ -274,7 +274,7 @@ window.BemsClock = {
     this.isRefreshing = true;
     this.updateCountdownDom(0, true);
 
-    // Panggil service refresh jika ada di halaman aktif
+    // Call refresh service if available on the active page
     if (window.EnergyService && typeof window.EnergyService.refresh === "function") {
       try { window.EnergyService.refresh(); } catch (e) {}
     }
@@ -284,7 +284,7 @@ window.BemsClock = {
       window.dispatchEvent(new CustomEvent("bems:refresh-tick", { detail: { timestamp: Date.now() } }));
     } catch (e) {}
 
-    // Setelah proses refresh, pulihkan hitungan mundur
+    // After refresh, reset countdown
     setTimeout(() => {
       this.isRefreshing = false;
       this.secondsLeft = this.refreshCycleSec;
@@ -298,7 +298,7 @@ window.BemsClock = {
     if (lastSyncEl) {
       lastSyncEl.textContent = this.lastDataSync;
     }
-    // Sinkronkan countdown kembali penuh saat paket baru saja masuk
+    // Reset countdown to full when a new packet arrives
     this.secondsLeft = this.refreshCycleSec;
     this.updateCountdownDom(this.secondsLeft, false);
   },
@@ -309,7 +309,7 @@ window.BemsClock = {
   }
 };
 
-// Inisialisasi otomatis BemsClock saat script layout selesai dimuat
+// Auto-initialize BemsClock when layout script finishes loading
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", () => window.BemsClock.init());
 } else {

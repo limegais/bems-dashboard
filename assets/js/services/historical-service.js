@@ -1,11 +1,11 @@
 /**
  * BEMS Dashboard — Historical Data & Trends Service
- * Mengelola analitik historis multi-parameter BEMS Living Lab:
- * - Submeter PZEM-004T Ch-1 (AC), Ch-2 (Stop Kontak), Ch-3 (Lampu)
- * - Sensor Lingkungan SHT31 (Indoor) & Stasiun Cuaca NNZN RS485 (Outdoor)
- * - Filter periode: 24 Jam, 7 Hari, 30 Hari, dan Rentang Kustom
- * - Visualisasi Chart.js: Profil Beban Energi Stacked & Korelasi Multivariat
- * - Ekspor Dataset CSV Otomatis
+ * Manages multi-parameter historical analytics for BEMS Living Lab:
+ * - PZEM-004T Submeters: Ch-1 (AC), Ch-2 (Power Outlets), Ch-3 (Lighting)
+ * - Environmental Sensors: SHT31 (Indoor) & NNZN RS485 Weather Station (Outdoor)
+ * - Period filters: 24 Hours, 7 Days, 30 Days, and Custom Range
+ * - Chart.js visualizations: Stacked Energy Load Profile & Multivariate Correlation
+ * - Automated CSV Dataset Export
  */
 
 (function () {
@@ -64,7 +64,7 @@
   };
 
   // ── 1. Synthetic / Historical Generator Engine ────────────────────────────────
-  // Menghasilkan dataset realistis berbasis siklus termal dan pola operasional lab
+  // Generates a realistic dataset based on thermal cycles and lab operating patterns
   function generateHistoricalDataset(period) {
     const records = [];
     let count = 24;
@@ -92,16 +92,16 @@
         const hour = d.getHours();
         const timeLabel = `${String(hour).padStart(2, "0")}:00`;
 
-        // Pola beban kerja harian (Jam 08:00 - 17:00 beban naik)
+        // Daily workload pattern (08:00 - 17:00 occupied load)
         const isOccupied = hour >= 8 && hour <= 17;
         const occFactor = isOccupied ? (1.0 + Math.sin((hour - 8) / 9 * Math.PI) * 0.8) : 0.25;
 
-        // Radiasi matahari puncaknya jam 11:00 - 13:00
+        // Solar radiation peaks around 11:00 - 13:00
         const solar = (hour >= 6 && hour <= 18) ? Math.round(Math.max(0, Math.sin((hour - 6) / 12 * Math.PI) * 880 + (Math.random() * 50 - 25))) : 0;
         const outdoorTemp = parseFloat((26.0 + (solar / 880) * 7.5 + (Math.random() * 0.4 - 0.2)).toFixed(1));
         const outdoorRh = Math.round(85 - (solar / 880) * 35 + (Math.random() * 4 - 2));
 
-        // Beban Listrik (AC merespons suhu luar dan okupansi)
+        // Electrical load (AC responds to outdoor temperature and occupancy)
         const acWatt = isOccupied ? Math.round(1200 + (solar / 880) * 1100 + (Math.random() * 120 - 60)) : Math.round(180 + Math.random() * 40);
         const outletWatt = isOccupied ? Math.round(480 + Math.random() * 140) : Math.round(210 + Math.random() * 20);
         const lampWatt = isOccupied ? Math.round(220 + (solar > 400 ? -70 : 0) + Math.random() * 30) : 15;
@@ -125,7 +125,7 @@
         });
       }
     } else {
-      // Per hari (Daily records)
+      // Daily records
       for (let i = count - 1; i >= 0; i--) {
         const d = new Date(now.getTime() - i * 86400000);
         const dayLabel = d.toLocaleDateString("id-ID", { day: "2-digit", month: "short" });
@@ -141,7 +141,7 @@
         const lampDailyKwh = parseFloat(((isWeekend ? 0.8 : 3.6) + (Math.random() * 0.4 - 0.2)).toFixed(2));
         const totalDailyKwh = parseFloat((acDailyKwh + outletDailyKwh + lampDailyKwh).toFixed(2));
 
-        // Rata-rata beban daya harian (W)
+        // Daily average power load (W)
         const totalWatt = Math.round((totalDailyKwh * 1000) / 24);
         const acWatt = Math.round((acDailyKwh * 1000) / 24);
         const outletWatt = Math.round((outletDailyKwh * 1000) / 24);
@@ -183,7 +183,7 @@
 
     state.records.forEach(r => {
       if (isHourly) {
-        sumTotalKwh += (r.totalWatt / 1000); // 1 jam = W/1000 kWh
+        sumTotalKwh += (r.totalWatt / 1000); // 1 hour = W/1000 kWh
       } else {
         sumTotalKwh += (r.totalDailyKwh || (r.totalWatt * 24 / 1000));
       }
@@ -220,7 +220,7 @@
 
     setEl("kpi-hist-energy", `${fmt(state.kpis.totalKwh, 1)} kWh`);
     setEl("kpi-hist-peak", `${state.kpis.peakWatt.toLocaleString("id-ID")} W`);
-    setEl("kpi-hist-peak-time", `Puncak pada ${state.kpis.peakTime}`);
+    setEl("kpi-hist-peak-time", `Peak at ${state.kpis.peakTime}`);
     setEl("kpi-hist-avg", `${state.kpis.avgWatt.toLocaleString("id-ID")} W`);
     setEl("kpi-hist-cost", `Rp ${state.kpis.totalCost.toLocaleString("id-ID")}`);
     setEl("kpi-hist-co2", `${fmt(state.kpis.totalCo2, 1)} kg CO₂`);
@@ -269,7 +269,7 @@
             tension: 0.35
           },
           {
-            label: "Submeter 2: Stop Kontak & IT",
+            label: "Submeter 2: Outlets & IT",
             data: outletData,
             borderColor: "#0f6b64",
             backgroundColor: "rgba(79, 70, 229, 0.15)",
@@ -280,7 +280,7 @@
             tension: 0.35
           },
           {
-            label: "Submeter 3: Lampu / Lighting",
+            label: "Submeter 3: Lighting",
             data: lampData,
             borderColor: "#475569",
             backgroundColor: "rgba(245, 158, 11, 0.15)",
@@ -400,7 +400,7 @@
           },
           {
             type: "bar",
-            label: "Radiasi Surya (W/m²)",
+            label: "Solar Radiation (W/m²)",
             data: solarData,
             backgroundColor: "rgba(250, 204, 21, 0.45)",
             borderColor: "#94a3b8",
@@ -435,7 +435,7 @@
             max: 38,
             title: {
               display: true,
-              text: "Suhu (°C) & Kelembapan (%)",
+              text: "Temperature (°C) & Humidity (%)",
               color: "#64748b",
               font: { family: "Source Sans 3", size: 11, weight: "bold" }
             },
@@ -452,7 +452,7 @@
             max: 1000,
             title: {
               display: true,
-              text: "Radiasi Matahari (W/m²)",
+              text: "Solar Radiation (W/m²)",
               color: "#64748b",
               font: { family: "Source Sans 3", size: 11, weight: "bold" }
             },
@@ -477,7 +477,7 @@
             ...darkTooltip,
             callbacks: {
               label: function (ctx) {
-                if (ctx.dataset.label.includes("Radiasi")) {
+                if (ctx.dataset.label.includes("Radiation")) {
                   return `${ctx.dataset.label}: ${ctx.parsed.y} W/m²`;
                 } else if (ctx.dataset.label.includes("RH")) {
                   return `${ctx.dataset.label}: ${ctx.parsed.y} %`;
@@ -508,9 +508,9 @@
 
       let badge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-teal-50 text-teal-700 border border-teal-200">Normal</span>`;
       if (r.totalWatt > 2800) {
-        badge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-50 text-slate-700 border border-slate-200">Puncak</span>`;
+        badge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-50 text-slate-700 border border-slate-200">Peak</span>`;
       } else if (r.totalWatt > 1800) {
-        badge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-50 text-slate-700 border border-slate-200">Menengah</span>`;
+        badge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-50 text-slate-700 border border-slate-200">Moderate</span>`;
       }
 
       return `
@@ -529,7 +529,7 @@
     }).join("");
 
     const totalPages = Math.ceil(state.records.length / state.tablePageSize) || 1;
-    setEl("hist-page-info", `Halaman ${state.tablePage} dari ${totalPages} (${state.records.length} data)`);
+    setEl("hist-page-info", `Page ${state.tablePage} of ${totalPages} (${state.records.length} records)`);
 
     const prevBtn = document.getElementById("btn-hist-prev");
     const nextBtn = document.getElementById("btn-hist-next");

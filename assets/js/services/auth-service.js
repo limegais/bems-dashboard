@@ -1,10 +1,10 @@
-// Kontrak API: POST /auth/login { username, password } -> { token, user, role }
+// API contract: POST /auth/login { username, password } -> { token, user, role }
 const AuthService = {
   async login(username, password) {
     const u = (username || "").trim().toLowerCase();
     const p = (password || "").trim();
 
-    // Kredensial Resmi BEMS Living Lab (admin & user: iotlabftuns2023)
+    // Official BEMS Living Lab credentials (admin & user: iotlabftuns2023)
     if (p === "iotlabftuns2023") {
       if (u === "admin" || u === "superadmin") {
         return { token: "bems-token-" + Date.now(), user: "admin", role: "Admin" };
@@ -20,7 +20,7 @@ const AuthService = {
       return { token: "bems-guest-" + Date.now(), user: "guest", role: "Guest" };
     }
 
-    // Cek akun mock lainnya jika USE_MOCK true atau sebagai fallback lokal
+    // Check other mock accounts when USE_MOCK is true or as a local fallback
     const checkMock = () => {
       if (typeof MOCK_ACCOUNTS !== "undefined") {
         const account = MOCK_ACCOUNTS.find(
@@ -35,7 +35,7 @@ const AuthService = {
 
     if (APP_CONFIG.USE_MOCK) {
       const mockResult = checkMock();
-      if (!mockResult) throw new ApiError("Kredensial tidak valid", 401);
+      if (!mockResult) throw new ApiError("Invalid credentials", 401);
       return mockResult;
     }
 
@@ -43,7 +43,7 @@ const AuthService = {
       const result = await ApiClient.post(APP_CONFIG.ENDPOINTS.login, { username, password });
       return { token: result.token, user: result.user, role: result.role };
     } catch (err) {
-      // Fallback ke akun lokal jika backend belum berjalan
+      // Fall back to local account if backend is not running
       const mockResult = checkMock();
       if (mockResult) return mockResult;
       throw err;

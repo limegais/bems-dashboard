@@ -1,4 +1,4 @@
-// Kontrak API: GET /pages/{pageKey} -> objek dengan bentuk yang sama seperti MOCK_PAGE_DATA[pageKey]
+// API contract: GET /pages/{pageKey} -> object with the same shape as MOCK_PAGE_DATA[pageKey]
 const PageDataService = {
   async get(pageKey) {
     if (APP_CONFIG.USE_MOCK) return MOCK_PAGE_DATA[pageKey] || null;

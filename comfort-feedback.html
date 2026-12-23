@@ -21,13 +21,13 @@
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 class="page-title text-2xl font-bold text-slate-900 tracking-tight">Thermal &amp; Visual Comfort Feedback</h1>
-            <p class="page-subtitle text-sm text-slate-500 mt-1">Formulir evaluasi persepsi kenyamanan termal dan visual penghuni.</p>
+            <p class="page-subtitle text-sm text-slate-500 mt-1">Occupant thermal and visual comfort perception evaluation form.</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2.5">
-            <!-- Mode Tampilan Switcher (Khusus Admin) -->
+            <!-- Display Mode Switcher (Admin Only) -->
             <div id="admin-view-toggle" class="hidden flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200 text-xs font-semibold shadow-2xs">
-              <span class="text-[11px] text-slate-500 font-bold px-1.5">Mode Tampilan:</span>
+              <span class="text-[11px] text-slate-500 font-bold px-1.5">View Mode:</span>
               <button type="button" id="btn-view-admin" onclick="window.ComfortService.toggleAdminPreview('admin')" class="px-3 py-1 rounded-md text-xs font-bold bg-teal-800 text-white shadow-xs cursor-pointer transition-all">
                 Admin
               </button>
@@ -36,43 +36,43 @@
               </button>
             </div>
 
-            <!-- Tombol Ekspor CSV (HANYA BISA DIAKSES OLEH ADMIN) -->
-            <button id="btn-feedback-export" onclick="window.BemsExport ? window.BemsExport.openModal('comfort_feedback') : null" class="px-4 py-2 rounded-lg bg-[#0f6b64] hover:bg-[#0b544e] text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 hover:shadow cursor-pointer" title="Export Survei Respon Kenyamanan Termal">
+            <!-- CSV Export Button (ADMIN ONLY) -->
+            <button id="btn-feedback-export" onclick="window.BemsExport ? window.BemsExport.openModal('comfort_feedback') : null" class="px-4 py-2 rounded-lg bg-[#0f6b64] hover:bg-[#0b544e] text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 hover:shadow cursor-pointer" title="Export Thermal Comfort Survey Responses">
               <svg class="w-3.5 h-3.5 text-teal-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-              Export Survei Respon
+              Export Survey Responses
             </button>
           </div>
         </div>
       </section>
 
-      <!-- ── Banner Khusus Guest (Pengunjung) ── -->
+      <!-- ── Guest Banner ── -->
       <div id="guest-info-banner" class="hidden max-w-3xl mx-auto w-full p-4 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
           <div>
-            <p class="font-bold text-slate-900 text-sm">Mode Tamu (Guest) — Form Evaluasi Kenyamanan BEMS Living Lab</p>
-            <p class="text-slate-600 mt-0.5">Silakan isi formulir evaluasi kenyamanan suhu dan visual Anda di bawah ini. Sesuai kebijakan privasi &amp; keamanan, <strong>hasil rekapitulasi data &amp; grafik kepuasan hanya dapat diakses oleh Administrator</strong>.</p>
+            <p class="font-bold text-slate-900 text-sm">Guest Mode — BEMS Living Lab Comfort Evaluation Form</p>
+            <p class="text-slate-600 mt-0.5">Please complete the thermal and visual comfort evaluation form below. Per privacy &amp; security policy, <strong>aggregated data summaries &amp; satisfaction charts are accessible only to Administrators</strong>.</p>
           </div>
         </div>
         <a href="login.html" class="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-teal-800 font-bold hover:bg-slate-100 transition-colors shadow-2xs">
-          Login Admin &rarr;
+          Admin Login &rarr;
         </a>
       </div>
 
-      <!-- ── 4 Executive KPI Cards (HANYA BISA DILIHAT OLEH ADMIN) ── -->
-      <section id="kpi-section" aria-label="KPI Kepuasan Penghuni" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- ── 4 Executive KPI Cards (ADMIN ONLY) ── -->
+      <section id="kpi-section" aria-label="Occupant Satisfaction KPIs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- Card 1: Total Submissions -->
         <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 hover:border-teal-300 transition-all flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Submissions Received</span>
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 font-mono">Hari Ini</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 font-mono">Today</span>
             </div>
-            <strong id="kpi-fb-total" class="text-2xl font-bold text-slate-900 font-mono tracking-tight block">58 Suara</strong>
-            <p class="text-xs text-slate-400 mt-1">4 Zona Meja Kerja Living Lab</p>
+            <strong id="kpi-fb-total" class="text-2xl font-bold text-slate-900 font-mono tracking-tight block">58 Votes</strong>
+            <p class="text-xs text-slate-400 mt-1">4 Living Lab Workbench Zones</p>
           </div>
           <div class="pt-3 border-t border-slate-100 mt-3 flex items-center justify-between text-xs text-slate-500 font-mono">
-            <span>Metode:</span>
-            <strong class="text-teal-700 font-bold">Survei Anonim Real-Time</strong>
+            <span>Method:</span>
+            <strong class="text-teal-700 font-bold">Real-Time Anonymous Survey</strong>
           </div>
         </div>
 
@@ -80,15 +80,15 @@
         <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 hover:border-teal-300 transition-all flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Thermal Satisfaction (Suhu)</span>
+              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Thermal Satisfaction (Temperature)</span>
               <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono">ASHRAE 55</span>
             </div>
-            <strong id="kpi-fb-thermal" class="text-2xl font-bold text-teal-900 font-mono tracking-tight block">87,9%</strong>
-            <p class="text-xs text-teal-700 font-medium mt-1">51 dari 58 Responden Puas</p>
+            <strong id="kpi-fb-thermal" class="text-2xl font-bold text-teal-900 font-mono tracking-tight block">87.9%</strong>
+            <p class="text-xs text-teal-700 font-medium mt-1">51 of 58 Respondents Satisfied</p>
           </div>
           <div class="pt-3 border-t border-slate-100 mt-3 flex items-center justify-between text-xs text-slate-500 font-mono">
-            <span>Standar Target:</span>
-            <strong class="text-slate-800 font-bold">&ge; 80% (Sesuai Standar)</strong>
+            <span>Target Standard:</span>
+            <strong class="text-slate-800 font-bold">&ge; 80% (Compliant)</strong>
           </div>
         </div>
 
@@ -96,75 +96,75 @@
         <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 hover:border-slate-300 transition-all flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Visual Satisfaction (Cahaya)</span>
+              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Visual Satisfaction (Lighting)</span>
               <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 font-mono">SNI 03-6197</span>
             </div>
-            <strong id="kpi-fb-visual" class="text-2xl font-bold text-slate-900 font-mono tracking-tight block">91,4%</strong>
-            <p class="text-xs text-slate-500 mt-1">Tingkat Silau &amp; Keredupan Terkendali</p>
+            <strong id="kpi-fb-visual" class="text-2xl font-bold text-slate-900 font-mono tracking-tight block">91.4%</strong>
+            <p class="text-xs text-slate-500 mt-1">Glare &amp; Dimming Levels Controlled</p>
           </div>
           <div class="pt-3 border-t border-slate-100 mt-3 flex items-center justify-between text-xs text-slate-500 font-mono">
-            <span>Rerata Iluminansi:</span>
+            <span>Average Illuminance:</span>
             <strong class="text-slate-800 font-bold">482 Lux (Ideal)</strong>
           </div>
         </div>
 
-        <!-- Card 4: Indeks Gabungan -->
+        <!-- Card 4: Combined Index -->
         <div class="bg-white via-white rounded-2xl border border-teal-200/80 shadow-sm p-4 hover:border-teal-300 transition-all flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-semibold text-teal-800 uppercase tracking-wider">Indeks Kenyamanan Gabungan</span>
+              <span class="text-xs font-semibold text-teal-800 uppercase tracking-wider">Combined Comfort Index</span>
               <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-100 text-teal-900 font-mono">Overall</span>
             </div>
-            <strong id="kpi-fb-combined" class="text-2xl font-bold text-teal-900 font-mono tracking-tight block">89,6%</strong>
-            <p class="text-xs text-slate-500 mt-1">Bobot: Termal 60% · Visual 40%</p>
+            <strong id="kpi-fb-combined" class="text-2xl font-bold text-teal-900 font-mono tracking-tight block">89.6%</strong>
+            <p class="text-xs text-slate-500 mt-1">Weight: Thermal 60% · Visual 40%</p>
           </div>
           <div class="pt-3 border-t border-teal-100 mt-3 flex items-center justify-between text-xs text-slate-600 font-mono">
-            <span>Kategori Ruang:</span>
-            <strong class="text-teal-700 font-bold">Sangat Nyaman (Optimum)</strong>
+            <span>Room Category:</span>
+            <strong class="text-teal-700 font-bold">Very Comfortable (Optimal)</strong>
           </div>
         </div>
       </section>
 
-      <!-- ── FORM INPUT FEEDBACK INTERAKTIF & ANALISIS GRAFIS ── -->
-      <section id="main-content-section" aria-label="Form Umpan Balik dan Analisis Grafis" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- ── INTERACTIVE FEEDBACK FORM & GRAPHICAL ANALYSIS ── -->
+      <section id="main-content-section" aria-label="Feedback Form and Graphical Analysis" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-        <!-- Kolom Formulir Evaluasi (Col 6 di Desktop untuk Admin, Centered Col 12 di Guest) -->
+        <!-- Evaluation Form Column (Col 6 on Desktop for Admin, Centered Col 12 for Guest) -->
         <div id="forms-column" class="lg:col-span-6 space-y-5">
 
-          <!-- Pilihan Zona Lokasi Kerja & Tab Switcher -->
+          <!-- Work Zone Selector & Tab Switcher -->
           <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 space-y-3">
             <div class="flex items-center justify-between">
               <div>
-                <label for="fb-room" class="font-bold text-slate-800 text-xs block">Zona / Meja Kerja Anda:</label>
-                <p class="text-[11px] text-slate-400">Pilih posisi meja kerja Anda di Smart Room BEMS</p>
+                <label for="fb-room" class="font-bold text-slate-800 text-xs block">Your Zone / Workbench:</label>
+                <p class="text-[11px] text-slate-400">Select your desk position in the BEMS Smart Room</p>
               </div>
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600 font-mono">100% Anonim</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600 font-mono">100% Anonymous</span>
             </div>
             <select id="fb-room" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-sans bg-white focus:outline-none focus:ring-2 focus:ring-teal-700 text-xs">
-              <option value="Workbench 1 (Jendela)">Workbench 1 (Dekat Fasad Jendela Barat)</option>
-              <option value="Workbench 2 (Tengah)" selected>Workbench 2 (Meja Kerja Tengah)</option>
-              <option value="Workbench 3 (Dalam)">Workbench 3 (Area Dalam / Core)</option>
-              <option value="Workbench 4 (Kanan)">Workbench 4 (Area Meja Sisi Kanan)</option>
+              <option value="Workbench 1 (Jendela)">Workbench 1 (Near West Window Facade)</option>
+              <option value="Workbench 2 (Tengah)" selected>Workbench 2 (Center Workbench)</option>
+              <option value="Workbench 3 (Dalam)">Workbench 3 (Inner Area / Core)</option>
+              <option value="Workbench 4 (Kanan)">Workbench 4 (Right-Side Desk Area)</option>
             </select>
 
             <div class="p-1 bg-slate-100 rounded-xl flex items-center gap-1 text-xs font-semibold">
               <button type="button" id="tab-btn-all" onclick="window.ComfortService.switchTab('all')" class="flex-1 py-1.5 px-2 rounded-lg text-center transition-all flex items-center justify-center bg-white text-slate-900 font-bold border border-slate-200 cursor-pointer">
-                <span>Terpadu (Semua)</span>
+                <span>Combined (All)</span>
               </button>
               <button type="button" id="tab-btn-thermal" onclick="window.ComfortService.switchTab('thermal')" class="flex-1 py-1.5 px-2 rounded-lg text-center transition-all flex items-center justify-center text-slate-600 hover:text-slate-900 font-medium cursor-pointer">
-                <span>Suhu (Thermal)</span>
+                <span>Thermal (Temp)</span>
               </button>
               <button type="button" id="tab-btn-visual" onclick="window.ComfortService.switchTab('visual')" class="flex-1 py-1.5 px-2 rounded-lg text-center transition-all flex items-center justify-center text-slate-600 hover:text-slate-900 font-medium cursor-pointer">
-                <span>Cahaya (Visual)</span>
+                <span>Visual (Light)</span>
               </button>
             </div>
           </div>
 
           <!-- ═════════════════════════════════════════════════════════════════ -->
-          <!-- 1. THERMAL COMFORT RATING FORM (3 PERTANYAAN RESMI ASHRAE 55)   -->
+          <!-- 1. THERMAL COMFORT RATING FORM (3 OFFICIAL ASHRAE 55 QUESTIONS)   -->
           <!-- ═════════════════════════════════════════════════════════════════ -->
           <div id="thermal-rating-card" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 space-y-4">
-            <!-- Header Form Termal -->
+            <!-- Thermal Form Header -->
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
               <div class="flex items-center gap-2.5">
                 <span class="w-8 h-8 rounded-xl bg-teal-50 text-teal-800 border border-teal-200/60 flex items-center justify-center shrink-0">
@@ -172,7 +172,7 @@
                 </span>
                 <div>
                   <h2 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight">Thermal Comfort Rating Form</h2>
-                  <p class="text-[11px] text-slate-400">Evaluasi sensasi suhu, preferensi, dan tingkat kepuasan termal</p>
+                  <p class="text-[11px] text-slate-400">Evaluate temperature sensation, preference, and thermal satisfaction</p>
                 </div>
               </div>
               <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600 font-mono">ASHRAE 55</span>
@@ -305,15 +305,15 @@
 
             <!-- Additional Comments (optional) -->
             <div class="space-y-1.5">
-              <label for="thermal-comment" class="text-xs font-bold text-slate-700 block">Catatan Tambahan (Opsional):</label>
-              <textarea id="thermal-comment" rows="2" placeholder="Tuliskan catatan terkait sensasi suhu Anda saat ini..." class="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-700 focus:border-transparent transition-all shadow-2xs"></textarea>
+              <label for="thermal-comment" class="text-xs font-bold text-slate-700 block">Additional Comments (Optional):</label>
+              <textarea id="thermal-comment" rows="2" placeholder="Write any comments regarding your current temperature sensation..." class="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-700 focus:border-transparent transition-all shadow-2xs"></textarea>
             </div>
 
             <!-- Action Buttons: Submit Thermal & Reset -->
             <div class="flex items-center gap-3 pt-1">
               <button type="button" onclick="window.ComfortService.submitThermalFeedback(event)" class="px-5 py-2.5 rounded-xl bg-teal-800 hover:bg-teal-700 active:scale-[0.98] text-white font-bold text-xs shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer">
                 <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
-                <span>Kirim Evaluasi Suhu</span>
+                <span>Submit Thermal Evaluation</span>
               </button>
               <button type="button" onclick="window.ComfortService.resetThermalForm()" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-700 hover:text-slate-900 font-bold text-xs shadow-2xs flex items-center justify-center gap-1.5 transition-all cursor-pointer">
                 <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
@@ -334,7 +334,7 @@
                 </span>
                 <div>
                   <h2 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight">Visual Comfort Rating Form</h2>
-                  <p class="text-[11px] text-slate-400">Evaluasi sensasi terang/gelap, preferensi, dan kenyamanan visual</p>
+                  <p class="text-[11px] text-slate-400">Evaluate brightness sensation, preference, and visual comfort</p>
                 </div>
               </div>
               <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600 font-mono">SNI 03-6197</span>
@@ -467,15 +467,15 @@
 
             <!-- Additional Comments (optional) -->
             <div class="space-y-1.5">
-              <label for="visual-comment" class="text-xs font-bold text-slate-700 block">Catatan Tambahan (Opsional):</label>
-              <textarea id="visual-comment" rows="2" placeholder="Tuliskan catatan terkait pencahayaan meja Anda saat ini..." class="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-700 focus:border-transparent transition-all shadow-2xs"></textarea>
+              <label for="visual-comment" class="text-xs font-bold text-slate-700 block">Additional Comments (Optional):</label>
+              <textarea id="visual-comment" rows="2" placeholder="Write any comments regarding the current lighting at your desk..." class="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-700 focus:border-transparent transition-all shadow-2xs"></textarea>
             </div>
 
             <!-- Action Buttons: Submit Visual & Reset -->
             <div class="flex items-center gap-3 pt-1">
               <button type="button" onclick="window.ComfortService.submitVisualFeedback(event)" class="px-5 py-2.5 rounded-xl bg-teal-800 hover:bg-teal-700 active:scale-[0.98] text-white font-bold text-xs shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer">
                 <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
-                <span>Kirim Evaluasi Cahaya</span>
+                <span>Submit Visual Evaluation</span>
               </button>
               <button type="button" onclick="window.ComfortService.resetVisualForm()" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-700 hover:text-slate-900 font-bold text-xs shadow-2xs flex items-center justify-center gap-1.5 transition-all cursor-pointer">
                 <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
@@ -484,48 +484,48 @@
             </div>
           </div>
 
-          <!-- Keterangan Terproteksi untuk Guest -->
+          <!-- Protected notice for Guests -->
           <div id="guest-results-locked" class="hidden p-4 rounded-xl border border-slate-200/90 bg-slate-50/80 shadow-2xs text-slate-600 text-xs space-y-2">
             <div class="flex items-center gap-2 text-slate-800 font-bold">
               <svg class="w-4 h-4 text-teal-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-              <span>Hasil Evaluasi Hanya Dapat Diakses Administrator</span>
+              <span>Evaluation Results Accessible to Administrators Only</span>
             </div>
-            <p class="leading-relaxed text-[11px] text-slate-500">Data survei yang Anda kirimkan langsung diproses oleh algoritma cerdas BEMS Living Lab untuk mengoptimalkan suhu AC dan intensitas pencahayaan ruangan. Seluruh rekapitulasi grafik statistik dan riwayat suara diproteksi khusus untuk Administrator BEMS.</p>
+            <p class="leading-relaxed text-[11px] text-slate-500">Survey data you submit is processed directly by the BEMS Living Lab smart algorithm to optimize AC temperature and room lighting intensity. All statistical chart summaries and voting logs are restricted to BEMS Administrators.</p>
           </div>
 
         </div>
 
         <!-- ═════════════════════════════════════════════════════════════════ -->
-        <!-- KOLOM HASIL & ANALISIS GRAFIK (HANYA BISA DILIHAT OLEH ADMIN)   -->
+        <!-- RESULTS & ANALYTICS CHARTS COLUMN (ADMIN ONLY)                    -->
         <!-- ═════════════════════════════════════════════════════════════════ -->
         <div id="analytics-section" class="lg:col-span-6 space-y-5">
 
-          <!-- Switcher Mode Grafik Analisis -->
+          <!-- Analytics Chart Mode Switcher -->
           <div class="flex items-center justify-between bg-white rounded-2xl border border-slate-200/90 shadow-sm px-4 py-2.5">
             <div class="flex items-center gap-2">
-              <span class="text-xs font-bold text-slate-800">Visualisasi Analisis:</span>
-              <span id="active-analytics-title" class="text-xs text-teal-800 font-mono font-semibold">Distribusi &amp; Korelasi Termal (ASHRAE 55)</span>
+              <span class="text-xs font-bold text-slate-800">Analytics View:</span>
+              <span id="active-analytics-title" class="text-xs text-teal-800 font-mono font-semibold">Thermal Distribution &amp; Correlation (ASHRAE 55)</span>
             </div>
             <div class="flex items-center gap-1 p-0.5 bg-slate-100 rounded-lg text-xs font-semibold">
               <button type="button" id="chart-tab-btn-thermal" onclick="window.ComfortService.switchAnalyticsTab('thermal')" class="px-3 py-1 rounded-md text-xs transition-all bg-white text-slate-900 shadow-xs font-bold border border-slate-200/60 cursor-pointer">
-                Suhu (Termal)
+                Thermal
               </button>
               <button type="button" id="chart-tab-btn-visual" onclick="window.ComfortService.switchAnalyticsTab('visual')" class="px-3 py-1 rounded-md text-xs transition-all text-slate-600 hover:text-slate-900 font-medium cursor-pointer">
-                Cahaya (Visual)
+                Visual
               </button>
             </div>
           </div>
 
-          <!-- SEKSI GRAFIK 1: ANALISIS KENYAMANAN TERMAL (SUHU) -->
+          <!-- CHART SECTION 1: THERMAL COMFORT ANALYSIS -->
           <div id="charts-thermal-section" class="space-y-4">
-            <!-- Grafik 1: Distribusi Suara TSV 7-Point -->
+            <!-- Chart 1: TSV 7-Point Vote Distribution -->
             <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 space-y-3">
               <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
                 <div>
-                  <h3 class="text-sm font-bold text-slate-900">Distribusi Sensasi Termal Responden (TSV 7-Point)</h3>
-                  <p class="text-xs text-slate-400">Persentase suara penghuni terhadap skala sensasi dingin s/d panas</p>
+                  <h3 class="text-sm font-bold text-slate-900">Respondent Thermal Sensation Distribution (TSV 7-Point)</h3>
+                  <p class="text-xs text-slate-400">Percentage of occupant votes across the cold-to-hot sensation scale</p>
                 </div>
-                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 font-mono">58 Responden</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 font-mono">58 Respondents</span>
               </div>
 
               <div class="h-[210px] w-full pt-1">
@@ -533,18 +533,18 @@
               </div>
 
               <p class="text-[11px] text-slate-500 pt-1 border-t border-slate-100 leading-relaxed font-mono">
-                Mayoritas responden (58,6%) berada pada titik <strong class="text-teal-800">0 (Neutral)</strong> dan total 87,9% berada dalam rentang toleransi nyaman [-1, +1], memenuhi kriteria keberhasilan ASHRAE 55.
+                The majority of respondents (58.6%) are at <strong class="text-teal-800">0 (Neutral)</strong> and 87.9% total fall within the comfortable tolerance range [-1, +1], meeting ASHRAE 55 criteria.
               </p>
             </div>
 
-            <!-- Grafik 2: Korelasi Suhu Terukur vs Sensasi Penghuni -->
+            <!-- Chart 2: Measured Temperature vs Occupant Sensation Correlation -->
             <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 space-y-3">
               <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
                 <div>
-                  <h3 class="text-sm font-bold text-slate-900">Korelasi Suhu Terukur (Ta) vs Sensasi Termal Penghuni</h3>
-                  <p class="text-xs text-slate-400">Titik netral (Vote = 0) tercapai pada suhu rata-rata 24.2 °C</p>
+                  <h3 class="text-sm font-bold text-slate-900">Measured Temperature (Ta) vs Occupant Thermal Sensation</h3>
+                  <p class="text-xs text-slate-400">Neutral point (Vote = 0) achieved at an average temperature of 24.2 °C</p>
                 </div>
-                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 font-mono">Regresi Linier</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 font-mono">Linear Regression</span>
               </div>
 
               <div class="h-[210px] w-full pt-1">
@@ -553,16 +553,16 @@
             </div>
           </div>
 
-          <!-- SEKSI GRAFIK 2: ANALISIS KENYAMANAN VISUAL (CAHAYA) -->
+          <!-- CHART SECTION 2: VISUAL COMFORT ANALYSIS -->
           <div id="charts-visual-section" class="space-y-4 hidden">
-            <!-- Grafik 1: Distribusi Sensasi Pencahayaan Responden -->
+            <!-- Chart 1: Lighting Sensation Vote Distribution -->
             <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 space-y-3">
               <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
                 <div>
-                  <h3 class="text-sm font-bold text-slate-900">Distribusi Sensasi Pencahayaan Responden (LSV 7-Point)</h3>
-                  <p class="text-xs text-slate-400">Persentase suara penghuni terhadap skala sangat redup s/d sangat terang</p>
+                  <h3 class="text-sm font-bold text-slate-900">Respondent Lighting Sensation Distribution (LSV 7-Point)</h3>
+                  <p class="text-xs text-slate-400">Percentage of occupant votes across the very dark to very bright scale</p>
                 </div>
-                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 font-mono">58 Responden</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 font-mono">58 Respondents</span>
               </div>
 
               <div class="h-[210px] w-full pt-1">
@@ -570,18 +570,18 @@
               </div>
 
               <p class="text-[11px] text-slate-500 pt-1 border-t border-slate-100 leading-relaxed font-mono">
-                Mayoritas responden (62,1%) menilai pencahayaan berada pada titik <strong class="text-teal-800">Neutral (0)</strong> dan total 88,0% berada dalam rentang nyaman, selaras dengan rekomendasi SNI 03-6197 (350–500 Lux).
+                The majority of respondents (62.1%) rated lighting at <strong class="text-teal-800">Neutral (0)</strong> and 88.0% total fall within the comfortable range, aligned with SNI 03-6197 recommendations (350–500 Lux).
               </p>
             </div>
 
-            <!-- Grafik 2: Korelasi Iluminansi Meja (Lux) vs Sensasi Visual Penghuni -->
+            <!-- Chart 2: Desk Illuminance (Lux) vs Occupant Visual Sensation Correlation -->
             <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 space-y-3">
               <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
                 <div>
-                  <h3 class="text-sm font-bold text-slate-900">Korelasi Tingkat Iluminansi Meja (Lux) vs Sensasi Visual</h3>
-                  <p class="text-xs text-slate-400">Titik ideal penghuni (Vote = 0) tercapai pada intensitas rata-rata 462 Lux</p>
+                  <h3 class="text-sm font-bold text-slate-900">Desk Illuminance (Lux) vs Visual Sensation Correlation</h3>
+                  <p class="text-xs text-slate-400">Ideal occupant point (Vote = 0) achieved at an average intensity of 462 Lux</p>
                 </div>
-                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 font-mono">Regresi Linier</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 font-mono">Linear Regression</span>
               </div>
 
               <div class="h-[210px] w-full pt-1">
@@ -594,28 +594,28 @@
 
       </section>
 
-      <!-- ── LOG RESPON TERBARU PENGAWASAN BEMS (HANYA BISA DILIHAT OLEH ADMIN) ── -->
-      <section id="recent-log-section" aria-label="Tabel Respon Terbaru" class="w-full bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 space-y-3">
+      <!-- ── RECENT BEMS MONITORING RESPONSES LOG (ADMIN ONLY) ── -->
+      <section id="recent-log-section" aria-label="Recent Responses Table" class="w-full bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 space-y-3">
         <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
           <div>
-            <h2 class="text-sm font-bold text-slate-900">Catatan Masukan Umpan Balik Terbaru (Real-Time Comfort Log)</h2>
-            <p class="text-xs text-slate-500">Daftar feedback termal &amp; visual penghuni yang diperbarui secara langsung saat pengiriman form</p>
+            <h2 class="text-sm font-bold text-slate-900">Recent Feedback Log (Real-Time Comfort Log)</h2>
+            <p class="text-xs text-slate-500">Live list of occupant thermal &amp; visual feedback updated upon form submission</p>
           </div>
-          <span class="text-xs font-mono text-slate-500">Pembaruan: <strong class="text-slate-800">Event-Driven Live</strong></span>
+          <span class="text-xs font-mono text-slate-500">Updates: <strong class="text-slate-800">Event-Driven Live</strong></span>
         </div>
 
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-left border-collapse">
             <thead>
               <tr class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
-                <th class="py-2.5 px-3">Waktu (WIB)</th>
-                <th class="py-2.5 px-3">Zona Kerja</th>
-                <th class="py-2.5 px-3">Kategori</th>
-                <th class="py-2.5 px-3">Metrik Terukur</th>
-                <th class="py-2.5 px-3">Sensasi (TSV/LSV)</th>
-                <th class="py-2.5 px-3">Preferensi</th>
-                <th class="py-2.5 px-3">Kepuasan</th>
-                <th class="py-2.5 px-3">Komentar Penghuni</th>
+                <th class="py-2.5 px-3">Time (WIB)</th>
+                <th class="py-2.5 px-3">Work Zone</th>
+                <th class="py-2.5 px-3">Category</th>
+                <th class="py-2.5 px-3">Measured Metric</th>
+                <th class="py-2.5 px-3">Sensation (TSV/LSV)</th>
+                <th class="py-2.5 px-3">Preference</th>
+                <th class="py-2.5 px-3">Satisfaction</th>
+                <th class="py-2.5 px-3">Occupant Comment</th>
               </tr>
             </thead>
             <tbody id="fb-recent-tbody" class="divide-y divide-slate-100">
@@ -628,10 +628,10 @@
       <!-- ── Footer ── -->
       <footer class="flex flex-wrap items-center justify-between text-xs text-slate-400 pt-4 border-t border-slate-200/70 px-1 mt-6">
         <div>
-          <p class="font-medium text-slate-600">BEMS Living Lab · Departemen Teknik Elektro FT UNS</p>
-          <p class="text-[11px] text-slate-400 mt-0.5">Sistem Integrasi Persepsi Manusia &amp; Otomasi Gedung (Occupant-Centric Control).</p>
+          <p class="font-medium text-slate-600">BEMS Living Lab · Department of Electrical Engineering, FT UNS</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Human Perception &amp; Building Automation Integration System (Occupant-Centric Control).</p>
         </div>
-        <p class="font-mono text-right text-[11px]">Standar Evaluasi: <span class="font-semibold text-slate-600">ASHRAE 55 &amp; ISO 7730 / CIE SNI 03-6197</span></p>
+        <p class="font-mono text-right text-[11px]">Evaluation Standards: <span class="font-semibold text-slate-600">ASHRAE 55 &amp; ISO 7730 / CIE SNI 03-6197</span></p>
       </footer>
 
     </main>
@@ -651,7 +651,7 @@
 <script src="assets/js/pages/page-init.js?v=27"></script>
 
 <script>
-  // Pastikan sesi tamu otomatis dibuat jika pengguna membuka halaman tanpa login terlebih dahulu
+  // Ensure a guest session is created automatically if the page is opened without logging in first
   if (!Session.get()) {
     Session.save({
       user: "guest",

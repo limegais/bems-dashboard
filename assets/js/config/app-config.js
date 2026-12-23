@@ -1,7 +1,7 @@
 /**
  * BEMS Dashboard — App Configuration
  * Broker: 128.199.206.166:1883 (TCP) / :9001 (WebSocket)
- * Topic layout sesuai sensing/README.md
+ * Topic layout per sensing/README.md
  */
 const APP_CONFIG = {
   USE_MOCK: true,
@@ -19,8 +19,8 @@ const APP_CONFIG = {
   },
 
   MQTT: {
-    // Bridge WebSocket menghubungkan browser ke broker TCP 128.199.206.166:1883
-    // Menggunakan port 9002 (port 9001 dicadangkan/dipakai docker)
+    // WebSocket bridge connects the browser to TCP broker 128.199.206.166:1883
+    // Uses port 9002 (port 9001 is reserved/used by Docker)
     BROKER_URL: (function () {
       const isHttps = typeof window !== "undefined" && window.location && window.location.protocol === "https:";
       const host = (typeof window !== "undefined" && window.location && window.location.hostname) ? window.location.hostname : "localhost";
@@ -31,7 +31,7 @@ const APP_CONFIG = {
         if (params.get("ws_port")) wsPort = params.get("ws_port");
       }
       if (isHttps) {
-        // Jika diakses via https://bems.iotlab-uns.my.id, gunakan wss://ws-bems.iotlab-uns.my.id
+        // When accessed via https://bems.iotlab-uns.my.id, use wss://ws-bems.iotlab-uns.my.id
         if (host.includes("bems.iotlab-uns.my.id")) {
           return "wss://ws-bems.iotlab-uns.my.id";
         }
@@ -48,16 +48,16 @@ const APP_CONFIG = {
       connectTimeout: 10000,
     },
 
-    // ── Topic yang di-subscribe ─────────────────────────────────────────────
+    // ── Subscribed Topics ────────────────────────────────────────────────────
     TOPICS: {
-      all:            "#",                  // subscribe ke seluruh topic data & status
-      sht_all:        "+/sensor/+/state",   // semua node SHT31 + NNZN state
-      sht_status:     "+/status",           // LWT setiap node
+      all:            "#",                  // subscribe to all data & status topics
+      sht_all:        "+/sensor/+/state",   // all SHT31 + NNZN state nodes
+      sht_status:     "+/status",           // LWT for each node
       nnzn_sensors:   "nnzn-weather/sensor/+/state",
       nnzn_status:    "nnzn-weather/status",
     },
 
-    // ── Topic Kontrol & Feedback Smartroom (AC & Lampu) ─────────────────────
+    // ── Smartroom Control & Feedback Topics (AC & Lighting) ──────────────────
     SMARTROOM_TOPICS: {
       ac_control:    "smartroom/ac/control",
       ac_mode:       "smartroom/ac/mode",
@@ -69,8 +69,8 @@ const APP_CONFIG = {
       lamp_sensors:  "smartroom/lamp/sensors",
     },
 
-    // ── Peta alias topic MQTT → canonical node ──────────────────────────────
-    // Mendukung pesan dari broker berformat angka (sht-1..6) maupun huruf lama (sht-g, c, a, d, h, e)
+    // ── MQTT topic alias map → canonical node ────────────────────────────────
+    // Supports numeric broker topics (sht-1..6) as well as legacy letter IDs (sht-g, c, a, d, h, e)
     SHT_ALIAS: {
       "sht-1": "sht-1",
       "sht-2": "sht-2",
@@ -86,7 +86,7 @@ const APP_CONFIG = {
       "sht-e": "sht-6",
     },
 
-    // ── Peta node → metadata (Penamaan Baru: sht-1 s.d. sht-6) ───────────────
+    // ── Node → metadata map (New naming: sht-1 through sht-6) ────────────────
     // Mapping: sht-1 (G), sht-2 (C), sht-3 (A), sht-4 (D), sht-5 (H), sht-6 (E)
     SHT_NODES: {
       "sht-1": { label: "SHT-1", legacy: "G", zone: "Window (WB1)",  ip: "10.18.13.181" },

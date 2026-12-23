@@ -1,9 +1,9 @@
 /**
  * BEMS Dashboard — Lighting Monitoring Service
- * Menghubungkan telemetri sistem pencahayaan Living Lab dari:
- * 1. MySQL Database (iotlabun_sbms) via api_energy.php (id_kwh=3) untuk daya lampu (Watt/kW), arus, tegangan, total energi
- * 2. MQTT Telemetry (128.199.206.166) via window.liveData.nnzn untuk 4 sensor Lux meja kerja (LX1–LX4) & Lux outdoor
- * 3. Kalkulasi Kenyamanan Visual SNI 03-6197 & Daylight Harvesting Energy Savings
+ * Connects Living Lab lighting system telemetry from:
+ * 1. MySQL Database (iotlabun_sbms) via api_energy.php (id_kwh=3) for lighting power (Watt/kW), current, voltage, total energy
+ * 2. MQTT Telemetry (128.199.206.166) via window.liveData.nnzn for 4 workbench lux sensors (LX1–LX4) & outdoor lux
+ * 3. SNI 03-6197 Visual Comfort Calculation & Daylight Harvesting Energy Savings
  */
 
 (function () {
@@ -13,7 +13,7 @@
   const API_KEY = (window.APP_CONFIG && window.APP_CONFIG.ENERGY && window.APP_CONFIG.ENERGY.API_KEY) || "iotlab_smartroom_2024";
   const POLL_INTERVAL = 3500;
   const TARIF_KWH = 1500; // Rp/kWh
-  const TARGET_LUX_SNI = 480; // Standar meja kerja SNI 03-6197: 350-500 Lux
+  const TARGET_LUX_SNI = 480; // SNI 03-6197 workbench standard: 350–500 Lux
 
   let pollTimer = null;
   let isPolling = false;
@@ -26,7 +26,7 @@
     power: null
   };
 
-  // Cache data historis
+  // Historical data cache
   let cachedHistory = {
     labels: [],
     power: [],
@@ -52,7 +52,7 @@
     if (el) el.textContent = val;
   }
 
-  // Tooltip Dark Glassmorphism
+  // Dark Glassmorphism Tooltip
   const darkTooltip = {
     backgroundColor: "rgba(15, 23, 42, 0.92)",
     titleColor: "#f8fafc",
@@ -65,7 +65,7 @@
     usePointStyle: true
   };
 
-  // ── 1. Fetch Real-Time Lighting Data dari MySQL (id_kwh=3) ───────────────────
+  // ── 1. Fetch Real-Time Lighting Data from MySQL (id_kwh=3) ──────────────────
   async function fetchLiveLightingData() {
     try {
       const res = await fetch(`${API_URL}?key=${API_KEY}`, { cache: "no-store" });
@@ -84,20 +84,20 @@
       let pf = 0.92;
       if (appKva > 0) pf = Math.min(1.0, powerKw / appKva);
 
-      // Raw energy dari Wh ke kWh
+      // Raw energy from Wh to kWh
       const rawEnergy = parseFloat(lamp.total_energy || 0);
       const totalKwh = rawEnergy > 1000 ? rawEnergy / 1000 : rawEnergy;
 
-      // Status Nyala / Standby Lampu (Total terpasang 4 x 70W = 280W)
-      // Beban standby driver biasanya ~0.05A dengan PF ~0 (daya aktif 0 W). Jika daya >= 15W barulah fixture aktif
+      // Lamp ON / Standby status (Total installed: 4 x 70W = 280W)
+      // Driver standby load is typically ~0.05A with PF ~0 (active power 0 W). Active when power >= 15W
       const isLampOn = powerWatt >= 15 || powerKw >= 0.015;
       const lampStatusBadge = document.getElementById("light-operational-badge");
       if (lampStatusBadge) {
         if (isLampOn) {
-          lampStatusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-500"></span> Fixture Aktif (${fmt(powerWatt, 0)} W)`;
+          lampStatusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-500"></span> Fixtures Active (${fmt(powerWatt, 0)} W)`;
           lampStatusBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-50 text-slate-800 border border-slate-200 inline-flex items-center gap-1.5";
         } else {
-          lampStatusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-400"></span> Standby / Padam (0 W)`;
+          lampStatusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-400"></span> Standby / Off (0 W)`;
           lampStatusBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 inline-flex items-center gap-1.5";
         }
       }
@@ -111,7 +111,7 @@
       const estCost = Math.round(totalKwh * TARIF_KWH);
       setEl("light-est-cost", "Rp " + estCost.toLocaleString("id-ID"));
 
-      // Update Tabel Telemetri Parameter Listrik Submeter Lampu
+      // Update Lighting Submeter Electrical Telemetry Table
       setEl("tbl-light-pwr-w", fmt(powerWatt, 1));
       setEl("tbl-light-pwr-kw", fmt(powerKw, 3));
       setEl("tbl-light-volt", fmt(voltV, 1));
@@ -123,22 +123,22 @@
       setEl("tbl-light-kwh", fmt(totalKwh, 2));
       setEl("tbl-light-ts", lamp.created_at ? lamp.created_at.substring(11, 19) + " WIB" : "--");
 
-      // Update badge evaluasi PF di tabel
+      // Update PF evaluation badge in table
       const pfEvalBadge = document.getElementById("tbl-light-pf-badge");
       if (pfEvalBadge) {
         if (!isLampOn) {
           pfEvalBadge.textContent = "Standby (Driver Idle)";
           pfEvalBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200";
         } else if (pf >= 0.90) {
-          pfEvalBadge.textContent = "Bagus (>0.90)";
+          pfEvalBadge.textContent = "Good (>0.90)";
           pfEvalBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200";
         } else {
-          pfEvalBadge.textContent = "Perlu Kompensasi";
+          pfEvalBadge.textContent = "Needs Compensation";
           pfEvalBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-slate-50 text-slate-700 border border-slate-200";
         }
       }
 
-      // Sambungkan dengan Data Sensor Lux dari MQTT
+      // Sync with Lux sensor data from MQTT
       updateVisualComfortMetrics();
 
     } catch (err) {
@@ -146,11 +146,11 @@
     }
   }
 
-  // ── 2. Update Visual Comfort & Sensor Lux dari MQTT ───────────────────────────
+  // ── 2. Update Visual Comfort & Lux Sensors from MQTT ──────────────────────────
   function updateVisualComfortMetrics() {
     const nnzn = (window.liveData && window.liveData.nnzn) || {};
 
-    // 4 sensor lux meja kerja
+    // 4 workbench lux sensors
     const lx1 = nnzn["lx1_lux"] && nnzn["lx1_lux"].value !== null ? parseFloat(nnzn["lx1_lux"].value) : 492;
     const lx2 = nnzn["lx2_lux"] && nnzn["lx2_lux"].value !== null ? parseFloat(nnzn["lx2_lux"].value) : 475;
     const lx3 = nnzn["lx3_lux"] && nnzn["lx3_lux"].value !== null ? parseFloat(nnzn["lx3_lux"].value) : 448;
@@ -161,10 +161,10 @@
     const solar = nnzn["g_out_irradiance"] && nnzn["g_out_irradiance"].value !== null ? parseFloat(nnzn["g_out_irradiance"].value) : 185;
 
     const deskLuxList = [
-      { id: "WB1", name: "Meja 1 (Window)", val: lx1 },
-      { id: "WB2", name: "Meja 2 (Middle)", val: lx2 },
-      { id: "WB3", name: "Meja 3 (Inner)", val: lx3 },
-      { id: "WB4", name: "Meja 4 (Right)", val: lx4 }
+      { id: "WB1", name: "Desk 1 (Window)", val: lx1 },
+      { id: "WB2", name: "Desk 2 (Middle)", val: lx2 },
+      { id: "WB3", name: "Desk 3 (Inner)", val: lx3 },
+      { id: "WB4", name: "Desk 4 (Right)", val: lx4 }
     ];
     const luxVals = deskLuxList.map(d => d.val);
 
@@ -176,22 +176,22 @@
     const minLux = minObj.val;
     const maxLux = Math.max(...luxVals);
 
-    // ── 3. Illuminance Uniformity (U_0) = E_min / E_avg (Standar SNI 03-6197 >= 0.60)
+    // ── 3. Illuminance Uniformity (U_0) = E_min / E_avg (SNI 03-6197 standard >= 0.60)
     const uniformity = avgLux > 0 ? (minLux / avgLux) : 0.70;
 
     // ── 4. Illuminance Compliance (IC) = (N_compliant / N_valid) * 100%
-    // Target pencahayaan meja kerja SNI: 350 s/d 550 Lux
+    // SNI workbench lighting target: 350 to 550 Lux
     const targetMin = 350;
     const targetMax = 550;
     const compliantCount = luxVals.filter(v => v >= targetMin && v <= targetMax).length;
     const compliancePct = (compliantCount / luxVals.length) * 100;
 
     // ── 5. Visual Discomfort Index (VDI) = (1/4) * sum( |E_i - E_target| / E_target )
-    // E_target = 450 Lux (titik tengah rekomendasi kenyamanan visual SNI)
+    // E_target = 450 Lux (midpoint of SNI visual comfort recommendation)
     const targetLux = 450;
     const vdi = (1 / luxVals.length) * luxVals.reduce((acc, v) => acc + (Math.abs(v - targetLux) / targetLux), 0);
 
-    // Daylight Harvesting Savings: kontribusi cahaya alami
+    // Daylight Harvesting Savings: natural light contribution
     let daylightSavingPct = 38.5;
     if (lxOut > 2000) {
       daylightSavingPct = 48.0;
@@ -201,7 +201,7 @@
       daylightSavingPct = 18.0;
     }
 
-    // Tampilkan di Peta / Denah
+    // Display on Map / Floor Plan
     setEl("map-lx1", fmt(lx1, 0) + " Lux");
     setEl("map-lx2", fmt(lx2, 0) + " Lux");
     setEl("map-lx3", fmt(lx3, 0) + " Lux");
@@ -209,7 +209,7 @@
     setEl("map-lx-out", fmt(lxOut, 0) + " Lux");
     setEl("map-irradiance", fmt(solar, 0) + " W/m²");
 
-    // ── Render 5 Parameter Iluminansi (Cards & Badges) ──
+    // ── Render 5 Illuminance Parameters (Cards & Badges) ──
     // 1. E_avg
     setEl("light-eavg", fmt(avgLux, 1) + " Lux");
     setEl("light-avg-lux", fmt(avgLux, 0) + " Lux");
@@ -220,10 +220,10 @@
         eavgBadge.textContent = "Optimal (SNI 350–550 Lux)";
         eavgBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono";
       } else if (avgLux < 350) {
-        eavgBadge.textContent = "Kurang Terang (<350 Lux)";
+        eavgBadge.textContent = "Too Dim (<350 Lux)";
         eavgBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-slate-50 text-slate-700 border border-slate-200 font-mono";
       } else {
-        eavgBadge.textContent = "Terlalu Terang (>550 Lux)";
+        eavgBadge.textContent = "Too Bright (>550 Lux)";
         eavgBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono";
       }
     }
@@ -234,10 +234,10 @@
     const u0Badge = document.getElementById("light-u0-badge");
     if (u0Badge) {
       if (uniformity >= 0.60) {
-        u0Badge.textContent = "Merata (SNI ≥ 0.60)";
+        u0Badge.textContent = "Uniform (SNI ≥ 0.60)";
         u0Badge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono";
       } else {
-        u0Badge.textContent = "Kurang Merata (<0.60)";
+        u0Badge.textContent = "Uneven (<0.60)";
         u0Badge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-slate-50 text-slate-700 border border-slate-200 font-mono";
       }
     }
@@ -248,7 +248,7 @@
     setEl("light-max-lux", fmt(maxLux, 0) + " Lux");
     const eminBadge = document.getElementById("light-emin-badge");
     if (eminBadge) {
-      eminBadge.textContent = `Tergelap: ${minObj.id} (${minObj.name.split(" ")[0]})`;
+      eminBadge.textContent = `Darkest: ${minObj.id} (${minObj.name.split(" ")[0]})`;
       eminBadge.className = minLux >= 350 
         ? "px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono"
         : "px-2 py-0.5 rounded text-[10px] font-bold bg-slate-50 text-slate-700 border border-slate-200 font-mono";
@@ -258,7 +258,7 @@
     setEl("light-ic", compliancePct.toFixed(1) + "%");
     const icBadge = document.getElementById("light-ic-badge");
     if (icBadge) {
-      icBadge.textContent = `${compliantCount}/4 Meja Sesuai Target`;
+      icBadge.textContent = `${compliantCount}/4 Desks On Target`;
       icBadge.className = compliancePct >= 100
         ? "px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono"
         : (compliancePct >= 75 ? "px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono" : "px-2 py-0.5 rounded text-[10px] font-bold bg-slate-50 text-slate-700 border border-slate-200 font-mono");
@@ -269,40 +269,40 @@
     const vdiBadge = document.getElementById("light-vdi-badge");
     if (vdiBadge) {
       if (vdi <= 0.10) {
-        vdiBadge.textContent = "Sangat Nyaman (VDI ≤ 0.10)";
+        vdiBadge.textContent = "Very Comfortable (VDI ≤ 0.10)";
         vdiBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono";
       } else if (vdi <= 0.20) {
-        vdiBadge.textContent = "Nyaman Terkendali";
+        vdiBadge.textContent = "Controlled Comfort";
         vdiBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono";
       } else {
-        vdiBadge.textContent = "Ada Potensi Silau/Gelap";
+        vdiBadge.textContent = "Glare / Dim Risk";
         vdiBadge.className = "px-2 py-0.5 rounded text-[10px] font-bold bg-slate-50 text-slate-700 border border-slate-200 font-mono";
       }
     }
 
-    // Status Kerataan Cahaya Lama (kompatibilitas)
+    // Legacy uniformity status (backward compatibility)
     const uniformityBadge = document.getElementById("light-uniformity-badge");
     if (uniformityBadge) {
       if (uniformity >= 0.60) {
-        uniformityBadge.textContent = "Nyaman & Merata (SNI ≥0.60)";
+        uniformityBadge.textContent = "Comfortable & Uniform (SNI ≥0.60)";
         uniformityBadge.className = "text-teal-700 font-bold";
       } else {
-        uniformityBadge.textContent = "Kurang Merata (<0.60)";
+        uniformityBadge.textContent = "Uneven (<0.60)";
         uniformityBadge.className = "text-slate-700 font-bold";
       }
     }
 
-    // Evaluasi Kesesuaian SNI Lama
+    // Legacy SNI compliance evaluation
     const evalBadge = document.getElementById("light-sni-badge");
     if (evalBadge) {
       if (avgLux >= 350 && avgLux <= 550) {
-        evalBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-teal-500"></span> Memenuhi SNI (350–500 Lux)`;
+        evalBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-teal-500"></span> Meets SNI (350–500 Lux)`;
         evalBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200 inline-flex items-center gap-1.5";
       } else if (avgLux < 350) {
-        evalBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-500"></span> Kurang Cahaya (<350 Lux)`;
+        evalBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-500"></span> Underlit (<350 Lux)`;
         evalBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-50 text-slate-700 border border-slate-200 inline-flex items-center gap-1.5";
       } else {
-        evalBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-teal-500"></span> Terang Tinggi (>550 Lux)`;
+        evalBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-teal-500"></span> High Brightness (>550 Lux)`;
         evalBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200 inline-flex items-center gap-1.5";
       }
     }
@@ -311,11 +311,11 @@
     setEl("light-outdoor-lux", fmt(lxOut, 0) + " Lux");
   }
 
-  // ── 3. Fetch Data Historis Lampu dari MySQL ───────────────────────────────────
+  // ── 3. Fetch Historical Lighting Data from MySQL ──────────────────────────────
   async function loadLightingHistory(period) {
     activePeriod = period || "24h";
 
-    // Update styling tombol filter periode
+    // Update period filter button styling
     document.querySelectorAll(".light-period-btn").forEach(btn => {
       if (btn.getAttribute("data-period") === activePeriod) {
         btn.className = "light-period-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#0f6b64] text-white shadow-sm";
@@ -365,7 +365,7 @@
         powerWattData.push(parseFloat((pwrKw * 1000).toFixed(1)));
         currentData.push(parseFloat(item.arus || 0));
 
-        // Model simulasi dinamika pencahayaan meja kerja terhadap cahaya matahari
+        // Simulation model for workbench lighting response to daylight
         const hour = parseInt(timeLabel.substring(0, 2)) || 12;
         const isDaytime = hour >= 7 && hour <= 17;
         const daylightFactor = isDaytime ? Math.sin(((hour - 7) / 10) * Math.PI) * 1800 : 0;
@@ -374,7 +374,7 @@
         outdoorLuxData.push(outLux);
         solarData.push(Math.round(outLux * 0.12));
 
-        // Meja kerja: WB1 (dekat jendela) mendapat porsi cahaya alami lebih besar
+        // Workbenches: WB1 (near window) receives a larger share of daylight
         const baseDesk = 380 + (pwrKw > 0 ? 80 : 0);
         const wb1 = Math.round(baseDesk + (outLux * 0.08));
         const wb2 = Math.round(baseDesk + (outLux * 0.04));
@@ -401,7 +401,7 @@
         solar: solarData
       };
 
-      // Update Chart 1: Iluminansi 4 Meja Kerja vs Target SNI
+      // Update Chart 1: 4-Workbench Illuminance vs SNI Target
       if (charts.lux) {
         charts.lux.data.labels = labels;
         charts.lux.data.datasets[0].data = lx1Data;
@@ -412,7 +412,7 @@
         charts.lux.update();
       }
 
-      // Update Chart 2: Korelasi Daylight Harvesting (Outdoor vs Indoor)
+      // Update Chart 2: Daylight Harvesting Correlation (Outdoor vs Indoor)
       if (charts.correlation) {
         charts.correlation.data.labels = labels;
         charts.correlation.data.datasets[0].data = lx1Data;
@@ -420,7 +420,7 @@
         charts.correlation.update();
       }
 
-      // Update Chart 3: Profil Daya Listrik Lampu (Watt)
+      // Update Chart 3: Lighting Electrical Power Profile (Watts)
       if (charts.power) {
         charts.power.data.labels = labels;
         charts.power.data.datasets[0].data = powerWattData;
@@ -433,9 +433,9 @@
     }
   }
 
-  // ── 4. Inisialisasi Chart.js ──────────────────────────────────────────────────
+  // ── 4. Initialize Chart.js ────────────────────────────────────────────────────
   function initLightingCharts() {
-    // 1. Chart Iluminansi 4 Meja Kerja vs Target SNI 480 Lux
+    // 1. 4-Workbench Illuminance vs SNI 480 Lux Target Chart
     const luxCanvas = document.getElementById("lightingLuxChart");
     if (luxCanvas) {
       const ctx = luxCanvas.getContext("2d");
@@ -493,7 +493,7 @@
               pointHoverRadius: 6
             },
             {
-              label: "Target Iluminansi SNI 03-6197 (480 Lux)",
+              label: "SNI 03-6197 Illuminance Target (480 Lux)",
               data: [],
               borderColor: "#0f172a",
               borderDash: [5, 5],
@@ -538,7 +538,7 @@
       });
     }
 
-    // 2. Chart Korelasi Daylight Harvesting (Outdoor vs Indoor)
+    // 2. Daylight Harvesting Correlation Chart (Outdoor vs Indoor)
     const corrCanvas = document.getElementById("lightingCorrelationChart");
     if (corrCanvas) {
       const ctx = corrCanvas.getContext("2d");
@@ -552,7 +552,7 @@
           labels: [],
           datasets: [
             {
-              label: "Iluminansi Indoor WB1 Jendela (Lux)",
+              label: "Indoor WB1 Window Illuminance (Lux)",
               data: [],
               borderColor: "#0f6b64",
               backgroundColor: "transparent",
@@ -563,7 +563,7 @@
               pointHoverRadius: 6
             },
             {
-              label: "Cahaya Alami Outdoor (Lux)",
+              label: "Outdoor Daylight (Lux)",
               data: [],
               borderColor: "#475569",
               backgroundColor: gradOut,
@@ -626,7 +626,7 @@
       });
     }
 
-    // 3. Chart Profil Daya Listrik Lampu (Watt)
+    // 3. Lighting Electrical Power Profile Chart (Watts)
     const pwrCanvas = document.getElementById("lightingPowerChart");
     if (pwrCanvas) {
       const ctx = pwrCanvas.getContext("2d");
@@ -640,7 +640,7 @@
           labels: [],
           datasets: [
             {
-              label: "Daya Aktif Lampu (Watt)",
+              label: "Lighting Active Power (Watts)",
               data: [],
               borderColor: "#64748b",
               backgroundColor: gradPwr,
@@ -652,7 +652,7 @@
               pointHoverRadius: 6
             },
             {
-              label: "Arus Beban Lampu (A)",
+              label: "Lighting Load Current (A)",
               data: [],
               borderColor: "#0d9488",
               backgroundColor: "transparent",
@@ -675,8 +675,8 @@
               ...darkTooltip,
               callbacks: {
                 label: (ctx) => {
-                  if (ctx.datasetIndex === 0) return ` Daya: ${ctx.parsed.y.toFixed(1)} Watt`;
-                  return ` Arus: ${ctx.parsed.y.toFixed(2)} A`;
+                  if (ctx.datasetIndex === 0) return ` Power: ${ctx.parsed.y.toFixed(1)} Watts`;
+                  return ` Current: ${ctx.parsed.y.toFixed(2)} A`;
                 }
               }
             }
@@ -715,11 +715,11 @@
       });
     }
 
-    // Load histori awal
+    // Load initial history
     loadLightingHistory("24h");
   }
 
-  // ── 5. Ekspor CSV Telemetri Submeter Lampu dari MySQL ─────────────────────────
+  // ── 5. Lighting Submeter CSV Export from MySQL ────────────────────────────────
   async function exportLightingCSV() {
     const fromInput = document.getElementById("export-light-from");
     const toInput = document.getElementById("export-light-to");
@@ -730,7 +730,7 @@
     const btn = document.getElementById("btn-export-light");
     if (btn) {
       btn.disabled = true;
-      btn.innerHTML = `<span class="inline-block animate-spin mr-1">↻</span> Menyiapkan CSV...`;
+      btn.innerHTML = `<span class="inline-block animate-spin mr-1">↻</span> Preparing CSV...`;
     }
 
     try {
@@ -740,11 +740,11 @@
       const rows = json.rows || [];
 
       if (!rows.length) {
-        alert("Tidak ada data lampu ditemukan untuk rentang tanggal " + from + " s/d " + to);
+        alert("No lighting data found for the date range " + from + " to " + to);
         return;
       }
 
-      const headers = ["Timestamp", "Tegangan (V)", "Arus (A)", "Frekuensi (Hz)", "Active Power (kW)", "Active Power (Watt)", "Reactive Power (kVAR)", "Apparent Power (kVA)", "Power Factor", "Energy Interval (kWh)"];
+      const headers = ["Timestamp", "Voltage (V)", "Current (A)", "Frequency (Hz)", "Active Power (kW)", "Active Power (Watt)", "Reactive Power (kVAR)", "Apparent Power (kVA)", "Power Factor", "Energy Interval (kWh)"];
       const csvLines = [headers.join(",")];
 
       rows.forEach(r => {
@@ -773,11 +773,11 @@
       document.body.removeChild(link);
       URL.revokeObjectURL(dlUrl);
     } catch (e) {
-      alert("Gagal mengunduh CSV: " + e.message);
+      alert("Failed to download CSV: " + e.message);
     } finally {
       if (btn) {
         btn.disabled = false;
-        btn.innerHTML = `<svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg> Unduh CSV Telemetri Lampu`;
+        btn.innerHTML = `<svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg> Download Lighting Telemetry CSV`;
       }
     }
   }
@@ -839,17 +839,17 @@
     if (!lamp || !lamp.lastSeen) {
       if (badge) {
         badge.textContent = (brokerStatus === "online" || apiConnected)
-          ? "MQTT Terhubung · Menunggu telemetri Lampu..."
+          ? "MQTT Connected · Waiting for Lighting telemetry..."
           : brokerStatus === "offline"
-          ? "MQTT Terputus (cek bridge.py / server.py)"
-          : "Menghubungkan MQTT...";
+          ? "MQTT Disconnected (check bridge.py / server.py)"
+          : "Connecting MQTT...";
       }
       return;
     }
     const b1 = Math.round(parseFloat(lamp.brightness1 ?? 0));
     const b2 = Math.round(parseFloat(lamp.brightness2 ?? 0));
     if (badge) {
-      badge.textContent = `Aktual: Z1 ${b1}% · Z2 ${b2}% · ${lamp.mode || "MANUAL"}`;
+      badge.textContent = `Actual: Z1 ${b1}% · Z2 ${b2}% · ${lamp.mode || "MANUAL"}`;
       badge.className = (b1 > 0 || b2 > 0)
         ? "px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-50 text-slate-800 border border-slate-200"
         : "px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-100 text-slate-700 border border-slate-200";
@@ -887,7 +887,7 @@
       window.addEventListener("bems:smartroom-lamp-update", syncLightSmartroomFeedback);
       window.addEventListener("bems:smartroom-control-error", (ev) => {
         if (ev?.detail?.apiPath?.includes("/lamp/")) {
-          setLightCtrlFeedback(`Gagal mengirim ke MQTT: ${ev.detail.message}`, false);
+          setLightCtrlFeedback(`Failed to send to MQTT: ${ev.detail.message}`, false);
         }
       });
       pollTimer = setInterval(fetchLiveLightingData, POLL_INTERVAL);
@@ -912,7 +912,7 @@
       lightCtrlState.opMode = m;
       renderLightControlUi();
       const ok = window.SmartroomControl ? !!window.SmartroomControl.setLampMode(m, { force: true }) : false;
-      setLightCtrlFeedback(ok ? `Mode kontrol Lampu diubah ke ${m}.` : "Gagal: MQTT belum terhubung ke broker.", ok);
+      setLightCtrlFeedback(ok ? `Lighting control mode changed to ${m}.` : "Failed: MQTT is not connected to the broker.", ok);
     },
     previewZone: function (zone, val) {
       lightCtrlState.feedbackLockUntil = Date.now() + 5000;
@@ -930,7 +930,7 @@
       const ok = window.SmartroomControl
         ? window.SmartroomControl.sendLampBrightness(lightCtrlState.z1, lightCtrlState.z2, { source: "dashboard" })
         : false;
-      setLightCtrlFeedback(ok ? `Lampu Z1: ${lightCtrlState.z1}%, Z2: ${lightCtrlState.z2}% terkirim ke MQTT.` : "Gagal: MQTT belum terhubung ke broker.", ok);
+      setLightCtrlFeedback(ok ? `Lights Z1: ${lightCtrlState.z1}%, Z2: ${lightCtrlState.z2}% sent to MQTT.` : "Failed: MQTT is not connected to the broker.", ok);
     },
     syncZone2ToZone1: function () {
       lightCtrlState.feedbackLockUntil = Date.now() + 5000;
@@ -941,7 +941,7 @@
       const ok = window.SmartroomControl
         ? window.SmartroomControl.sendLampBrightness(lightCtrlState.z1, lightCtrlState.z2, { source: "dashboard" })
         : false;
-      setLightCtrlFeedback(ok ? `Sync Z2 = Z1 (${lightCtrlState.z1}%) terkirim ke MQTT.` : "Gagal: MQTT belum terhubung ke broker.", ok);
+      setLightCtrlFeedback(ok ? `Sync Z2 = Z1 (${lightCtrlState.z1}%) sent to MQTT.` : "Failed: MQTT is not connected to the broker.", ok);
     },
     setPower: function (on) {
       lightCtrlState.feedbackLockUntil = Date.now() + 5000;
@@ -959,7 +959,7 @@
       const ok = window.SmartroomControl
         ? window.SmartroomControl.sendLampBrightness(lightCtrlState.z1, lightCtrlState.z2, { source: "dashboard" })
         : false;
-      setLightCtrlFeedback(ok ? `Lampu ${on ? "ON" : "OFF"} (${lightCtrlState.z1}% / ${lightCtrlState.z2}%) terkirim ke MQTT.` : "Gagal: MQTT belum terhubung ke broker.", ok);
+      setLightCtrlFeedback(ok ? `Lights ${on ? "ON" : "OFF"} (${lightCtrlState.z1}% / ${lightCtrlState.z2}%) sent to MQTT.` : "Failed: MQTT is not connected to the broker.", ok);
     },
     applyPreset: function (z1, z2) {
       lightCtrlState.feedbackLockUntil = Date.now() + 5000;
@@ -972,7 +972,7 @@
       const ok = window.SmartroomControl
         ? window.SmartroomControl.sendLampBrightness(z1, z2, { source: "dashboard" })
         : false;
-      setLightCtrlFeedback(ok ? `Preset Z1: ${z1}%, Z2: ${z2}% terkirim ke MQTT.` : "Gagal: MQTT belum terhubung ke broker.", ok);
+      setLightCtrlFeedback(ok ? `Preset Z1: ${z1}%, Z2: ${z2}% sent to MQTT.` : "Failed: MQTT is not connected to the broker.", ok);
     }
   };
 

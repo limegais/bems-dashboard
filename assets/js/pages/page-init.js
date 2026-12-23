@@ -1,4 +1,4 @@
-// Merender KPI dan caption chart ke container halaman dari data service.
+// Renders KPIs and chart captions into page containers from the data service.
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 }

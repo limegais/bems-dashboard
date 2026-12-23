@@ -1,4 +1,4 @@
-// Wrapper fetch tunggal: base URL, token Bearer, timeout, dan penanganan 401.
+// Single fetch wrapper: base URL, Bearer token, timeout, and 401 handling.
 class ApiError extends Error {
   constructor(message, status) {
     super(message);

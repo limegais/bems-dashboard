@@ -22,7 +22,7 @@
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 class="page-title text-2xl font-bold text-slate-900 tracking-tight">Operating &amp; Experiment Mode</h1>
-            <p class="page-subtitle text-sm text-slate-500 mt-1">Kendali AC dan lampu melalui mode Manual, Adaptive Closed-Loop, Scheduling, dan Optimasi ML.</p>
+            <p class="page-subtitle text-sm text-slate-500 mt-1">Control AC and lighting through Manual, Adaptive Closed-Loop, Scheduling, and ML Optimization modes.</p>
           </div>
 
           <!-- Active Mode Badge & Emergency Killswitch -->
@@ -34,9 +34,9 @@
               <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
               Safety Override (E-Stop)
             </button>
-            <button id="btn-experiment-export" onclick="window.BemsExport ? window.BemsExport.openModal('experiment') : null" class="px-4 py-2 rounded-lg bg-[#0f6b64] hover:bg-[#0b544e] text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 hover:shadow cursor-pointer" title="Export Log Eksperimen & Skenario Kendali">
+            <button id="btn-experiment-export" onclick="window.BemsExport ? window.BemsExport.openModal('experiment') : null" class="px-4 py-2 rounded-lg bg-[#0f6b64] hover:bg-[#0b544e] text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 hover:shadow cursor-pointer" title="Export Experiment Logs & Control Scenarios">
               <svg class="w-3.5 h-3.5 text-teal-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-              Export Data Eksperimen
+              Export Experiment Data
             </button>
           </div>
         </div>
@@ -63,7 +63,7 @@
           </div>
 
           <div class="flex items-center gap-3 text-xs text-slate-500 font-mono">
-            <span>Broker MQTT: <strong id="exp-mqtt-status" class="text-slate-700">Menghubungkan...</strong></span>
+            <span>MQTT Broker: <strong id="exp-mqtt-status" class="text-slate-700">Connecting...</strong></span>
             <span>·</span>
             <span>Controller: <strong class="text-slate-800">smartroom/ac &amp; smartroom/lamp</strong></span>
           </div>
@@ -73,39 +73,39 @@
       <!-- ── Live Telemetry Status Strip ── -->
       <section aria-label="Integrated Telemetry Status" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
         <div class="bg-white rounded-xl border border-slate-200/90 p-3 shadow-2xs">
-          <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block font-mono">Suhu Ruangan (Ta)</span>
+          <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block font-mono">Room Temp (Ta)</span>
           <strong id="live-room-temp" class="text-lg font-bold text-teal-900 font-mono block mt-0.5">24.2 °C</strong>
-          <span class="text-[11px] text-slate-500">6 Sensor SHT31</span>
+          <span class="text-[11px] text-slate-500">6 SHT31 Sensors</span>
         </div>
         <div class="bg-white rounded-xl border border-slate-200/90 p-3 shadow-2xs">
-          <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block font-mono">Cahaya Meja (Eavg)</span>
+          <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block font-mono">Desk Light (Eavg)</span>
           <strong id="live-desk-lux" class="text-lg font-bold text-slate-900 font-mono block mt-0.5">468 Lux</strong>
-          <span class="text-[11px] text-teal-700 font-medium">Target SNI: 480 Lux</span>
+          <span class="text-[11px] text-teal-700 font-medium">SNI Target: 480 Lux</span>
         </div>
         <div class="bg-white rounded-xl border border-slate-200/90 p-3 shadow-2xs">
-          <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block font-mono">Daya Aktif AC</span>
+          <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block font-mono">AC Active Power</span>
           <strong id="live-ac-power" class="text-lg font-bold text-teal-900 font-mono block mt-0.5">1.25 kW</strong>
           <span class="text-[11px] text-slate-500">Submeter Ch-1</span>
         </div>
         <div class="bg-white rounded-xl border border-slate-200/90 p-3 shadow-2xs">
-          <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block font-mono">Daya Lampu (Watt)</span>
+          <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block font-mono">Lighting Power (W)</span>
           <strong id="live-lamp-power" class="text-lg font-bold text-slate-800 font-mono block mt-0.5">165 W</strong>
           <span class="text-[11px] text-slate-500">Submeter Ch-3</span>
         </div>
         <div class="bg-white rounded-xl border border-slate-200/90 p-3 shadow-2xs">
-          <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block font-mono">Total Beban Terkendali</span>
+          <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block font-mono">Total Controlled Load</span>
           <strong id="live-total-power" class="text-lg font-bold text-slate-900 font-mono block mt-0.5">1.415 kW</strong>
           <span class="text-[11px] text-slate-500">HVAC + Lighting</span>
         </div>
         <div class="bg-white rounded-xl border border-slate-200/90 p-3 shadow-2xs">
-          <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block font-mono">Okupansi Terdeteksi</span>
-          <strong id="live-occupancy-count" class="text-lg font-bold text-slate-900 font-mono block mt-0.5">3 Orang</strong>
-          <span class="text-[11px] text-slate-700 font-medium">Kamera AI Smart Room</span>
+          <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block font-mono">Detected Occupancy</span>
+          <strong id="live-occupancy-count" class="text-lg font-bold text-slate-900 font-mono block mt-0.5">3 People</strong>
+          <span class="text-[11px] text-slate-700 font-medium">Smart Room AI Camera</span>
         </div>
       </section>
 
       <!-- ── DUAL ACTUATOR CONSOLE: AC & LIGHTING CONTROLLERS ── -->
-      <section id="manual-actuator-console" aria-label="Konsol Aktuator AC dan Lampu" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <section id="manual-actuator-console" aria-label="AC and Lighting Actuator Console" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
         <!-- ── PANEL A: HVAC / AC ACTUATOR (Col 6) ── -->
         <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 space-y-4 hover:border-teal-300 transition-all">
@@ -116,7 +116,7 @@
               </div>
               <div>
                 <h2 class="text-base font-bold text-slate-900">AC / HVAC Controller (Air Conditioner)</h2>
-                <p class="text-xs text-slate-400">Pengaturan setpoint temperatur kompresor, fan blower, dan mode pendinginan</p>
+                <p class="text-xs text-slate-400">Compressor temperature setpoint, fan blower, and cooling mode controls</p>
               </div>
             </div>
 
@@ -127,18 +127,18 @@
             </div>
           </div>
 
-          <!-- Status Kompresor & Live Feedback -->
+          <!-- Compressor Status & Live Feedback -->
           <div class="flex items-center justify-between">
             <span id="ac-actuator-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-800 border border-teal-200 inline-flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-teal-500"></span> Compressor Running (Active Demand)
             </span>
-            <span class="text-xs text-slate-500 font-mono">Batas Aman: <strong class="text-slate-800">20.0 – 28.0 °C</strong></span>
+            <span class="text-xs text-slate-500 font-mono">Safe Limits: <strong class="text-slate-800">20.0 – 28.0 °C</strong></span>
           </div>
 
           <!-- Setpoint Stepper & Digital Display -->
           <div class="bg-white p-4 rounded-xl border border-teal-200/80 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="text-center sm:text-left">
-              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block font-mono">Target Temperatur Setpoint</span>
+              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block font-mono">Target Temperature Setpoint</span>
               <div class="flex items-baseline justify-center sm:justify-start gap-1 mt-1">
                 <span id="ac-setpoint-display-big" class="text-4xl font-extrabold text-teal-900 font-mono tracking-tight">24.0</span>
                 <span class="text-xl font-bold text-teal-700">°C</span>
@@ -148,16 +148,16 @@
 
             <!-- Stepper Buttons -->
             <div class="flex items-center gap-2">
-              <button onclick="window.ExperimentService.adjustAcSetpoint(-1)" class="w-12 h-12 rounded-xl bg-white border border-slate-300 hover:border-teal-400 hover:bg-teal-50/50 text-slate-700 font-bold text-xl flex items-center justify-center shadow-2xs active:scale-95 transition-all" title="Turunkan 1 °C">
+              <button onclick="window.ExperimentService.adjustAcSetpoint(-1)" class="w-12 h-12 rounded-xl bg-white border border-slate-300 hover:border-teal-400 hover:bg-teal-50/50 text-slate-700 font-bold text-xl flex items-center justify-center shadow-2xs active:scale-95 transition-all" title="Decrease by 1 °C">
                 −
               </button>
-              <button onclick="window.ExperimentService.adjustAcSetpoint(+1)" class="w-12 h-12 rounded-xl bg-white border border-slate-300 hover:border-teal-400 hover:bg-teal-50/50 text-slate-700 font-bold text-xl flex items-center justify-center shadow-2xs active:scale-95 transition-all" title="Naikkan 1 °C">
+              <button onclick="window.ExperimentService.adjustAcSetpoint(+1)" class="w-12 h-12 rounded-xl bg-white border border-slate-300 hover:border-teal-400 hover:bg-teal-50/50 text-slate-700 font-bold text-xl flex items-center justify-center shadow-2xs active:scale-95 transition-all" title="Increase by 1 °C">
                 +
               </button>
             </div>
           </div>
 
-          <!-- Slider Setpoint Rentang Halus -->
+          <!-- Fine-Range Setpoint Slider -->
           <div>
             <div class="flex justify-between text-xs text-slate-500 font-mono mb-1.5">
               <span>16 °C (Min)</span>
@@ -171,7 +171,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
             <!-- Fan Speed -->
             <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
-              <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-2 font-mono">Kecepatan Fan Blower</label>
+              <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-2 font-mono">Blower Fan Speed</label>
               <div class="grid grid-cols-4 gap-1 text-center">
                 <button onclick="window.ExperimentService.setAcFan('low')" data-fan="low" class="ac-fan-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">Low (1)</button>
                 <button onclick="window.ExperimentService.setAcFan('med')" data-fan="med" class="ac-fan-btn px-2.5 py-1 text-xs font-bold rounded-lg bg-teal-800 text-white shadow-2xs">Med (2)</button>
@@ -182,7 +182,7 @@
 
             <!-- AC Mode -->
             <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
-              <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-2 font-mono">Mode Siklus AC</label>
+              <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-2 font-mono">AC Cycle Mode</label>
               <div class="grid grid-cols-5 gap-1 text-center">
                 <button onclick="window.ExperimentService.setAcMode('cool')" data-mode="cool" class="ac-mode-btn px-1.5 py-1 text-xs font-bold rounded-lg bg-teal-800 text-white shadow-2xs">Cool</button>
                 <button onclick="window.ExperimentService.setAcMode('dry')" data-mode="dry" class="ac-mode-btn px-1.5 py-1 text-xs font-medium rounded-lg text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">Dry</button>
@@ -200,7 +200,7 @@
               <button id="btn-ac-turbo" onclick="window.ExperimentService.toggleAcTurbo()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition-colors cursor-pointer">Turbo: <span id="exp-ac-turbo-lbl">OFF</span></button>
               <button id="btn-ac-econo" onclick="window.ExperimentService.toggleAcEcono()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition-colors cursor-pointer">Econo: <span id="exp-ac-econo-lbl">OFF</span></button>
             </div>
-            <span id="ac-hw-feedback" class="text-[11px] font-mono text-slate-500">Status Hardware: Menunggu MQTT...</span>
+            <span id="ac-hw-feedback" class="text-[11px] font-mono text-slate-500">Hardware Status: Waiting for MQTT...</span>
           </div>
         </div>
 
@@ -212,22 +212,22 @@
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
               </div>
               <div>
-                <h2 class="text-base font-bold text-slate-900">Lighting Controller (4x LED 70W / 2-Zona)</h2>
+                <h2 class="text-base font-bold text-slate-900">Lighting Controller (4x 70W LED / 2-Zone)</h2>
                 <p class="text-xs text-slate-400">PWM fixture dimming settings and daylight harvesting control strategies.</p>
               </div>
             </div>
 
-            <!-- Master Power Lampu -->
+            <!-- Master Lighting Power -->
             <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
               <button id="btn-light-power-on" onclick="window.ExperimentService.setLightPower(true)" class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-[#0f6b64] text-white shadow-xs transition-all">ON</button>
               <button id="btn-light-power-off" onclick="window.ExperimentService.setLightPower(false)" class="px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-500 hover:bg-slate-100 transition-all">OFF</button>
             </div>
           </div>
 
-          <!-- Status Fixture & Feedback Perkiraan -->
+          <!-- Fixture Status & Estimated Feedback -->
           <div class="flex items-center justify-between">
             <span id="light-actuator-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-50 text-slate-800 border border-slate-200 inline-flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-slate-500"></span> 4 Fixture Aktif (PWM Dimming)
+              <span class="w-2 h-2 rounded-full bg-slate-500"></span> 4 Fixtures Active (PWM Dimming)
             </span>
             <div class="flex items-center gap-2 font-mono text-xs">
               <span class="text-slate-400">Calculated Demand:</span>
@@ -239,7 +239,7 @@
             <div class="flex items-center justify-between text-xs font-mono">
               <div class="flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full bg-slate-500"></span>
-                <strong class="text-slate-900 font-sans">Zona 1: Area Fasad Jendela (Lampu 1-2)</strong>
+                <strong class="text-slate-900 font-sans">Zone 1: Window Facade Area (Lights 1–2)</strong>
               </div>
               <div class="flex items-center gap-2">
                 <span id="light-z1-pwm" class="text-[11px] text-slate-500">PWM 140/255</span>
@@ -254,7 +254,7 @@
             <div class="flex items-center justify-between text-xs font-mono">
               <div class="flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full bg-[#0f6b64]"></span>
-                <strong class="text-slate-900 font-sans">Zona 2: Area Dalam / Tengah (Lampu 3-4)</strong>
+                <strong class="text-slate-900 font-sans">Zone 2: Inner / Center Area (Lights 3–4)</strong>
               </div>
               <div class="flex items-center gap-2">
                 <span id="light-z2-pwm" class="text-[11px] text-slate-500">PWM 178/255</span>
@@ -270,8 +270,8 @@
             <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-2 font-mono">Presets</span>
             <div class="flex flex-wrap items-center gap-1.5">
               <button onclick="window.ExperimentService.applyLightPreset('daylight')" data-preset="daylight" class="light-preset-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">Daylight (30/75)</button>
-              <button onclick="window.ExperimentService.applyLightPreset('class')" data-preset="class" class="light-preset-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">Kuliah/Lab (70/75)</button>
-              <button onclick="window.ExperimentService.applyLightPreset('presentation')" data-preset="presentation" class="light-preset-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">Proyektor (15/25)</button>
+              <button onclick="window.ExperimentService.applyLightPreset('class')" data-preset="class" class="light-preset-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">Lecture/Lab (70/75)</button>
+              <button onclick="window.ExperimentService.applyLightPreset('presentation')" data-preset="presentation" class="light-preset-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">Projector (15/25)</button>
               <button onclick="window.ExperimentService.applyLightPreset('eco')" data-preset="eco" class="light-preset-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">Eco (40/40)</button>
               <button onclick="window.ExperimentService.applyLightPreset('full')" data-preset="full" class="light-preset-btn px-2.5 py-1 text-xs font-medium rounded-lg text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">Max (100%)</button>
             </div>
@@ -281,14 +281,14 @@
       </section>
 
       <!-- ── MODE-SPECIFIC CONFIGURATION PANES (DYNAMIC SWITCHING) ── -->
-      <section aria-label="Konfigurasi Detail Berdasarkan Mode Aktif">
+      <section aria-label="Detailed Configuration by Active Mode">
 
         <!-- MANUAL CONTROL PANE -->
         <div id="manual-pane" class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
             <div>
               <h3 class="text-base font-bold text-slate-900">Manual Direct Actuation</h3>
-              <p class="text-xs text-slate-500">Parameter dikendalikan langsung oleh operator tanpa loop otomasi.</p>
+              <p class="text-xs text-slate-500">Parameters are controlled directly by the operator without an automation loop.</p>
             </div>
             <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-teal-50 text-[#0f6b64] border border-teal-200">Manual</span>
           </div>
@@ -297,11 +297,11 @@
           <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 bg-slate-50/60 -mx-5 -mb-5 px-5 py-4 rounded-b-2xl">
             <div class="text-xs text-slate-500 font-mono">
               <span id="manual-pending-summary" class="text-slate-600">
-                Setpoint AC: <strong id="pending-ac" class="text-teal-800">24.0 °C</strong>
+                AC Setpoint: <strong id="pending-ac" class="text-teal-800">24.0 °C</strong>
                 &nbsp;·&nbsp; Fan: <strong id="pending-fan" class="text-teal-800">Auto</strong>
-                &nbsp;·&nbsp; Mode AC: <strong id="pending-acmode" class="text-teal-800">Cool</strong>
-                &nbsp;·&nbsp; Zona 1 PWM: <strong id="pending-z1" class="text-slate-800">55%</strong>
-                &nbsp;·&nbsp; Zona 2 PWM: <strong id="pending-z2" class="text-slate-800">70%</strong>
+                &nbsp;·&nbsp; AC Mode: <strong id="pending-acmode" class="text-teal-800">Cool</strong>
+                &nbsp;·&nbsp; Zone 1 PWM: <strong id="pending-z1" class="text-slate-800">55%</strong>
+                &nbsp;·&nbsp; Zone 2 PWM: <strong id="pending-z2" class="text-slate-800">70%</strong>
               </span>
             </div>
             <button id="btn-apply-manual" onclick="window.ExperimentService.applyManualSetting()" class="px-5 py-2.5 rounded-xl bg-[#0f6b64] hover:bg-[#0b544e] active:scale-95 text-white text-xs font-bold shadow-md flex items-center gap-2 transition-all">
@@ -319,27 +319,27 @@
                 <span class="w-3 h-3 rounded-full bg-teal-600"></span>
                 Adaptive Closed-Loop Feedback (ISO 7730 PMV + Daylight Harvesting)
               </h3>
-              <p class="text-xs text-slate-500">Sistem membaca suhu ruangan aktual, model Fanger PMV/PPD ISO 7730, sensor lux, dan okupansi kamera untuk menghitung aksi kendali otonom.</p>
+              <p class="text-xs text-slate-500">The system reads actual room temperature, the ISO 7730 Fanger PMV/PPD model, lux sensors, and camera occupancy to compute autonomous control actions.</p>
             </div>
             <div class="flex items-center gap-2">
-              <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-teal-50 text-teal-700 border border-teal-200">Loop: 30 Detik</span>
-              <button onclick="window.ExperimentService.runAdaptiveCycle(true, true)" class="px-3.5 py-1.5 rounded-lg bg-[#0f6b64] hover:bg-[#0b544e] text-white text-xs font-bold shadow-xs cursor-pointer transition-all">Jalankan Siklus Adaptif Sekarang</button>
+              <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-teal-50 text-teal-700 border border-teal-200">Loop: 30 Seconds</span>
+              <button onclick="window.ExperimentService.runAdaptiveCycle(true, true)" class="px-3.5 py-1.5 rounded-lg bg-[#0f6b64] hover:bg-[#0b544e] text-white text-xs font-bold shadow-xs cursor-pointer transition-all">Run Adaptive Cycle Now</button>
             </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
             <div class="p-4 rounded-xl bg-teal-50/50 border border-teal-200/80 space-y-2">
               <strong class="text-teal-950 font-bold block">Fanger PMV Thermal Comfort (ISO 7730)</strong>
-              <p class="text-teal-800 leading-relaxed">Target PMV dikunci pada pita netral <strong class="font-mono text-teal-900">-0.5 s/d +0.5</strong>. Setpoint AC disesuaikan otomatis berdasarkan PMV &amp; PPD aktual.</p>
+              <p class="text-teal-800 leading-relaxed">Target PMV is locked within the neutral band <strong class="font-mono text-teal-900">-0.5 to +0.5</strong>. AC setpoint is automatically adjusted based on actual PMV &amp; PPD.</p>
               <div class="pt-2 border-t border-teal-200/60 flex justify-between font-mono">
-                <span>PMV / PPD Aktual:</span>
+                <span>Actual PMV / PPD:</span>
                 <strong id="adaptive-live-pmv" class="text-teal-900">-- PMV (--%)</strong>
               </div>
             </div>
 
             <div class="p-4 rounded-xl bg-slate-50/50 border border-slate-200/80 space-y-2">
               <strong class="text-slate-950 font-bold block">Daylight Harvesting Closed-Loop</strong>
-              <p class="text-slate-800 leading-relaxed">Kontrol proporsional menghitung PWM Zona 1 &amp; Zona 2 berdasarkan kontribusi cahaya matahari terhadap target SNI 480 Lux.</p>
+              <p class="text-slate-800 leading-relaxed">Proportional control calculates Zone 1 &amp; Zone 2 PWM based on sunlight contribution toward the 480 Lux SNI target.</p>
               <div class="pt-2 border-t border-slate-200/60 flex justify-between font-mono">
                 <span>Target Z1 / Z2:</span>
                 <strong id="adaptive-live-lux" class="text-slate-900">--% / --%</strong>
@@ -348,17 +348,17 @@
 
             <div class="p-4 rounded-xl bg-teal-50/50 border border-teal-200/80 space-y-2">
               <strong class="text-teal-950 font-bold block">Dynamic AI Occupancy Response</strong>
-              <p class="text-teal-800 leading-relaxed">Kamera Smartroom memantau jumlah penghuni. Jika ruangan kosong (0 orang), mode eco-standby (27°C / 0%) diaktifkan.</p>
+              <p class="text-teal-800 leading-relaxed">The Smartroom camera monitors occupant count. When the room is empty (0 people), eco-standby mode (27°C / 0%) is enabled.</p>
               <div class="pt-2 border-t border-teal-200/60 flex justify-between font-mono">
                 <span>Occupancy Status:</span>
-                <strong id="adaptive-live-occ" class="text-teal-900">-- Orang</strong>
+                <strong id="adaptive-live-occ" class="text-teal-900">-- People</strong>
               </div>
             </div>
           </div>
 
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-            <span id="adaptive-live-reason" class="text-slate-700">Menunggu kalkulasi siklus adaptif...</span>
-            <span class="text-teal-800 font-bold">Rekomendasi Loop: <strong id="adaptive-live-cmd">AC --°C · Z1 --% · Z2 --%</strong></span>
+            <span id="adaptive-live-reason" class="text-slate-700">Waiting for adaptive cycle calculation...</span>
+            <span class="text-teal-800 font-bold">Loop Recommendation: <strong id="adaptive-live-cmd">AC --°C · Z1 --% · Z2 --%</strong></span>
           </div>
         </div>
 
@@ -368,52 +368,55 @@
             <div>
               <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
                 <span class="w-3 h-3 rounded-full bg-slate-600"></span>
-                Scheduled Operation — Penjadwalan Waktu AC &amp; Lampu
+                Scheduled Operation — AC &amp; Lighting Time Schedule
               </h3>
-              <p class="text-xs text-slate-500">Atur kapan AC dan lampu menyala/mati berdasarkan rentang waktu. Klik tombol + untuk menambah jadwal baru.</p>
+              <p class="text-xs text-slate-500">Configure when AC and lights turn on or off by time window. Add, edit, or remove schedules below.</p>
             </div>
             <div class="flex items-center gap-2">
-              <span id="sched-active-status" class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-slate-50 text-slate-700 border border-slate-200">Evaluasi Jadwal...</span>
-              <button onclick="window.ExperimentService.evaluateScheduleNow(true, true)" class="px-3 py-1.5 rounded-lg bg-[#0f6b64] hover:bg-[#0b544e] text-white text-xs font-bold cursor-pointer transition-all">Terapkan Jadwal Aktif</button>
+              <span id="sched-active-status" class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-slate-50 text-slate-700 border border-slate-200">Evaluating schedule...</span>
+              <button onclick="window.ExperimentService.evaluateScheduleNow(true, true)" class="px-3 py-1.5 rounded-lg bg-[#0f6b64] hover:bg-[#0b544e] text-white text-xs font-bold cursor-pointer transition-all">Apply Active Schedule</button>
             </div>
           </div>
 
-          <!-- ── Form Add New Schedule ── -->
-          <div class="bg-slate-50/60 border border-slate-200/80 rounded-xl p-4 space-y-4">
-            <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider font-mono flex items-center gap-2">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-              Add New Schedule
-            </h4>
+          <!-- ── Form Add / Edit Schedule ── -->
+          <div id="sched-form-card" class="bg-slate-50/60 border border-slate-200/80 rounded-xl p-4 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h4 id="sched-form-title" class="text-xs font-bold text-slate-900 uppercase tracking-wider font-mono flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                Add New Schedule
+              </h4>
+              <span id="sched-editing-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-teal-50 text-[#0f6b64] border border-teal-200">Editing Mode</span>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <!-- Nama Sesi -->
+              <!-- Session Name -->
               <div>
-                <label class="text-[11px] font-bold text-slate-600 uppercase tracking-wider block mb-1 font-mono">Nama Sesi</label>
-                <input id="sched-name" type="text" placeholder="cth: Kuliah Pagi" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-white text-slate-800 font-sans focus:outline-none focus:border-slate-500 focus:ring-1 focus:ring-slate-300" />
+                <label class="text-[11px] font-bold text-slate-600 uppercase tracking-wider block mb-1 font-mono">Session Name</label>
+                <input id="sched-name" type="text" placeholder="e.g., Morning Lecture" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-white text-slate-800 font-sans focus:outline-none focus:border-slate-500 focus:ring-1 focus:ring-slate-300" />
               </div>
-              <!-- Waktu Mulai -->
+              <!-- Start Time -->
               <div>
-                <label class="text-[11px] font-bold text-slate-600 uppercase tracking-wider block mb-1 font-mono">Waktu Mulai</label>
+                <label class="text-[11px] font-bold text-slate-600 uppercase tracking-wider block mb-1 font-mono">Start Time</label>
                 <input id="sched-start" type="time" value="08:00" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-white text-slate-800 font-mono focus:outline-none focus:border-slate-500 focus:ring-1 focus:ring-slate-300" />
               </div>
-              <!-- Waktu Selesai -->
+              <!-- End Time -->
               <div>
-                <label class="text-[11px] font-bold text-slate-600 uppercase tracking-wider block mb-1 font-mono">Waktu Selesai</label>
+                <label class="text-[11px] font-bold text-slate-600 uppercase tracking-wider block mb-1 font-mono">End Time</label>
                 <input id="sched-end" type="time" value="12:00" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-white text-slate-800 font-mono focus:outline-none focus:border-slate-500 focus:ring-1 focus:ring-slate-300" />
               </div>
-              <!-- Hari Aktif -->
+              <!-- Active Days -->
               <div>
-                <label class="text-[11px] font-bold text-slate-600 uppercase tracking-wider block mb-1 font-mono">Hari Aktif</label>
+                <label class="text-[11px] font-bold text-slate-600 uppercase tracking-wider block mb-1 font-mono">Active Days</label>
                 <select id="sched-days" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-white text-slate-700 font-sans focus:outline-none focus:border-slate-500">
-                  <option value="Senin–Jumat">Senin – Jumat</option>
-                  <option value="Senin–Sabtu">Senin – Sabtu</option>
-                  <option value="Setiap Hari">Setiap Hari</option>
-                  <option value="Sabtu–Minggu">Sabtu – Minggu</option>
+                  <option value="Mon–Fri">Mon – Fri</option>
+                  <option value="Mon–Sat">Mon – Sat</option>
+                  <option value="Every Day">Every Day</option>
+                  <option value="Sat–Sun">Sat – Sun</option>
                   <option value="Custom">Custom</option>
                 </select>
               </div>
             </div>
 
-            <!-- Setting AC & Lampu -->
+            <!-- AC & Lighting Settings -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <!-- AC ON/OFF -->
               <div class="bg-white rounded-xl border border-teal-200/80 p-3">
@@ -434,7 +437,7 @@
               </div>
               <!-- AC Fan -->
               <div class="bg-white rounded-xl border border-teal-200/80 p-3">
-                <label class="text-[11px] font-bold text-teal-800 uppercase tracking-wider block mb-2 font-mono">Fan AC</label>
+                <label class="text-[11px] font-bold text-teal-800 uppercase tracking-wider block mb-2 font-mono">AC Fan</label>
                 <select id="sched-ac-fan" class="w-full px-2 py-1.5 text-xs rounded border border-teal-200 bg-teal-50 text-teal-900 font-mono focus:outline-none focus:border-teal-500">
                   <option value="auto">Auto</option>
                   <option value="low">Low</option>
@@ -443,55 +446,60 @@
                   <option value="quiet">Quiet</option>
                 </select>
               </div>
-              <!-- Lampu Zona 1 -->
+              <!-- Light Zone 1 -->
               <div class="bg-white rounded-xl border border-slate-200/80 p-3">
-                <label class="text-[11px] font-bold text-slate-800 uppercase tracking-wider block mb-2 font-mono">Lampu Zona 1</label>
+                <label class="text-[11px] font-bold text-slate-800 uppercase tracking-wider block mb-2 font-mono">Light Zone 1</label>
                 <div class="flex items-center gap-1.5">
-                  <input id="sched-z1" type="number" min="0" max="100" step="5" value="55" class="w-full px-2 py-1 text-xs rounded border border-slate-200 bg-slate-50 text-slate-900 font-mono focus:outline-none focus:border-slate-500" />
+                  <input id="sched-z1" type="number" min="0" max="100" step="5" value="55" oninput="document.getElementById('sched-z1-range').value=this.value" class="w-full px-2 py-1 text-xs rounded border border-slate-200 bg-slate-50 text-slate-900 font-mono focus:outline-none focus:border-slate-500" />
                   <span class="text-[10px] text-slate-500">%</span>
                 </div>
                 <input id="sched-z1-range" type="range" min="0" max="100" step="5" value="55" oninput="document.getElementById('sched-z1').value=this.value" class="w-full mt-2 accent-slate-500 h-1.5" />
               </div>
-              <!-- Lampu Zona 2 -->
+              <!-- Light Zone 2 -->
               <div class="bg-white rounded-xl border border-slate-200/80 p-3">
-                <label class="text-[11px] font-bold text-slate-800 uppercase tracking-wider block mb-2 font-mono">Lampu Zona 2</label>
+                <label class="text-[11px] font-bold text-slate-800 uppercase tracking-wider block mb-2 font-mono">Light Zone 2</label>
                 <div class="flex items-center gap-1.5">
-                  <input id="sched-z2" type="number" min="0" max="100" step="5" value="70" class="w-full px-2 py-1 text-xs rounded border border-slate-200 bg-slate-50 text-slate-900 font-mono focus:outline-none focus:border-slate-500" />
+                  <input id="sched-z2" type="number" min="0" max="100" step="5" value="70" oninput="document.getElementById('sched-z2-range').value=this.value" class="w-full px-2 py-1 text-xs rounded border border-slate-200 bg-slate-50 text-slate-900 font-mono focus:outline-none focus:border-slate-500" />
                   <span class="text-[10px] text-slate-500">%</span>
                 </div>
                 <input id="sched-z2-range" type="range" min="0" max="100" step="5" value="70" oninput="document.getElementById('sched-z2').value=this.value" class="w-full mt-2 accent-slate-500 h-1.5" />
               </div>
             </div>
 
-            <button onclick="window.ExperimentService.addScheduleEntry()" class="px-4 py-2 rounded-xl bg-[#0f6b64] hover:bg-[#0b544e] active:scale-95 text-white text-xs font-bold flex items-center gap-2 transition-all shadow-sm">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-              Add to Schedule
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="sched-submit-btn" onclick="window.ExperimentService.saveScheduleEntry()" class="px-4 py-2 rounded-xl bg-[#0f6b64] hover:bg-[#0b544e] active:scale-95 text-white text-xs font-bold flex items-center gap-2 transition-all shadow-sm cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                <span id="sched-submit-label">Add to Schedule</span>
+              </button>
+              <button id="sched-cancel-btn" onclick="window.ExperimentService.cancelEditSchedule()" class="hidden px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition-all cursor-pointer">
+                Cancel
+              </button>
+            </div>
           </div>
 
-          <!-- ── Tabel Jadwal Aktif ── -->
+          <!-- ── Active Schedules Table ── -->
           <div>
             <div class="flex items-center justify-between mb-2">
-              <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider font-mono">Jadwal Aktif</h4>
-              <span class="text-[10px] text-slate-400 font-mono">Click Hapus to remove</span>
+              <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider font-mono">Active Schedules</h4>
+              <span class="text-[10px] text-slate-400 font-mono">Click Edit to modify, Run to apply, or Delete to remove</span>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-xs text-left border-collapse">
                 <thead>
                   <tr class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200 font-mono">
-                    <th class="py-2 px-3">Nama Sesi</th>
-                    <th class="py-2 px-3">Waktu</th>
-                    <th class="py-2 px-3">Hari</th>
+                    <th class="py-2 px-3">Session Name</th>
+                    <th class="py-2 px-3">Time</th>
+                    <th class="py-2 px-3">Days</th>
                     <th class="py-2 px-3">AC</th>
                     <th class="py-2 px-3">Fan</th>
-                    <th class="py-2 px-3">Lampu Z1</th>
-                    <th class="py-2 px-3">Lampu Z2</th>
+                    <th class="py-2 px-3">Light Z1</th>
+                    <th class="py-2 px-3">Light Z2</th>
                     <th class="py-2 px-3">Status</th>
-                    <th class="py-2 px-3"></th>
+                    <th class="py-2 px-3 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody id="sched-table-body" class="divide-y divide-slate-100 text-slate-700">
-                  <!-- Diisi JS -->
+                  <!-- Populated by JS -->
                 </tbody>
               </table>
             </div>
@@ -502,11 +510,11 @@
             <div class="flex items-center gap-2">
               <span class="w-3 h-3 rounded-full bg-slate-500"></span>
               <strong class="text-slate-950">Vacant Space Rule:</strong>
-              <span class="text-slate-900">Jika tidak ada orang selama &gt; 15 menit, setpoint AC naik ke 26.5°C dan lampu meredup ke 20%.</span>
+              <span class="text-slate-900">If no occupant is detected for &gt; 15 minutes, AC setpoint rises to 26.5°C and lights dim to 20%.</span>
             </div>
             <label class="flex items-center gap-2 cursor-pointer">
               <input type="checkbox" id="sched-occupancy-rule" checked class="accent-slate-600 w-4 h-4" />
-              <span class="text-slate-900 font-bold">Aktifkan Aturan Ini</span>
+              <span class="text-slate-900 font-bold">Enable This Rule</span>
             </label>
           </div>
         </div>
@@ -526,7 +534,7 @@
 
           <!-- 5 Algorithm Picker Cards -->
           <div>
-            <label class="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-2 font-mono">Pilih Algoritma AI yang Ingin Digunakan:</label>
+            <label class="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-2 font-mono">Select AI Algorithm:</label>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
 
               <!-- Card 1: MOPSO -->
@@ -536,7 +544,7 @@
                   <span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-teal-200 text-teal-900 font-mono">Swarm</span>
                 </div>
                 <p class="text-[11px] text-teal-800 font-medium">Particle Swarm Optimization</p>
-                <span class="text-[10px] text-slate-500 mt-2 block font-mono">Hemat: 22% – 28%</span>
+                <span class="text-[10px] text-slate-500 mt-2 block font-mono">Savings: 22% – 28%</span>
               </div>
 
               <!-- Card 2: MOGA -->
@@ -546,7 +554,7 @@
                   <span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-teal-100 text-teal-800 font-mono">Genetic</span>
                 </div>
                 <p class="text-[11px] text-slate-600 font-medium">Non-Dominated Genetic</p>
-                <span class="text-[10px] text-slate-500 mt-2 block font-mono">Hemat: 20% – 26%</span>
+                <span class="text-[10px] text-slate-500 mt-2 block font-mono">Savings: 20% – 26%</span>
               </div>
 
               <!-- Card 3: Deep RL -->
@@ -556,7 +564,7 @@
                   <span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-slate-100 text-slate-800 font-mono">RL Agent</span>
                 </div>
                 <p class="text-[11px] text-slate-600 font-medium">Continuous Actor-Critic</p>
-                <span class="text-[10px] text-slate-500 mt-2 block font-mono">Hemat: 24% – 31%</span>
+                <span class="text-[10px] text-slate-500 mt-2 block font-mono">Savings: 24% – 31%</span>
               </div>
 
               <!-- Card 4: LSTM-MPC -->
@@ -566,7 +574,7 @@
                   <span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-slate-100 text-slate-800 font-mono">Predictive</span>
                 </div>
                 <p class="text-[11px] text-slate-600 font-medium">Deep Model Predictive</p>
-                <span class="text-[10px] text-slate-500 mt-2 block font-mono">Hemat: 18% – 25%</span>
+                <span class="text-[10px] text-slate-500 mt-2 block font-mono">Savings: 18% – 25%</span>
               </div>
 
               <!-- Card 5: Fuzzy Logic -->
@@ -576,43 +584,43 @@
                   <span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-slate-100 text-slate-800 font-mono">Inference</span>
                 </div>
                 <p class="text-[11px] text-slate-600 font-medium">Adaptive Neuro-Fuzzy</p>
-                <span class="text-[10px] text-slate-500 mt-2 block font-mono">Hemat: 16% – 22%</span>
+                <span class="text-[10px] text-slate-500 mt-2 block font-mono">Savings: 16% – 22%</span>
               </div>
 
             </div>
           </div>
 
-          <!-- Detail Penjelasan Algoritma Terpilih & Hyperparameters Tuning -->
+          <!-- Selected Algorithm Details & Hyperparameters Tuning -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             
-            <!-- Deskripsi Algoritma (Col 7) -->
+            <!-- Algorithm Description (Col 7) -->
             <div class="lg:col-span-7 bg-slate-50/80 p-4 rounded-xl border border-slate-200/80 space-y-3">
               <div>
-                <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider font-mono">Algoritma Aktif:</span>
+                <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider font-mono">Active Algorithm:</span>
                 <h4 id="ml-selected-title" class="text-sm font-bold text-slate-900 mt-0.5">MOPSO (Multi-Objective Particle Swarm)</h4>
               </div>
               <p id="ml-selected-desc" class="text-xs text-slate-600 leading-relaxed">
-                Memanfaatkan kawanan partikel multi-objektif dengan repositori Pareto eksternal untuk menemukan kompromi optimum antara konsumsi energi kWh dan indeks ketidaknyamanan termal PPD ISO 7730.
+                Uses a multi-objective particle swarm with an external Pareto archive to find the optimal trade-off between kWh energy consumption and ISO 7730 PPD thermal discomfort index.
               </p>
               
               <div class="pt-2 border-t border-slate-200/60 grid grid-cols-2 gap-2 text-xs">
                 <div>
-                  <span class="text-slate-400 font-mono block text-[10px]">Keunggulan Komputasi:</span>
-                  <span id="ml-selected-advantages" class="font-medium text-slate-800">Konvergensi cepat, sebaran Pareto merata di edge.</span>
+                  <span class="text-slate-400 font-mono block text-[10px]">Computational Advantage:</span>
+                  <span id="ml-selected-advantages" class="font-medium text-slate-800">Fast convergence, even Pareto spread at the edge.</span>
                 </div>
                 <div>
-                  <span class="text-slate-400 font-mono block text-[10px]">Estimasi Efisiensi:</span>
+                  <span class="text-slate-400 font-mono block text-[10px]">Estimated Savings:</span>
                   <strong id="ml-selected-savings" class="text-teal-700 font-mono font-bold">22% – 28%</strong>
                 </div>
               </div>
               
               <div class="p-2.5 rounded-lg bg-white border border-slate-200 text-[11px] font-mono text-slate-600">
-                <span class="text-slate-400">Parameter: </span>
-                <span id="ml-selected-params">Partikel: 40 | Repositori: 50 | w=0.72 | c1=1.49 | c2=1.49</span>
+                <span class="text-slate-400">Parameters: </span>
+                <span id="ml-selected-params">Particles: 40 | Archive: 50 | w=0.72 | c1=1.49 | c2=1.49</span>
               </div>
             </div>
 
-            <!-- Hyperparameter Tuning Slider: Bobot Trade-Off Alpha (Col 5) -->
+            <!-- Hyperparameter Tuning Slider: Trade-off Weight Alpha (Col 5) -->
             <div class="lg:col-span-5 bg-white p-4 rounded-xl border border-slate-200 shadow-2xs space-y-3">
               <div>
                 <div class="flex items-center justify-between">
@@ -627,28 +635,28 @@
                 <input type="range" id="ml-alpha-slider" min="0.0" max="1.0" step="0.05" value="0.55" oninput="window.ExperimentService.setMlAlpha(this.value)" class="w-full accent-teal-700 cursor-pointer h-2 bg-slate-200 rounded-lg" />
                 <div class="flex justify-between text-[10px] text-slate-400 font-mono mt-1">
                   <span>0.0 (Comfort Priority)</span>
-                  <span>0.5 (Seimbang)</span>
-                  <span>1.0 (Hemat Ekstrem)</span>
+                  <span>0.5 (Balanced)</span>
+                  <span>1.0 (Max Savings)</span>
                 </div>
               </div>
 
-              <p id="ml-alpha-note" class="text-xs text-teal-700 font-medium">Kompromi Seimbang Pareto Optimal (Standar ISO 7730 &amp; Efisiensi BEMS)</p>
+              <p id="ml-alpha-note" class="text-xs text-teal-700 font-medium">Balanced Pareto Optimal Compromise (ISO 7730 &amp; BEMS Efficiency)</p>
 
-              <!-- Tombol Eksekusi Optimasi -->
+              <!-- Run Optimization Button -->
               <div class="pt-2">
                 <button id="btn-run-optimizer" onclick="window.ExperimentService.runMlOptimizer()" class="w-full py-2.5 px-4 rounded-xl bg-teal-800 hover:bg-teal-900 text-white font-bold text-xs shadow-sm flex items-center justify-center transition-all">
                   <svg class="w-4 h-4 mr-1.5 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                  Jalankan Optimasi MOPSO
+                  Run MOPSO Optimization
                 </button>
               </div>
             </div>
 
           </div>
 
-          <!-- Progress Bar Optimasi (Tersembunyi secara default) -->
+          <!-- Optimization Progress Bar (Hidden by default) -->
           <div id="ml-progress-container" class="hidden p-4 rounded-xl bg-teal-50/70 border border-teal-200 space-y-2">
             <div class="flex items-center justify-between text-xs font-mono">
-              <span id="ml-progress-text" class="text-teal-950 font-bold">Mengevaluasi Fitness Partikel Swarm...</span>
+              <span id="ml-progress-text" class="text-teal-950 font-bold">Evaluating Swarm Particle Fitness...</span>
               <span class="text-teal-700">Running Simulation...</span>
             </div>
             <div class="w-full bg-teal-200/60 rounded-full h-2.5 overflow-hidden">
@@ -656,12 +664,12 @@
             </div>
           </div>
 
-          <!-- Hasil Rekomendasi Solusi Optimal AI Box (Tampil setelah optimasi) -->
+          <!-- AI Optimal Solution Recommendation Box (Shown after optimization) -->
           <div id="ml-results-card" class="bg-white via-white p-5 rounded-2xl border-2 border-slate-300/90 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200/80">
               <div class="flex items-center gap-2.5">
                 <span class="w-3 h-3 rounded-full bg-slate-500"></span>
-                <h4 class="text-sm font-bold text-slate-950">Rekomendasi Kebijakan Optimal AI (<span id="res-ai-algo">MOPSO</span>)</h4>
+                <h4 class="text-sm font-bold text-slate-950">Recommended Optimal AI Policy (<span id="res-ai-algo">MOPSO</span>)</h4>
                 <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-900 font-mono">Pareto Best Compromise</span>
               </div>
               <button onclick="window.ExperimentService.deployMlSolution()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 transition-all">
@@ -670,40 +678,40 @@
               </button>
             </div>
 
-            <!-- Rekomendasi Parameter Grid -->
+            <!-- Recommended Parameters Grid -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
               <div class="bg-white p-3 rounded-xl border border-slate-200">
-                <span class="text-[10px] text-slate-400 uppercase font-mono block">Rekomendasi Setpoint AC</span>
+                <span class="text-[10px] text-slate-400 uppercase font-mono block">Recommended AC Setpoint</span>
                 <strong id="res-ai-setpoint" class="text-xl font-bold text-teal-900 font-mono mt-0.5 block">24.8 °C</strong>
                 <span class="text-[11px] text-slate-500">Fan: <strong id="res-ai-fan">Auto</strong></span>
               </div>
               <div class="bg-white p-3 rounded-xl border border-slate-200">
-                <span class="text-[10px] text-slate-400 uppercase font-mono block">Rekomendasi Dimming Z1</span>
+                <span class="text-[10px] text-slate-400 uppercase font-mono block">Recommended Z1 Dimming</span>
                 <strong id="res-ai-z1" class="text-xl font-bold text-slate-900 font-mono mt-0.5 block">38% PWM</strong>
-                <span class="text-[11px] text-slate-700">Area Jendela Barat</span>
+                <span class="text-[11px] text-slate-700">West Window Area</span>
               </div>
               <div class="bg-white p-3 rounded-xl border border-slate-200">
-                <span class="text-[10px] text-slate-400 uppercase font-mono block">Rekomendasi Dimming Z2</span>
+                <span class="text-[10px] text-slate-400 uppercase font-mono block">Recommended Z2 Dimming</span>
                 <strong id="res-ai-z2" class="text-xl font-bold text-teal-900 font-mono mt-0.5 block">72% PWM</strong>
-                <span class="text-[11px] text-slate-500">Area Meja Tengah</span>
+                <span class="text-[11px] text-slate-500">Center Desk Area</span>
               </div>
               <div class="bg-white p-3 rounded-xl border border-slate-200">
-                <span class="text-[10px] text-slate-400 uppercase font-mono block">Prediksi Penghematan</span>
+                <span class="text-[10px] text-slate-400 uppercase font-mono block">Predicted Energy Savings</span>
                 <strong id="res-ai-savings" class="text-xl font-bold text-teal-800 font-mono mt-0.5 block">23.4%</strong>
                 <span class="text-[11px] text-teal-700 font-medium">Demand Reduced</span>
               </div>
             </div>
 
-            <!-- Kenyamanan Termal & PPD -->
+            <!-- Thermal Comfort & PPD -->
             <div class="p-3 rounded-xl bg-white border border-slate-200 flex flex-wrap items-center justify-between text-xs gap-3 font-mono">
               <div class="flex items-center gap-3">
-                <span>Prediksi PMV: <strong id="res-ai-pmv" class="text-teal-700 font-bold">+0.12</strong></span>
+                <span>Predicted PMV: <strong id="res-ai-pmv" class="text-teal-700 font-bold">+0.12</strong></span>
                 <span>·</span>
                 <span>PPD Discomfort: <strong id="res-ai-ppd" class="text-teal-700 font-bold">5.4%</strong></span>
               </div>
               <div class="flex items-center gap-2">
                 <span class="text-slate-500 font-sans">Comfort Category:</span>
-                <span id="res-ai-class" class="px-2 py-0.5 rounded font-bold bg-teal-50 text-teal-800 border border-teal-200">Kelas A (Sangat Nyaman ISO 7730)</span>
+                <span id="res-ai-class" class="px-2 py-0.5 rounded font-bold bg-teal-50 text-teal-800 border border-teal-200">Class A (Very Comfortable ISO 7730)</span>
               </div>
             </div>
           </div>
@@ -713,9 +721,9 @@
       </section>
 
       <!-- ── DUAL INTERACTIVE SIMULATION CHARTS ── -->
-      <section aria-label="Visualisasi Respon Dinamika dan Pareto Front" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <section aria-label="Dynamic Response and Pareto Front Visualization" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
-        <!-- Chart 1: Respon Dinamika Suhu & Daya AC -->
+        <!-- Chart 1: Temperature & AC Power Dynamic Response -->
         <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 hover:border-teal-300 transition-all flex flex-col justify-between">
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2.5 border-b border-slate-100">
@@ -726,14 +734,14 @@
                 </h3>
                 <p class="text-xs text-slate-400 mt-0.5">Indoor temperature dynamics while transitioning toward target setpoint.</p>
               </div>
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 font-mono">Horizon: 60 Menit</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 font-mono">Horizon: 60 Minutes</span>
             </div>
 
             <!-- Legend Channels -->
             <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-500 mb-3 bg-slate-50/70 p-2.5 rounded-lg border border-slate-100">
-              <span class="inline-flex items-center gap-1.5 text-teal-800 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-teal-700"></span>Suhu Aktual Ta (°C)</span>
-              <span class="inline-flex items-center gap-1.5 text-slate-700 font-semibold"><span class="w-3 h-0.5 border-t-2 border-dashed border-slate-600"></span>Garis Setpoint</span>
-              <span class="inline-flex items-center gap-1.5 text-teal-800 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>Daya Kompresor (kW)</span>
+              <span class="inline-flex items-center gap-1.5 text-teal-800 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-teal-700"></span>Actual Temp Ta (°C)</span>
+              <span class="inline-flex items-center gap-1.5 text-slate-700 font-semibold"><span class="w-3 h-0.5 border-t-2 border-dashed border-slate-600"></span>Setpoint Line</span>
+              <span class="inline-flex items-center gap-1.5 text-teal-800 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>Compressor Power (kW)</span>
             </div>
 
             <div class="h-[300px] w-full pt-1">
@@ -742,12 +750,12 @@
           </div>
 
           <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs text-slate-500 font-mono mt-2">
-            <span>Waktu Stabil: <strong class="text-slate-800 font-semibold">~25 Menit</strong></span>
+            <span>Settling Time: <strong class="text-slate-800 font-semibold">~25 Minutes</strong></span>
             <span>Steady State Error: <strong class="text-teal-700 font-semibold">&lt; 0.1 °C</strong></span>
           </div>
         </div>
 
-        <!-- Chart 2: Pareto Front Multi-Objektif Energi vs Kenyamanan -->
+        <!-- Chart 2: Multi-Objective Pareto Front (Energy vs Comfort) -->
         <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 hover:border-slate-300 transition-all flex flex-col justify-between">
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2.5 border-b border-slate-100">
@@ -756,7 +764,7 @@
                   <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/></svg>
                   Multi-Objective Pareto Frontier (Energy vs Comfort)
                 </h3>
-                <p class="text-xs text-slate-400 mt-0.5">Sebaran solusi partikel swarm / genetik: Trade-off Penghematan kWh vs PPD Discomfort %</p>
+                <p class="text-xs text-slate-400 mt-0.5">Swarm / genetic solution distribution: kWh Savings vs PPD Discomfort % trade-off</p>
               </div>
               <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-50 text-slate-800 border border-slate-200 font-mono">MOPSO Archive</span>
             </div>
@@ -767,32 +775,32 @@
           </div>
 
           <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs text-slate-500 font-mono mt-2">
-            <span>Titik Kuning: <strong class="text-slate-800 font-bold">Solusi Rekomendasi Terpilih</strong></span>
-            <span class="text-teal-800 font-semibold">Dominansi Pareto Non-Kalah</span>
+            <span>Highlighted Point: <strong class="text-slate-800 font-bold">Selected Recommended Solution</strong></span>
+            <span class="text-teal-800 font-semibold">Non-Dominated Pareto Frontier</span>
           </div>
         </div>
 
       </section>
 
-      <!-- ── AUDIT LOG AKTIVITAS KENDALI & EKSPERIMEN ── -->
+      <!-- ── CONTROL & EXPERIMENT ACTIVITY AUDIT LOG ── -->
       <section aria-label="Control Activity Log History" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-3 pb-2.5 border-b border-slate-100">
           <div>
             <h2 class="text-sm font-bold text-slate-900">Control Action History &amp; Audit Log</h2>
-            <p class="text-xs text-slate-500">Mencatat setiap perubahan setpoint, aktuasi daya, perpindahan strategi, dan eksekusi AI ke broker MQTT</p>
+            <p class="text-xs text-slate-500">Logs every setpoint change, power actuation, strategy switch, and AI execution sent to the MQTT broker</p>
           </div>
-          <span class="text-xs font-mono text-slate-500">Siklus: <strong class="text-slate-800">Event-Driven Logging</strong></span>
+          <span class="text-xs font-mono text-slate-500">Mode: <strong class="text-slate-800">Event-Driven Logging</strong></span>
         </div>
 
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-left border-collapse">
             <thead>
               <tr class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
-                <th class="py-2.5 px-3">Waktu (WIB)</th>
-                <th class="py-2.5 px-3">Strategi Mode</th>
-                <th class="py-2.5 px-3">Target Aktuator / Variabel</th>
-                <th class="py-2.5 px-3">Nilai / Perintah Baru</th>
-                <th class="py-2.5 px-3">Status Pengiriman</th>
+                <th class="py-2.5 px-3">Time (WIB)</th>
+                <th class="py-2.5 px-3">Mode Strategy</th>
+                <th class="py-2.5 px-3">Target Actuator / Variable</th>
+                <th class="py-2.5 px-3">New Value / Command</th>
+                <th class="py-2.5 px-3">Delivery Status</th>
               </tr>
             </thead>
             <tbody id="audit-log-tbody" class="divide-y divide-slate-100">
@@ -805,7 +813,7 @@
       <!-- ── Footer ── -->
       <footer class="flex flex-wrap items-center justify-between text-xs text-slate-400 pt-4 border-t border-slate-200/70 px-1 mt-6">
         <div>
-          <p class="font-medium text-slate-600">BEMS Living Lab · Departemen Teknik Elektro FT UNS</p>
+          <p class="font-medium text-slate-600">BEMS Living Lab · Department of Electrical Engineering, FT UNS</p>
           <p class="text-[11px] text-slate-400 mt-0.5">Multi-Strategy Smart Room Control System (Manual, Adaptive, Scheduled, AI Optimized) — BEMS Living Lab.</p>
         </div>
         <p class="font-mono text-right text-[11px]">MQTT Control Topic: <span class="font-semibold text-slate-600">smartroom/ac/* · smartroom/lamp/*</span> · Edge Gateway: <span class="font-semibold text-slate-600">Raspberry Pi</span></p>

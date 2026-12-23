@@ -39,36 +39,36 @@
         <div class="flex flex-wrap items-center justify-between gap-4 pb-1">
           <div>
             <div class="flex items-center gap-2.5 mb-1">
-              <h1 class="text-2xl lg:text-[1.75rem] font-bold text-slate-900 tracking-tight">Pemantauan &amp; Manajemen Energi</h1>
+              <h1 class="text-2xl lg:text-[1.75rem] font-bold text-slate-900 tracking-tight">Energy Monitoring &amp; Management</h1>
               <span id="mysql-conn-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200">
                 <span class="w-2 h-2 rounded-full bg-[#0f6b64]"></span>
                 <span id="mysql-conn-text">MySQL Live Connected</span>
               </span>
             </div>
             <p class="text-xs text-slate-500">
-              Sub-metering listrik 3-fasa &amp; telemetri langsung (<span class="font-mono font-semibold text-slate-600">iotlabun_sbms</span>)
+              3-phase electrical sub-metering &amp; live telemetry (<span class="font-mono font-semibold text-slate-600">iotlabun_sbms</span>)
             </p>
           </div>
           <div class="flex items-center gap-3">
             <div class="text-right flex flex-col items-end">
               <div class="flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-teal-500" title="Sistem Aktif (Live)"></span>
-                <span class="text-[10px] font-bold tracking-wider text-slate-400 uppercase font-mono">WAKTU SISTEM (UTC+7)</span>
+                <span class="w-2 h-2 rounded-full bg-teal-500" title="System Active (Live)"></span>
+                <span class="text-[10px] font-bold tracking-wider text-slate-400 uppercase font-mono">SYSTEM TIME (UTC+7)</span>
               </div>
               <span id="energy-last-update-big" class="font-mono text-lg font-bold text-slate-800 leading-tight">--.--.-- (UTC+7)</span>
               <div class="flex items-center gap-1 mt-0.5 text-[11px] font-mono text-slate-500">
-                <span class="text-slate-400">Refresh data:</span>
-                <button type="button" id="telemetry-countdown-badge" onclick="window.BemsClock ? window.BemsClock.refreshNow() : (window.EnergyService ? window.EnergyService.refresh() : null)" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200/80 font-bold transition-all cursor-pointer shadow-2xs" title="Klik untuk refresh data sekarang">
+                <span class="text-slate-400">Data refresh:</span>
+                <button type="button" id="telemetry-countdown-badge" onclick="window.BemsClock ? window.BemsClock.refreshNow() : (window.EnergyService ? window.EnergyService.refresh() : null)" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200/80 font-bold transition-all cursor-pointer shadow-2xs" title="Click to refresh data now">
                   <svg class="w-3 h-3 text-teal-600" style="animation-duration: 3s;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                  <span id="telemetry-countdown-val">4 detik</span>
+                  <span id="telemetry-countdown-val">4 sec</span>
                 </button>
               </div>
             </div>
-            <button onclick="window.EnergyService.refresh()" title="Segarkan Data Sekarang" class="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold border border-slate-200/90 shadow-sm transition-all flex items-center gap-1.5 hover:shadow">
+            <button onclick="window.EnergyService.refresh()" title="Refresh Data Now" class="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold border border-slate-200/90 shadow-sm transition-all flex items-center gap-1.5 hover:shadow">
               <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
               Refresh
             </button>
-            <button id="btn-energy-export" onclick="window.BemsExport ? window.BemsExport.openModal('energy_all') : (location.hash='#panel-export')" class="px-4 py-2 rounded-lg bg-[#0f6b64] hover:bg-[#0b544e] text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 hover:shadow cursor-pointer" title="Export Dataset Energi Listrik Submetering (MySQL)">
+            <button id="btn-energy-export" onclick="window.BemsExport ? window.BemsExport.openModal('energy_all') : (location.hash='#panel-export')" class="px-4 py-2 rounded-lg bg-[#0f6b64] hover:bg-[#0b544e] text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 hover:shadow cursor-pointer" title="Export Sub-metering Electrical Energy Dataset (MySQL)">
               <svg class="w-3.5 h-3.5 text-teal-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
               Export CSV (MySQL)
             </button>
@@ -89,83 +89,83 @@
             <div class="mt-2">
               <div class="text-3xl font-bold tracking-tight text-slate-900 font-mono"><span id="total-power">--</span> <span class="text-sm font-normal text-slate-500 font-sans">kW</span></div>
               <div class="mt-3">
-                <span id="total-power-status" class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-teal-50 text-teal-700 border border-teal-200">Efisiensi Tinggi</span>
+                <span id="total-power-status" class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-teal-50 text-teal-700 border border-teal-200">High Efficiency</span>
               </div>
             </div>
-            <p class="text-[11px] text-slate-400 mt-2 font-medium">Beban Real-Time 3 Submeter</p>
+            <p class="text-[11px] text-slate-400 mt-2 font-medium">Real-Time Load Across 3 Submeters</p>
           </div>
 
-          <!-- 2. Total Arus Listrik -->
+          <!-- 2. Total Electrical Current -->
           <div class="kpi-card bg-white rounded-xl border border-slate-200/90 shadow-sm p-4 flex flex-col justify-between">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Arus Listrik</span>
+              <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Electrical Current</span>
               <svg class="w-4 h-4 text-teal-600 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>
             </div>
             <div class="mt-2">
               <div class="text-3xl font-bold tracking-tight text-slate-900 font-mono"><span id="total-current">--</span> <span class="text-sm font-normal text-slate-500 font-sans">A</span></div>
               <div class="mt-3">
-                <span class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-teal-50 text-teal-700 border border-teal-200">Arus Seimbang</span>
+                <span class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-teal-50 text-teal-700 border border-teal-200">Balanced Current</span>
               </div>
             </div>
-            <p class="text-[11px] text-slate-400 mt-2 font-medium">Akumulasi AC + Plug + Lampu</p>
+            <p class="text-[11px] text-slate-400 mt-2 font-medium">AC + Outlet + Lighting Total</p>
           </div>
 
           <!-- 3. Total Cumulative Energy -->
           <div class="kpi-card bg-white rounded-xl border border-slate-200/90 shadow-sm p-4 flex flex-col justify-between">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Konsumsi Energi</span>
+              <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Energy Consumption</span>
               <svg class="w-4 h-4 text-slate-600 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
             </div>
             <div class="mt-2">
               <div class="text-3xl font-bold tracking-tight text-slate-900 font-mono"><span id="total-energy-kwh">--</span> <span class="text-sm font-normal text-slate-500 font-sans">kWh</span></div>
               <div class="mt-3">
-                <span class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-slate-50 text-slate-700 border border-slate-200">Akumulasi PZEM</span>
+                <span class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-slate-50 text-slate-700 border border-slate-200">PZEM Cumulative</span>
               </div>
             </div>
-            <p class="text-[11px] text-slate-400 mt-2 font-medium">Jejak Emisi: <strong id="total-co2" class="text-slate-600">--</strong> kg CO₂</p>
+            <p class="text-[11px] text-slate-400 mt-2 font-medium">Carbon Footprint: <strong id="total-co2" class="text-slate-600">--</strong> kg CO₂</p>
           </div>
 
-          <!-- 4. Frequency Jaringan Listrik -->
+          <!-- 4. Grid Frequency -->
           <div class="kpi-card bg-white rounded-xl border border-slate-200/90 shadow-sm p-4 flex flex-col justify-between">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Frequency Jaringan</span>
+              <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Grid Frequency</span>
               <svg class="w-4 h-4 text-teal-600 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
             </div>
             <div class="mt-2">
               <div class="text-3xl font-bold tracking-tight text-slate-900 font-mono"><span id="total-freq-card">--</span> <span class="text-sm font-normal text-slate-500 font-sans">Hz</span></div>
               <div class="mt-3">
-                <span id="total-freq-status" class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-teal-50 text-teal-700 border border-teal-200">Stabil Normal</span>
+                <span id="total-freq-status" class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-teal-50 text-teal-700 border border-teal-200">Stable Normal</span>
               </div>
             </div>
-            <p class="text-[11px] text-slate-400 mt-2 font-medium">Standar PLN 50.00 ± 0.20 Hz</p>
+            <p class="text-[11px] text-slate-400 mt-2 font-medium">PLN Standard 50.00 ± 0.20 Hz</p>
           </div>
 
-          <!-- 5. Estimasi Biaya Listrik -->
+          <!-- 5. Estimated Electricity Cost -->
           <div class="kpi-card bg-white rounded-xl border border-slate-200/90 shadow-sm p-4 flex flex-col justify-between col-span-2 sm:col-span-1">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Estimasi Biaya Listrik</span>
+              <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Estimated Electricity Cost</span>
               <svg class="w-4 h-4 text-slate-500 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             </div>
             <div class="mt-2">
               <div class="text-3xl font-bold tracking-tight text-slate-900 font-mono"><span class="text-base font-normal text-slate-500 font-sans">Rp </span><span id="daily-cost">--</span></div>
               <div class="mt-3">
-                <span class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-slate-50 text-slate-700 border border-slate-200">Tarif B-2 / TR</span>
+                <span class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-slate-50 text-slate-700 border border-slate-200">Tariff B-2 / TR</span>
               </div>
             </div>
-            <p class="text-[11px] text-slate-400 mt-2 font-medium">Perhitungan @ Rp 1.500 / kWh</p>
+            <p class="text-[11px] text-slate-400 mt-2 font-medium">Calculated @ Rp 1,500 / kWh</p>
           </div>
 
         </div>
       </section>
 
       <!-- ── Submeter Channel Detail Grid (3 Cards: AC, Outlet, Lamp) ── -->
-      <section aria-label="Monitoring Submeter Real-Time">
+      <section aria-label="Real-Time Submeter Monitoring">
         <div class="flex items-center justify-between mb-3">
           <div>
-            <h2 class="text-base font-bold text-slate-900 tracking-tight">Kanal Submeter Energi (Multi-Channel PZEM)</h2>
-            <p class="text-xs text-slate-500">Telemetri tegangan, arus, daya aktif, daya reaktif, daya semu, frekuensi, dan power factor per beban</p>
+            <h2 class="text-base font-bold text-slate-900 tracking-tight">Energy Submeter Channels (Multi-Channel PZEM)</h2>
+            <p class="text-xs text-slate-500">Voltage, current, active power, reactive power, apparent power, frequency, and power factor telemetry per load</p>
           </div>
-          <span class="text-xs font-mono text-slate-400">Polling: 4.0 detik</span>
+          <span class="text-xs font-mono text-slate-400">Polling: 4.0 sec</span>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -189,37 +189,37 @@
               <!-- Big Power & Gauge -->
               <div class="text-center py-4">
                 <div class="text-5xl font-extrabold text-teal-900 font-mono tracking-tight"><span id="ac-power">--</span> <span class="text-base font-semibold text-slate-400 font-sans">kW</span></div>
-                <p class="text-xs text-slate-500 mt-1 font-medium">Active Power (Active Power)</p>
+                <p class="text-xs text-slate-500 mt-1 font-medium">Active Power</p>
                 <div class="mt-3 mx-auto max-w-[240px] h-2 rounded-full bg-slate-100 overflow-hidden">
                   <div id="eu-ac-pbar" class="h-full bg-white transition-all duration-500 rounded-full" style="width: 0%"></div>
                 </div>
-                <p class="text-[10px] text-slate-400 mt-1 font-mono">Kapasitas Maksimal: 3.0 kW</p>
+                <p class="text-[10px] text-slate-400 mt-1 font-mono">Max Capacity: 3.0 kW</p>
               </div>
 
               <!-- 6 Metric Micro-Grid -->
               <div class="grid grid-cols-3 gap-2 pt-2">
                 <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-center">
-                  <span class="block text-[10px] font-medium text-slate-400 uppercase">Tegangan</span>
+                  <span class="block text-[10px] font-medium text-slate-400 uppercase">Voltage</span>
                   <strong id="eu-ac-voltage" class="block font-mono text-base font-bold text-slate-800 mt-0.5">--</strong>
                   <span class="text-[10px] text-slate-400">V</span>
                 </div>
                 <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-center">
-                  <span class="block text-[10px] font-medium text-slate-400 uppercase">Arus</span>
+                  <span class="block text-[10px] font-medium text-slate-400 uppercase">Current</span>
                   <strong id="eu-ac-current" class="block font-mono text-base font-bold text-slate-800 mt-0.5">--</strong>
                   <span class="text-[10px] text-slate-400">A</span>
                 </div>
                 <div class="p-2.5 rounded-lg bg-teal-50/60 border border-teal-100 text-center">
-                  <span class="block text-[10px] font-medium text-teal-600 uppercase font-semibold">Energi</span>
+                  <span class="block text-[10px] font-medium text-teal-600 uppercase font-semibold">Energy</span>
                   <strong id="eu-ac-kwh" class="block font-mono text-base font-bold text-teal-900 mt-0.5">--</strong>
                   <span class="text-[10px] text-teal-500">kWh</span>
                 </div>
                 <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-center">
-                  <span class="block text-[10px] font-medium text-slate-400 uppercase">Reaktif</span>
+                  <span class="block text-[10px] font-medium text-slate-400 uppercase">Reactive</span>
                   <strong id="eu-ac-reactive" class="block font-mono text-base font-bold text-slate-800 mt-0.5">--</strong>
                   <span class="text-[10px] text-slate-400">VAR</span>
                 </div>
                 <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-center">
-                  <span class="block text-[10px] font-medium text-slate-400 uppercase">Semu</span>
+                  <span class="block text-[10px] font-medium text-slate-400 uppercase">Apparent</span>
                   <strong id="eu-ac-apparent" class="block font-mono text-base font-bold text-slate-800 mt-0.5">--</strong>
                   <span class="text-[10px] text-slate-400">VA</span>
                 </div>
@@ -251,7 +251,7 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                   </div>
                   <div>
-                    <h3 class="text-sm font-bold text-teal-900">Stop Kontak (Outlet)</h3>
+                    <h3 class="text-sm font-bold text-teal-900">Power Outlets</h3>
                     <p class="text-[11px] text-slate-400 font-mono">Modbus Channel: id_kwh=2</p>
                   </div>
                 </div>
@@ -261,37 +261,37 @@
               <!-- Big Power & Gauge -->
               <div class="text-center py-4">
                 <div class="text-5xl font-extrabold text-teal-700 font-mono tracking-tight"><span id="outlet-power">--</span> <span class="text-base font-semibold text-slate-400 font-sans">kW</span></div>
-                <p class="text-xs text-slate-500 mt-1 font-medium">Active Power (Active Power)</p>
+                <p class="text-xs text-slate-500 mt-1 font-medium">Active Power</p>
                 <div class="mt-3 mx-auto max-w-[240px] h-2 rounded-full bg-slate-100 overflow-hidden">
                   <div id="eu-outlet-pbar" class="h-full bg-white transition-all duration-500 rounded-full" style="width: 0%"></div>
                 </div>
-                <p class="text-[10px] text-slate-400 mt-1 font-mono">Kapasitas Maksimal: 1.0 kW</p>
+                <p class="text-[10px] text-slate-400 mt-1 font-mono">Max Capacity: 1.0 kW</p>
               </div>
 
               <!-- 6 Metric Micro-Grid -->
               <div class="grid grid-cols-3 gap-2 pt-2">
                 <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-center">
-                  <span class="block text-[10px] font-medium text-slate-400 uppercase">Tegangan</span>
+                  <span class="block text-[10px] font-medium text-slate-400 uppercase">Voltage</span>
                   <strong id="eu-outlet-voltage" class="block font-mono text-base font-bold text-slate-800 mt-0.5">--</strong>
                   <span class="text-[10px] text-slate-400">V</span>
                 </div>
                 <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-center">
-                  <span class="block text-[10px] font-medium text-slate-400 uppercase">Arus</span>
+                  <span class="block text-[10px] font-medium text-slate-400 uppercase">Current</span>
                   <strong id="eu-outlet-current" class="block font-mono text-base font-bold text-slate-800 mt-0.5">--</strong>
                   <span class="text-[10px] text-slate-400">A</span>
                 </div>
                 <div class="p-2.5 rounded-lg bg-teal-50/60 border border-teal-100 text-center">
-                  <span class="block text-[10px] font-medium text-teal-600 uppercase font-semibold">Energi</span>
+                  <span class="block text-[10px] font-medium text-teal-600 uppercase font-semibold">Energy</span>
                   <strong id="eu-outlet-kwh" class="block font-mono text-base font-bold text-teal-900 mt-0.5">--</strong>
                   <span class="text-[10px] text-teal-500">kWh</span>
                 </div>
                 <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-center">
-                  <span class="block text-[10px] font-medium text-slate-400 uppercase">Reaktif</span>
+                  <span class="block text-[10px] font-medium text-slate-400 uppercase">Reactive</span>
                   <strong id="eu-outlet-reactive" class="block font-mono text-base font-bold text-slate-800 mt-0.5">--</strong>
                   <span class="text-[10px] text-slate-400">VAR</span>
                 </div>
                 <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-center">
-                  <span class="block text-[10px] font-medium text-slate-400 uppercase">Semu</span>
+                  <span class="block text-[10px] font-medium text-slate-400 uppercase">Apparent</span>
                   <strong id="eu-outlet-apparent" class="block font-mono text-base font-bold text-slate-800 mt-0.5">--</strong>
                   <span class="text-[10px] text-slate-400">VA</span>
                 </div>
@@ -323,7 +323,7 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
                   </div>
                   <div>
-                    <h3 class="text-sm font-bold text-slate-900">Pencahayaan (Lamp)</h3>
+                    <h3 class="text-sm font-bold text-slate-900">Lighting (Lamp)</h3>
                     <p class="text-[11px] text-slate-400 font-mono">Modbus Channel: id_kwh=3</p>
                   </div>
                 </div>
@@ -333,37 +333,37 @@
               <!-- Big Power & Gauge -->
               <div class="text-center py-4">
                 <div class="text-5xl font-extrabold text-slate-600 font-mono tracking-tight"><span id="lamp-power">--</span> <span class="text-base font-semibold text-slate-400 font-sans">kW</span></div>
-                <p class="text-xs text-slate-500 mt-1 font-medium">Active Power (Active Power)</p>
+                <p class="text-xs text-slate-500 mt-1 font-medium">Active Power</p>
                 <div class="mt-3 mx-auto max-w-[240px] h-2 rounded-full bg-slate-100 overflow-hidden">
                   <div id="eu-lamp-pbar" class="h-full bg-white transition-all duration-500 rounded-full" style="width: 0%"></div>
                 </div>
-                <p class="text-[10px] text-slate-400 mt-1 font-mono">Kapasitas Maksimal: 0.5 kW</p>
+                <p class="text-[10px] text-slate-400 mt-1 font-mono">Max Capacity: 0.5 kW</p>
               </div>
 
               <!-- 6 Metric Micro-Grid -->
               <div class="grid grid-cols-3 gap-2 pt-2">
                 <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-center">
-                  <span class="block text-[10px] font-medium text-slate-400 uppercase">Tegangan</span>
+                  <span class="block text-[10px] font-medium text-slate-400 uppercase">Voltage</span>
                   <strong id="eu-lamp-voltage" class="block font-mono text-base font-bold text-slate-800 mt-0.5">--</strong>
                   <span class="text-[10px] text-slate-400">V</span>
                 </div>
                 <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-center">
-                  <span class="block text-[10px] font-medium text-slate-400 uppercase">Arus</span>
+                  <span class="block text-[10px] font-medium text-slate-400 uppercase">Current</span>
                   <strong id="eu-lamp-current" class="block font-mono text-base font-bold text-slate-800 mt-0.5">--</strong>
                   <span class="text-[10px] text-slate-400">A</span>
                 </div>
                 <div class="p-2.5 rounded-lg bg-slate-50/60 border border-slate-100 text-center">
-                  <span class="block text-[10px] font-medium text-slate-600 uppercase font-semibold">Energi</span>
+                  <span class="block text-[10px] font-medium text-slate-600 uppercase font-semibold">Energy</span>
                   <strong id="eu-lamp-kwh" class="block font-mono text-base font-bold text-slate-900 mt-0.5">--</strong>
                   <span class="text-[10px] text-slate-500">kWh</span>
                 </div>
                 <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-center">
-                  <span class="block text-[10px] font-medium text-slate-400 uppercase">Reaktif</span>
+                  <span class="block text-[10px] font-medium text-slate-400 uppercase">Reactive</span>
                   <strong id="eu-lamp-reactive" class="block font-mono text-base font-bold text-slate-800 mt-0.5">--</strong>
                   <span class="text-[10px] text-slate-400">VAR</span>
                 </div>
                 <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-center">
-                  <span class="block text-[10px] font-medium text-slate-400 uppercase">Semu</span>
+                  <span class="block text-[10px] font-medium text-slate-400 uppercase">Apparent</span>
                   <strong id="eu-lamp-apparent" class="block font-mono text-base font-bold text-slate-800 mt-0.5">--</strong>
                   <span class="text-[10px] text-slate-400">VA</span>
                 </div>
@@ -390,15 +390,15 @@
       </section>
 
       <!-- ── Dynamic Live Ring-Buffer Charts (Last 30 Points) ── -->
-      <section aria-label="Grafik Dinamis Real-Time">
+      <section aria-label="Real-Time Dynamic Charts">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
-          <!-- Chart 1: Frequency Jaringan (Hz) -->
+          <!-- Chart 1: Grid Frequency (Hz) -->
           <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5 hover:border-teal-300 transition-all">
             <div class="flex items-center justify-between mb-3">
               <div class="flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-teal-500"></span>
-                <h3 class="text-sm font-bold text-slate-900">Frequency Jaringan Listrik (Grid Frequency)</h3>
+                <h3 class="text-sm font-bold text-slate-900">Grid Frequency (Hz)</h3>
               </div>
               <div class="flex items-center gap-2">
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200 font-mono">Target: 50.00 Hz</span>
@@ -410,12 +410,12 @@
             </div>
           </div>
 
-          <!-- Chart 2: Dinamika Arus Multi-Kanal (A) -->
+          <!-- Chart 2: Multi-Channel Load Current (A) -->
           <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5 hover:border-teal-300 transition-all">
             <div class="flex items-center justify-between mb-3">
               <div class="flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-teal-500"></span>
-                <h3 class="text-sm font-bold text-slate-900">Arus Beban Multi-Kanal (Load Current)</h3>
+                <h3 class="text-sm font-bold text-slate-900">Multi-Channel Load Current (A)</h3>
               </div>
               <div class="flex items-center gap-2.5 text-[11px] font-semibold">
                 <span class="inline-flex items-center gap-1 text-teal-700"><span class="w-2 h-2 rounded-full bg-teal-600"></span>AC</span>
@@ -436,20 +436,20 @@
         <!-- Top Toolbar -->
         <div class="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-slate-100">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Analisis Beban &amp; Profil Daya Listrik (Database MySQL)</h2>
-            <p class="text-xs text-slate-500">Visualisasi profil kurva daya aktif kW dan pangsa beban per submeter dari tabel <span class="font-mono text-slate-700 font-semibold">energies</span></p>
+            <h2 class="text-base font-bold text-slate-900">Load Analysis &amp; Electrical Power Profile (MySQL Database)</h2>
+            <p class="text-xs text-slate-500">Active power (kW) curve profile and load share per submeter from the <span class="font-mono text-slate-700 font-semibold">energies</span> table</p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5">
-            <!-- Tipe Grafik (Area / Bar) -->
+            <!-- Chart Type (Area / Bar) -->
             <div class="flex items-center p-0.5 rounded-lg bg-slate-100 border border-slate-200/80">
-              <button data-type="line" onclick="window.EnergyService.setChartType('line')" class="chart-type-btn px-2.5 py-1 text-xs font-semibold rounded-md bg-white text-slate-800 shadow-xs border border-slate-200">Kurva Halus</button>
-              <button data-type="bar" onclick="window.EnergyService.setChartType('bar')" class="chart-type-btn px-2.5 py-1 text-xs font-medium rounded-md text-slate-500 hover:text-slate-800 transition-colors">Batang</button>
+              <button data-type="line" onclick="window.EnergyService.setChartType('line')" class="chart-type-btn px-2.5 py-1 text-xs font-semibold rounded-md bg-white text-slate-800 shadow-xs border border-slate-200">Smooth Curve</button>
+              <button data-type="bar" onclick="window.EnergyService.setChartType('bar')" class="chart-type-btn px-2.5 py-1 text-xs font-medium rounded-md text-slate-500 hover:text-slate-800 transition-colors">Bar</button>
             </div>
-            <!-- Periode Waktu -->
+            <!-- Time Period -->
             <div class="flex items-center gap-1 bg-slate-50 p-1 rounded-lg border border-slate-200/80">
-              <button data-period="24h" onclick="window.EnergyService.setPeriod('24h')" class="period-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#0f6b64] text-white shadow-sm">24 Jam</button>
-              <button data-period="7d" onclick="window.EnergyService.setPeriod('7d')" class="period-btn px-3 py-1.5 text-xs font-medium rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">7 Hari</button>
-              <button data-period="30d" onclick="window.EnergyService.setPeriod('30d')" class="period-btn px-3 py-1.5 text-xs font-medium rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">30 Hari</button>
+              <button data-period="24h" onclick="window.EnergyService.setPeriod('24h')" class="period-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#0f6b64] text-white shadow-sm">24 Hours</button>
+              <button data-period="7d" onclick="window.EnergyService.setPeriod('7d')" class="period-btn px-3 py-1.5 text-xs font-medium rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">7 Days</button>
+              <button data-period="30d" onclick="window.EnergyService.setPeriod('30d')" class="period-btn px-3 py-1.5 text-xs font-medium rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">30 Days</button>
             </div>
           </div>
         </div>
@@ -457,7 +457,7 @@
         <!-- Filter Dataset Checkboxes & KPI Stat Badges -->
         <div class="flex flex-wrap items-center justify-between gap-3 text-xs bg-slate-50/70 p-3 rounded-lg border border-slate-200/60">
           <div class="flex flex-wrap items-center gap-3">
-            <span class="text-slate-500 font-medium">Filter Submeter:</span>
+            <span class="text-slate-500 font-medium">Submeter Filter:</span>
             <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-white border border-teal-200 text-teal-800 font-semibold cursor-pointer shadow-xs">
               <input type="checkbox" checked onchange="window.toggleEnergyDataset('ac', this)" class="rounded text-teal-600 focus:ring-teal-500"> AC
             </label>
@@ -465,38 +465,38 @@
               <input type="checkbox" checked onchange="window.toggleEnergyDataset('outlet', this)" class="rounded text-teal-600 focus:ring-teal-500"> Outlet
             </label>
             <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-white border border-slate-200 text-slate-800 font-semibold cursor-pointer shadow-xs">
-              <input type="checkbox" checked onchange="window.toggleEnergyDataset('lamp', this)" class="rounded text-slate-600 focus:ring-slate-500"> Lampu
+              <input type="checkbox" checked onchange="window.toggleEnergyDataset('lamp', this)" class="rounded text-slate-600 focus:ring-slate-500"> Lighting
             </label>
             <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-white border border-slate-200 text-slate-800 font-semibold cursor-pointer shadow-xs">
-              <input type="checkbox" checked onchange="window.toggleEnergyDataset('total', this)" class="rounded text-slate-600 focus:ring-slate-500"> Total Daya
+              <input type="checkbox" checked onchange="window.toggleEnergyDataset('total', this)" class="rounded text-slate-600 focus:ring-slate-500"> Total Power
             </label>
           </div>
           <div class="flex flex-wrap items-center gap-3 text-slate-500 font-mono text-[11px]">
-            <span class="px-2 py-0.5 rounded bg-white border border-slate-200">Terkini: <strong id="stat-pwr-latest" class="text-slate-900 font-bold">-- kW</strong></span>
+            <span class="px-2 py-0.5 rounded bg-white border border-slate-200">Latest: <strong id="stat-pwr-latest" class="text-slate-900 font-bold">-- kW</strong></span>
             <span class="px-2 py-0.5 rounded bg-white border border-slate-200">Min: <strong id="stat-pwr-min" class="text-slate-900 font-bold">-- kW</strong></span>
             <span class="px-2 py-0.5 rounded bg-white border border-slate-200">Max: <strong id="stat-pwr-max" class="text-slate-900 font-bold">-- kW</strong></span>
-            <span class="px-2 py-0.5 rounded bg-white border border-slate-200">Rerata: <strong id="stat-pwr-avg" class="text-slate-900 font-bold">-- kW</strong></span>
+            <span class="px-2 py-0.5 rounded bg-white border border-slate-200">Avg: <strong id="stat-pwr-avg" class="text-slate-900 font-bold">-- kW</strong></span>
           </div>
         </div>
 
         <!-- Hero 2-Column Grid: Curve Chart (Left 8 cols) + Donut Breakdown (Right 4 cols) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-1">
 
-          <!-- Left Column (8 cols): Profil Active Power Beban -->
+          <!-- Left Column (8 cols): Load Active Power Profile -->
           <div class="lg:col-span-8 flex flex-col justify-between">
             <div class="h-[310px] w-full">
               <canvas id="energyPowerChart"></canvas>
             </div>
             <p class="text-[11px] text-slate-400 font-mono pt-2 border-t border-slate-100 flex items-center justify-between">
-              <span>Kurva interpolasi halus spline dengan fill gradient vertikal anti-aliased</span>
-              <span>Interpolasi: 0.38 Bezier</span>
+              <span>Smooth spline interpolation curve with anti-aliased vertical gradient fill</span>
+              <span>Interpolation: 0.38 Bezier</span>
             </p>
           </div>
 
-          <!-- Right Column (4 cols): Distribusi Beban Energi (Donut Chart) -->
+          <!-- Right Column (4 cols): Energy Load Distribution (Donut Chart) -->
           <div class="lg:col-span-4 bg-slate-50/70 rounded-xl border border-slate-200/80 p-4 flex flex-col justify-between">
             <div class="flex items-center justify-between mb-1 pb-2 border-b border-slate-200/60">
-              <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Distribusi Beban (% Energi)</h3>
+              <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Load Distribution (% Energy)</h3>
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">Submeter Share</span>
             </div>
 
@@ -505,7 +505,7 @@
               <canvas id="energyDonutChart"></canvas>
               <!-- Center Cutout Label -->
               <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Total Energi</span>
+                <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Total Energy</span>
                 <span id="donut-center-kwh" class="text-base font-extrabold text-slate-900 font-mono tracking-tight mt-0.5">--</span>
                 <span id="donut-center-kw" class="text-[10px] font-mono text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded border border-teal-200 mt-1">-- kW</span>
               </div>
@@ -527,7 +527,7 @@
               <!-- Outlet -->
               <div>
                 <div class="flex items-center justify-between font-medium">
-                  <span class="flex items-center gap-1.5 text-teal-800 font-semibold"><span class="w-2 h-2 rounded-full bg-teal-600"></span>Stop Kontak (Outlet)</span>
+                  <span class="flex items-center gap-1.5 text-teal-800 font-semibold"><span class="w-2 h-2 rounded-full bg-teal-600"></span>Power Outlets</span>
                   <div class="font-mono"><strong id="donut-pct-outlet" class="text-teal-900">--%</strong> <span id="donut-val-outlet" class="text-slate-400 text-[11px]">(-- kWh)</span></div>
                 </div>
                 <div class="h-1.5 w-full bg-slate-200/80 rounded-full overflow-hidden mt-1">
@@ -538,7 +538,7 @@
               <!-- Lamp -->
               <div>
                 <div class="flex items-center justify-between font-medium">
-                  <span class="flex items-center gap-1.5 text-slate-800 font-semibold"><span class="w-2 h-2 rounded-full bg-slate-500"></span>Pencahayaan (Lamp)</span>
+                  <span class="flex items-center gap-1.5 text-slate-800 font-semibold"><span class="w-2 h-2 rounded-full bg-slate-500"></span>Lighting (Lamp)</span>
                   <div class="font-mono"><strong id="donut-pct-lamp" class="text-slate-900">--%</strong> <span id="donut-val-lamp" class="text-slate-400 text-[11px]">(-- kWh)</span></div>
                 </div>
                 <div class="h-1.5 w-full bg-slate-200/80 rounded-full overflow-hidden mt-1">
@@ -551,8 +551,8 @@
         </div>
       </section>
 
-      <!-- ── Dedicated Spacious Section: Profil Tegangan & Konsumsi Energi (Enlarged & Prominent) ── -->
-      <section aria-label="Analisis Tegangan dan Konsumsi Cumulative Energy" class="space-y-3">
+      <!-- ── Dedicated Spacious Section: Voltage Profile & Energy Consumption (Enlarged & Prominent) ── -->
+      <section aria-label="Voltage and Cumulative Energy Consumption Analysis" class="space-y-3">
         <!-- Section Bar with View Switcher -->
         <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-slate-200/90 shadow-2xs">
           <div class="flex items-center gap-3">
@@ -560,21 +560,21 @@
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
             </div>
             <div>
-              <h2 class="text-sm font-bold text-slate-900">Analisis Mendalam: Profil Tegangan &amp; Konsumsi Energi</h2>
-              <p class="text-xs text-slate-500">Visualisasi resolusi tinggi kestabilan voltase jaringan PLN &amp; dinamika konsumsi energi 3 submeter</p>
+              <h2 class="text-sm font-bold text-slate-900">In-Depth Analysis: Voltage Profile &amp; Energy Consumption</h2>
+              <p class="text-xs text-slate-500">High-resolution visualization of PLN grid voltage stability &amp; 3-submeter energy consumption dynamics</p>
             </div>
           </div>
           
           <div class="flex items-center gap-2">
-            <span class="text-xs text-slate-400 font-medium hidden sm:inline">Ukuran Tampilan:</span>
+            <span class="text-xs text-slate-400 font-medium hidden sm:inline">Display Size:</span>
             <div class="inline-flex p-1 bg-slate-100 rounded-lg border border-slate-200">
               <button id="btn-layout-grid" class="px-3 py-1 text-xs font-semibold rounded-md bg-white text-slate-800 shadow-2xs border border-slate-200 flex items-center gap-1.5 transition-all">
                 <svg class="w-3.5 h-3.5 text-teal-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
-                Berdampingan (2 Kolom)
+                Side-by-Side (2 Columns)
               </button>
               <button id="btn-layout-stacked" class="px-3 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition-all">
                 <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-                Bentang Penuh (1 Kolom Besar)
+                Full Width (1 Large Column)
               </button>
             </div>
           </div>
@@ -583,20 +583,20 @@
         <!-- Main Chart Container (Grid or Stacked) -->
         <div id="voltage-energy-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
-          <!-- Card 1: Profil Tegangan Listrik (Voltage Profile) - High Resolution & Enlarged -->
+          <!-- Card 1: Voltage Profile - High Resolution & Enlarged -->
           <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5 hover:border-teal-300 transition-all flex flex-col justify-between">
             <div>
               <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2.5 border-b border-slate-100">
                 <div>
                   <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
                     <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                    Profil Fluktuasi &amp; Stabilitas Tegangan Listrik
+                    Voltage Fluctuation &amp; Stability Profile
                   </h3>
-                  <p class="text-xs text-slate-400 mt-0.5">Pemantauan voltase 3 submeter terhadap standar PLN 220V &plusmn;5%</p>
+                  <p class="text-xs text-slate-400 mt-0.5">Voltage monitoring across 3 submeters against PLN 220V &plusmn;5% standard</p>
                 </div>
                 <div class="flex items-center gap-2">
                   <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono">220 – 240 V Normal</span>
-                  <span id="lbl-volt-status" class="text-xs font-mono font-bold text-slate-700 bg-slate-50 px-2 py-0.5 rounded border border-slate-200">Rerata: ~233.1 V</span>
+                  <span id="lbl-volt-status" class="text-xs font-mono font-bold text-slate-700 bg-slate-50 px-2 py-0.5 rounded border border-slate-200">Avg: ~233.1 V</span>
                 </div>
               </div>
 
@@ -604,16 +604,16 @@
               <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-500 mb-3 bg-slate-50/70 p-2.5 rounded-lg border border-slate-100">
                 <div class="flex items-center gap-3 sm:gap-4">
                   <span class="inline-flex items-center gap-1.5 text-teal-800 font-semibold">
-                    <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>Tegangan AC: <strong id="lbl-live-vac" class="font-mono text-teal-900">232.7 V</strong>
+                    <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>AC Voltage: <strong id="lbl-live-vac" class="font-mono text-teal-900">232.7 V</strong>
                   </span>
                   <span class="inline-flex items-center gap-1.5 text-teal-800 font-semibold">
-                    <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>Tegangan Outlet: <strong id="lbl-live-vout" class="font-mono text-teal-900">232.6 V</strong>
+                    <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>Outlet Voltage: <strong id="lbl-live-vout" class="font-mono text-teal-900">232.6 V</strong>
                   </span>
                   <span class="inline-flex items-center gap-1.5 text-slate-800 font-semibold">
-                    <span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>Tegangan Lampu: <strong id="lbl-live-vlamp" class="font-mono text-slate-900">232.6 V</strong>
+                    <span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>Lighting Voltage: <strong id="lbl-live-vlamp" class="font-mono text-slate-900">232.6 V</strong>
                   </span>
                 </div>
-                <span class="text-[11px] text-slate-400 font-mono hidden md:inline">Toleransi PLN: 198V - 242V</span>
+                <span class="text-[11px] text-slate-400 font-mono hidden md:inline">PLN Tolerance: 198V - 242V</span>
               </div>
 
               <!-- Extra Spacious Canvas (h-[400px] / lg:h-[440px]) -->
@@ -625,34 +625,34 @@
             <!-- Footer Metrics -->
             <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs text-slate-500 font-mono mt-2 gap-2">
               <div class="flex items-center gap-3">
-                <span>Rerata: <strong id="lbl-avg-volt" class="text-slate-800">233.2 V</strong></span>
-                <span>Rentang: <strong id="lbl-minmax-volt" class="text-slate-800">231.8 - 235.4 V</strong></span>
+                <span>Avg: <strong id="lbl-avg-volt" class="text-slate-800">233.2 V</strong></span>
+                <span>Range: <strong id="lbl-minmax-volt" class="text-slate-800">231.8 - 235.4 V</strong></span>
               </div>
               <div class="flex items-center gap-2">
                 <span class="text-teal-700 font-semibold flex items-center gap-1">
-                  <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>Deviasi: &plusmn;0.7% (Optimal)
+                  <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>Deviation: &plusmn;0.7% (Optimal)
                 </span>
               </div>
             </div>
           </div>
 
-          <!-- Card 2: Konsumsi Cumulative Energy (Energy Consumption) - High Resolution & Enlarged -->
+          <!-- Card 2: Cumulative Energy Consumption - High Resolution & Enlarged -->
           <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5 hover:border-teal-300 transition-all flex flex-col justify-between">
             <div>
               <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2.5 border-b border-slate-100">
                 <div>
                   <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
                     <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                    Akumulasi &amp; Dinamika Konsumsi Energi
+                    Cumulative &amp; Dynamic Energy Consumption
                   </h3>
-                  <p class="text-xs text-slate-400 mt-0.5">Dinamika pembebanan kWh kumulatif &amp; konsumsi energi per titik cuplikan</p>
+                  <p class="text-xs text-slate-400 mt-0.5">Cumulative kWh load dynamics &amp; energy consumption per sample point</p>
                 </div>
 
-                <!-- Display Mode Toggle (Kumulatif vs Interval) -->
+                <!-- Display Mode Toggle (Cumulative vs Interval) -->
                 <div class="flex items-center gap-2">
                   <div class="inline-flex p-0.5 bg-slate-100 rounded-lg border border-slate-200 text-xs">
                     <button id="btn-kwh-cum" class="px-2.5 py-1 text-[11px] font-semibold rounded-md bg-white text-teal-700 shadow-2xs border border-slate-200 transition-all">
-                      Kumulatif (kWh)
+                      Cumulative (kWh)
                     </button>
                     <button id="btn-kwh-wh" class="px-2.5 py-1 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition-all">
                       Per Interval (Wh)
@@ -668,16 +668,16 @@
               <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-500 mb-3 bg-slate-50/70 p-2.5 rounded-lg border border-slate-100">
                 <div class="flex items-center gap-3 sm:gap-4">
                   <span class="inline-flex items-center gap-1.5 text-teal-800 font-semibold">
-                    <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>Energi AC: <strong id="lbl-sub-kwh-ac" class="font-mono text-teal-900">--</strong>
+                    <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>AC Energy: <strong id="lbl-sub-kwh-ac" class="font-mono text-teal-900">--</strong>
                   </span>
                   <span class="inline-flex items-center gap-1.5 text-teal-800 font-semibold">
-                    <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>Energi Outlet: <strong id="lbl-sub-kwh-out" class="font-mono text-teal-900">--</strong>
+                    <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>Outlet Energy: <strong id="lbl-sub-kwh-out" class="font-mono text-teal-900">--</strong>
                   </span>
                   <span class="inline-flex items-center gap-1.5 text-slate-800 font-semibold">
-                    <span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>Energi Lampu: <strong id="lbl-sub-kwh-lamp" class="font-mono text-slate-900">--</strong>
+                    <span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>Lighting Energy: <strong id="lbl-sub-kwh-lamp" class="font-mono text-slate-900">--</strong>
                   </span>
                 </div>
-                <span class="text-[11px] text-slate-400 font-mono hidden md:inline">Tarif PLN: Rp 1.500/kWh</span>
+                <span class="text-[11px] text-slate-400 font-mono hidden md:inline">PLN Tariff: Rp 1,500/kWh</span>
               </div>
 
               <!-- Extra Spacious Canvas (h-[400px] / lg:h-[440px]) -->
@@ -689,12 +689,12 @@
             <!-- Footer Metrics -->
             <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs text-slate-500 font-mono mt-2 gap-2">
               <div class="flex items-center gap-3">
-                <span>Total Biaya: <strong id="lbl-cost-kwh" class="text-slate-800">Rp 0</strong></span>
-                <span>Rerata / Cuplikan: <strong id="lbl-avg-kwh" class="text-slate-800">--</strong></span>
+                <span>Total Cost: <strong id="lbl-cost-kwh" class="text-slate-800">Rp 0</strong></span>
+                <span>Avg / Sample: <strong id="lbl-avg-kwh" class="text-slate-800">--</strong></span>
               </div>
               <div class="flex items-center gap-2">
                 <span class="text-teal-700 font-semibold flex items-center gap-1">
-                  <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>Integrasi Trapezoidal MySQL
+                  <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>MySQL Trapezoidal Integration
                 </span>
               </div>
             </div>
@@ -703,14 +703,14 @@
         </div>
       </section>
 
-      <!-- ── Daily Energy Summary & Statistics (Ringkasan Harian) ── -->
+      <!-- ── Daily Energy Summary & Statistics ── -->
       <section class="bg-white via-white rounded-xl border border-teal-200/80 shadow-sm p-5">
         <div class="flex items-center justify-between mb-4">
           <div>
             <h2 class="text-base font-bold text-slate-900">Today's Energy Statistics Summary (Daily Summary)</h2>
-            <p class="text-xs text-slate-500">Statistik penggunaan daya, energi terakumulasi, beban puncak, dan estimasi biaya operasional</p>
+            <p class="text-xs text-slate-500">Power usage statistics, accumulated energy, peak load, and estimated operational cost</p>
           </div>
-          <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-100 text-teal-800 border border-teal-200">Tarif PLN R-1/TR</span>
+          <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-100 text-teal-800 border border-teal-200">PLN Tariff R-1/TR</span>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
@@ -735,29 +735,29 @@
             <span class="text-[10px] text-teal-600">kWh</span>
           </div>
           <div class="bg-white p-3 rounded-lg border border-slate-200/80 text-center shadow-xs">
-            <span class="text-[10px] text-slate-400 font-medium uppercase block">Biaya Listrik</span>
+            <span class="text-[10px] text-slate-400 font-medium uppercase block">Electricity Cost</span>
             <strong class="text-base font-bold text-slate-900 font-mono mt-0.5 block">Rp <span id="ds-cost">--</span></strong>
-            <span class="text-[10px] text-slate-400">@ 1.500/kWh</span>
+            <span class="text-[10px] text-slate-400">@ 1,500/kWh</span>
           </div>
           <div class="bg-white p-3 rounded-lg border border-slate-200/80 text-center shadow-xs">
-            <span class="text-[10px] text-slate-400 font-medium uppercase block">Puncak AC</span>
+            <span class="text-[10px] text-slate-400 font-medium uppercase block">AC Peak</span>
             <strong id="ds-ac-peak" class="text-lg font-bold text-teal-900 font-mono mt-0.5 block">--</strong>
             <span class="text-[10px] text-slate-400">Watt</span>
           </div>
           <div class="bg-white p-3 rounded-lg border border-slate-200/80 text-center shadow-xs">
-            <span class="text-[10px] text-slate-400 font-medium uppercase block">Puncak Outlet</span>
+            <span class="text-[10px] text-slate-400 font-medium uppercase block">Outlet Peak</span>
             <strong id="ds-outlet-peak" class="text-lg font-bold text-teal-800 font-mono mt-0.5 block">--</strong>
             <span class="text-[10px] text-slate-400">Watt</span>
           </div>
           <div class="bg-white p-3 rounded-lg border border-slate-200/80 text-center shadow-xs">
-            <span class="text-[10px] text-slate-400 font-medium uppercase block">Puncak Lampu</span>
+            <span class="text-[10px] text-slate-400 font-medium uppercase block">Lighting Peak</span>
             <strong id="ds-lamp-peak" class="text-lg font-bold text-slate-800 font-mono mt-0.5 block">--</strong>
             <span class="text-[10px] text-slate-400">Watt</span>
           </div>
         </div>
       </section>
 
-      <!-- ── Panel Export Data MySQL (CSV Export) ── -->
+      <!-- ── MySQL Data Export Panel (CSV Export) ── -->
       <section id="panel-export" class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -765,28 +765,28 @@
               <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
               Export Energy Data from MySQL Database
             </h2>
-            <p class="text-xs text-slate-500">Pilih rentang tanggal dan unduh file format CSV langsung dari database server</p>
+            <p class="text-xs text-slate-500">Select a date range and download a CSV file directly from the server database</p>
           </div>
           <div class="flex items-center gap-2">
-            <button onclick="window.setExportPreset(0)" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">Hari Ini</button>
-            <button onclick="window.setExportPreset(7)" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">7 Hari</button>
-            <button onclick="window.setExportPreset(30)" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">30 Hari</button>
+            <button onclick="window.setExportPreset(0)" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">Today</button>
+            <button onclick="window.setExportPreset(7)" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">7 Days</button>
+            <button onclick="window.setExportPreset(30)" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">30 Days</button>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-3 pt-1">
           <div class="flex items-center gap-2">
-            <label for="export-from-date" class="text-xs font-semibold text-slate-600">Dari:</label>
+            <label for="export-from-date" class="text-xs font-semibold text-slate-600">From:</label>
             <input type="date" id="export-from-date" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-slate-800 bg-white focus:outline-none focus:ring-1 focus:ring-teal-600">
           </div>
           <div class="flex items-center gap-2">
-            <label for="export-to-date" class="text-xs font-semibold text-slate-600">Sampai:</label>
+            <label for="export-to-date" class="text-xs font-semibold text-slate-600">To:</label>
             <input type="date" id="export-to-date" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-slate-800 bg-white focus:outline-none focus:ring-1 focus:ring-teal-600">
           </div>
           <div class="flex flex-wrap items-center gap-2 ml-auto">
             <button id="btn-export-all" onclick="window.BemsExport ? window.BemsExport.openModal('energy_all') : window.EnergyService.exportCSV('all', 'All_Submeters')" class="px-3.5 py-2 rounded-lg bg-teal-800 hover:bg-teal-900 text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer">
               <svg class="w-3.5 h-3.5 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-              Export Semua Submeter
+              Export All Submeters
             </button>
             <button id="btn-export-1" onclick="window.EnergyService.exportCSV(1, 'AC')" class="px-3.5 py-2 rounded-lg bg-[#0f6b64] hover:bg-[#0b544e] text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
@@ -805,41 +805,41 @@
 
         <div class="rounded-lg bg-slate-50 border border-slate-200/70 p-3 text-xs text-slate-600 flex items-center gap-2">
           <svg class="w-4 h-4 text-teal-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          <span>Data CSV mencakup kolom: <strong>Timestamp, Voltage (V), Current (A), Frequency (Hz), Active Power (kW), Reactive Power (VAR), Apparent Power (VA), Power Factor, dan Cumulative Energy (kWh)</strong>.</span>
+          <span>CSV data includes columns: <strong>Timestamp, Voltage (V), Current (A), Frequency (Hz), Active Power (kW), Reactive Power (VAR), Apparent Power (VA), Power Factor, and Cumulative Energy (kWh)</strong>.</span>
         </div>
       </section>
 
-      <!-- ── Tabel Parameter Kelistrikan Real-Time ── -->
+      <!-- ── Real-Time Electrical Parameters Table ── -->
       <section class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5 overflow-hidden">
         <div class="flex items-center justify-between mb-4">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Daftar Parameter Kelistrikan &amp; Submeter</h2>
-            <p class="text-xs text-slate-500">Nilai langsung hasil pembacaan sensor PZEM Modbus pada database MySQL</p>
+            <h2 class="text-base font-bold text-slate-900">Electrical Parameters &amp; Submeter List</h2>
+            <p class="text-xs text-slate-500">Live readings from PZEM Modbus sensors in the MySQL database</p>
           </div>
-          <span class="text-xs font-mono text-slate-400">Total: 3 Kanal Terpasang</span>
+          <span class="text-xs font-mono text-slate-400">Total: 3 Installed Channels</span>
         </div>
 
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="border-b border-slate-200 text-[11px] font-bold text-slate-400 uppercase tracking-wider bg-slate-50/70">
-                <th class="py-2.5 px-3">Kanal</th>
+                <th class="py-2.5 px-3">Channel</th>
                 <th class="py-2.5 px-3">Load / Channel</th>
                 <th class="py-2.5 px-3">Status</th>
                 <th class="py-2.5 px-3">Active Power</th>
-                <th class="py-2.5 px-3">Tegangan</th>
-                <th class="py-2.5 px-3">Arus</th>
+                <th class="py-2.5 px-3">Voltage</th>
+                <th class="py-2.5 px-3">Current</th>
                 <th class="py-2.5 px-3">Frequency</th>
                 <th class="py-2.5 px-3">PF</th>
                 <th class="py-2.5 px-3">Total Energy</th>
-                <th class="py-2.5 px-3">Waktu Cuplikan</th>
+                <th class="py-2.5 px-3">Sample Time</th>
               </tr>
             </thead>
             <tbody id="energy-telemetry-tbody" class="divide-y divide-slate-100">
               <!-- Dynamically populated via energy-service.js -->
               <tr>
                 <td colspan="10" class="py-6 text-center text-xs text-slate-400 font-mono">
-                  Menghubungkan ke database MySQL iotlabun_sbms...
+                  Connecting to MySQL database iotlabun_sbms...
                 </td>
               </tr>
             </tbody>
@@ -851,7 +851,7 @@
       <footer class="flex flex-wrap items-center justify-between text-xs text-slate-400 pt-4 border-t border-slate-200/70 px-1 mt-6">
         <div>
           <p class="font-medium text-slate-600">BEMS Living Lab · Department of Electrical &amp; Mechatronics Engineering, FT UNS</p>
-          <p class="text-[11px] text-slate-400 mt-0.5">Seluruh telemetri energi di-query secara langsung dari database MySQL iotlabun_sbms melalui PZEM-004T / RS485 Energy Meter.</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">All energy telemetry is queried directly from the MySQL database iotlabun_sbms via PZEM-004T / RS485 Energy Meter.</p>
         </div>
         <p class="font-mono text-right text-[11px]">Database: iotlabun_sbms · Last Updated: <span id="energy-last-update-header" class="font-semibold text-slate-600">--:--:-- WIB</span></p>
       </footer>

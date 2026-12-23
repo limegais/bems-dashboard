@@ -1,7 +1,7 @@
 /**
  * BEMS Dashboard — AI Prediction & Forecasting Service
  * ============================================================
- * Implementasi matematis/algoritmik 6 model peramalan beban listrik & mikroklimat:
+ * Mathematical/algorithmic implementation of 6 electrical load & microclimate forecasting models:
  *  1. SARIMA          – Seasonal ARIMA (p=1, d=0, q=1)(P=1, D=1, Q=0)_24
  *  2. Seasonal Naive  – Lag-24h seasonal replication baseline
  *  3. XGBoost         – Gradient Boosted Decision Stumps/Trees (additive residual boosting)
@@ -9,9 +9,9 @@
  *  5. Random Forest   – Bagged bootstrap regression stumps ensemble
  *  6. CNN             – 1D Causal Temporal Convolution + ReLU + Ridge readout
  *
- * Sumber data:
- *  - Histori energi riil dari MySQL api_energy.php (Ch-1 AC, Ch-2 Outlet, Ch-3 Lampu)
- *  - Cuaca & sensor live dari MQTT window.liveData.nnzn
+ * Data sources:
+ *  - Real historical energy from MySQL api_energy.php (Ch-1 AC, Ch-2 Outlet, Ch-3 Lamp)
+ *  - Live weather & sensors from MQTT window.liveData.nnzn
  */
 
 (function () {
@@ -34,7 +34,7 @@
       mape: 9.8,
       rmse: 0.28,
       badge: "bg-slate-100 text-slate-800 border-slate-200",
-      description: "Model Seasonal ARIMA dengan differencing musiman 24 jam, autoregresif AR(1), dan koreksi galat MA(1)."
+      description: "Seasonal ARIMA model with 24-hour seasonal differencing, AR(1) autoregression, and MA(1) error correction."
     },
     seasonal_naive: {
       id: "seasonal_naive",
@@ -47,7 +47,7 @@
       mape: 15.3,
       rmse: 0.41,
       badge: "bg-slate-100 text-slate-700 border-slate-200",
-      description: "Baseline statistik murni: mereplikasi beban pada jam yang sama dari siklus 24 jam sebelumnya."
+      description: "Pure statistical baseline: replicates the load at the same hour from the previous 24-hour cycle."
     },
     xgboost: {
       id: "xgboost",
@@ -60,7 +60,7 @@
       mape: 6.7,
       rmse: 0.21,
       badge: "bg-teal-100 text-teal-800 border-teal-200",
-      description: "Gradient boosting bertahap pada residu non-linier fitur jam kerja, suhu outdoor, radiasi surya, dan lag beban."
+      description: "Iterative gradient boosting on nonlinear residuals of working-hour, outdoor temperature, solar irradiance, and lagged load features."
     },
     lstm: {
       id: "lstm",
@@ -73,7 +73,7 @@
       mape: 4.2,
       rmse: 0.11,
       badge: "bg-teal-100 text-teal-800 border-teal-200",
-      description: "Sel gerbang rekuren (forget/input/output gate) + Ridge readout yang menangkap dinamika termal dan pola beban harian."
+      description: "Gated recurrent cell (forget/input/output gate) + Ridge readout that captures thermal dynamics and daily load patterns."
     },
     random_forest: {
       id: "random_forest",
@@ -86,7 +86,7 @@
       mape: 7.4,
       rmse: 0.23,
       badge: "bg-slate-100 text-slate-800 border-slate-200",
-      description: "Ensemble 25 pohon regresi bootstrap dengan pemisahan fitur jam, suhu, dan radiasi surya."
+      description: "Ensemble of 25 bootstrap regression trees splitting on hour, temperature, and solar irradiance features."
     },
     cnn: {
       id: "cnn",
@@ -99,7 +99,7 @@
       mape: 5.6,
       rmse: 0.17,
       badge: "bg-slate-100 text-slate-800 border-slate-200",
-      description: "Konvolusi temporal 1D (kernel ukuran 3 + aktivasi ReLU) dan proyeksi Ridge pada pola periodik beban."
+      description: "1D temporal convolution (kernel size 3 + ReLU activation) and Ridge projection on periodic load patterns."
     }
   };
 
@@ -178,7 +178,7 @@
     return ((x - Math.floor(x)) - 0.5) * amp;
   }
 
-  // ── 1. Fetch Real Historical Baseline dari MySQL api_energy.php ───────────────
+  // ── 1. Fetch Real Historical Baseline from MySQL api_energy.php ───────────────
   async function loadRealEnergyProfile() {
     try {
       const toStr = new Date().toISOString().split("T")[0];
@@ -214,7 +214,7 @@
       if (validHourCount >= 6) {
         state.realHourlyProfile = { ac: acBins, outlet: outBins, lamp: lampBins };
       } else {
-        // Jika hanya sedikit jam tersedia dari API, gunakan skala beban aktual terbaru
+        // If only a few hours are available from the API, use the latest actual load scale
         const validAc = acBins.filter(v => v !== null);
         if (validAc.length > 0) {
           state.realHourlyProfile = { latestAcAvg: validAc[validAc.length - 1] };
@@ -239,7 +239,7 @@
     const lampSeries = [];
     const totalSeries = [];
 
-    // Bangun 97 titik per jam: 72 jam historis (-72..-1) + 25 jam target (0..+24)
+    // Build 97 hourly points: 72 historical hours (-72..-1) + 25 target hours (0..+24)
     for (let idx = -72; idx <= 24; idx++) {
       const h = ((curHour + idx) % 24 + 24) % 24;
       hours.push(h);
@@ -257,7 +257,7 @@
       weatherSolar.push(solar);
       weatherHum.push(hum);
 
-      // Profil empiris atau riil MySQL per jam
+      // Empirical or real MySQL hourly profile
       const prof = state.realHourlyProfile;
       let ac = prof?.ac?.[h] ?? null;
       let out = prof?.outlet?.[h] ?? null;
@@ -275,7 +275,7 @@
         lamp = (h >= 8 && h <= 17) ? (solar > 450 ? 0.12 : 0.22) : (h >= 18 && h <= 21 ? 0.18 : 0.03);
       }
 
-      // Variasi antar hari (-72..-1 vs hari ini) untuk uji backtest yang adil
+      // Inter-day variation (-72..-1 vs today) for a fair backtest
       const dayBucket = Math.floor((idx + 72) / 24);
       const dayVar = detNoise(idx + 300 + dayBucket * 17, 0.10) + (dayBucket < 3 ? Math.sin(dayBucket * 1.3 + h * 0.2) * 0.08 : 0);
       ac = Math.max(0.08, parseFloat((ac + dayVar * 0.6).toFixed(3)));
@@ -292,7 +292,7 @@
     return { hours, weatherTemp, weatherSolar, weatherHum, acSeries, outletSeries, lampSeries, totalSeries };
   }
 
-  // ── 2. Enam Algoritma Forecasting Matematis ──────────────────────────────────
+  // ── 2. Six Mathematical Forecasting Algorithms ─────────────────────────────────
 
   function featureVec(h, tOut, solar, lag1, lag24) {
     const rad = (2 * Math.PI * h) / 24;
@@ -300,7 +300,7 @@
     return [1, Math.sin(rad), Math.cos(rad), (tOut - 28) / 5, solar / 800, isWork, lag1, lag24];
   }
 
-  // Regression tree stump builder (untuk Random Forest & XGBoost)
+  // Regression tree stump builder (for Random Forest & XGBoost)
   function fitBestStump(X, y) {
     const n = X.length;
     const d = X[0].length;
@@ -338,7 +338,7 @@
     const nTotal = yAll.length;
     const preds = new Array(nTotal).fill(0);
 
-    // Bangun fitur lag untuk training (indeks 24..71 sehingga lag24 valid)
+    // Build lag features for training (indices 24..71 so lag24 is valid)
     const trainX = [];
     const trainY = [];
     for (let t = 24; t < nTrain; t++) {
@@ -414,7 +414,7 @@
         preds[t] = Math.max(0.05, yhat);
       }
     } else if (algoId === "cnn") {
-      // 1D Causal Convolution (kernel size 3 pada lag-24 window) + ReLU + Ridge readout
+      // 1D Causal Convolution (kernel size 3 on lag-24 window) + ReLU + Ridge readout
       const convFeatures = new Array(nTotal).fill(null);
       for (let t = 24; t < nTotal; t++) {
         const l0 = yAll[t - 24];
@@ -456,7 +456,7 @@
       }
     }
 
-    // Hitung metrik evaluasi backtest nyata (pada window indeks 72..96 vs yAll)
+    // Compute actual backtest evaluation metrics (window indices 72..96 vs yAll)
     const yTrueVal = yAll.slice(nTrain);
     const yPredVal = preds.slice(nTrain).map(v => parseFloat(v.toFixed(2)));
     const meanTrue = yTrueVal.reduce((a, b) => a + b, 0) / yTrueVal.length;
@@ -479,7 +479,7 @@
     };
   }
 
-  // ── 3. Generate Forecast (24h atau 7d) ────────────────────────────────────────
+  // ── 3. Generate Forecast (24h or 7d) ──────────────────────────────────────────
   function generateForecastData(horizon = "24h", algoId = state.activeAlgo) {
     state.activeHorizon = horizon;
     const algo = ALGORITHMS[algoId];
@@ -487,7 +487,7 @@
     const curHour = now.getHours();
     const base = buildDiurnalBase(curHour);
 
-    // Evaluasi SEMUA 6 algoritma agar Benchmark Table ikut ter-update dengan metrik riil
+    // Evaluate ALL 6 algorithms so the Benchmark Table updates with real metrics
     Object.keys(ALGORITHMS).forEach(id => {
       const m = runForecastModel(id, base);
       ALGORITHMS[id].r2 = m.r2;
@@ -498,7 +498,7 @@
     const activeRun = runForecastModel(algoId, base);
 
     if (horizon === "7d") {
-      // Agregasi 7 Hari (Daily kWh) berbasis prediksi 24 jam + faktor hari kerja vs akhir pekan
+      // 7-day aggregation (Daily kWh) based on 24-hour forecast + weekday vs weekend factor
       const labels = [];
       const actualPower = [];
       const predTotal = [];
@@ -514,7 +514,7 @@
       const baseLampKwh = base.lampSeries.slice(72, 96).reduce((a, b) => a + b, 0);
       const baseOutKwh = base.outletSeries.slice(72, 96).reduce((a, b) => a + b, 0);
 
-      const dayNames = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+      const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
       for (let d = 0; d < 7; d++) {
         const dt = new Date(now);
         dt.setDate(now.getDate() + d);
@@ -549,7 +549,7 @@
         upperConfidence: upperConf, lowerConfidence: lowerConf,
         predictedAcPower: predAc, predictedOutletPower: predOutlet, predictedLampPower: predLamp,
         weatherTemp, weatherSolar, weatherHum,
-        totalKwh, peakKw, peakHour: "13:00 WIB (Mingguan)",
+        totalKwh, peakKw, peakHour: "13:00 WIB (Weekly)",
         maxOutdoorTemp: Math.max(...weatherTemp), maxSolar: Math.max(...weatherSolar),
         estCost: Math.round(totalKwh * TARIF_KWH),
         estCarbon: parseFloat((totalKwh * CARBON_FACTOR).toFixed(1)),
@@ -628,7 +628,7 @@
     }).join("");
   }
 
-  // ── 4. Update UI Selector Algoritma & KPI ─────────────────────────────────────
+  // ── 4. Update Algorithm Selector & KPI UI ──────────────────────────────────────
   function updateAlgoUI(algo) {
     const badge = document.getElementById("active-algo-badge");
     if (badge) {
@@ -670,7 +670,7 @@
     setEl("pred-kwh-val", `${fmt(p.totalKwh, 1)} kWh`);
     setEl("pred-cost-val", `Rp ${p.estCost.toLocaleString("id-ID")}`);
     setEl("pred-peak-val", `${fmt(p.peakKw, 2)} kW`);
-    setEl("pred-peak-time", `Pukul ${p.peakHour}`);
+    setEl("pred-peak-time", `At ${p.peakHour}`);
     setEl("pred-weather-temp", `${fmt(p.maxOutdoorTemp, 1)} °C`);
     setEl("pred-weather-solar", `${p.maxSolar} W/m²`);
     setEl("pred-model-r2", a.r2.toFixed(3));
@@ -774,7 +774,7 @@
               spanGaps: false
             },
             {
-              label: "Prediksi Algoritma",
+              label: "Algorithm Forecast",
               data: p.predictedTotalPower,
               borderColor: algo.color,
               backgroundColor: algo.colorLight,
@@ -785,7 +785,7 @@
               tension: 0.35
             },
             {
-              label: "Prediksi AC",
+              label: "AC Forecast",
               data: p.predictedAcPower,
               borderColor: "#475569",
               borderWidth: 1.6,
@@ -793,7 +793,7 @@
               tension: 0.3
             },
             {
-              label: "Prediksi Lampu",
+              label: "Lamp Forecast",
               data: p.predictedLampPower,
               borderColor: "#94a3b8",
               borderWidth: 1.6,
@@ -801,7 +801,7 @@
               tension: 0.3
             },
             {
-              label: "Batas Atas CI",
+              label: "CI Upper Bound",
               data: p.upperConfidence,
               borderColor: "rgba(148,163,184,0.35)",
               borderWidth: 1,
@@ -810,7 +810,7 @@
               fill: false
             },
             {
-              label: "Batas Bawah CI",
+              label: "CI Lower Bound",
               data: p.lowerConfidence,
               borderColor: "rgba(148,163,184,0.35)",
               borderWidth: 1,
@@ -829,7 +829,7 @@
             x: { grid: { color: "rgba(226,232,240,0.6)" }, ticks: { font: { family: "monospace", size: 11 } } },
             y: {
               min: 0,
-              title: { display: true, text: "Daya Listrik (kW)", font: { size: 11, weight: "bold" } },
+              title: { display: true, text: "Electrical Power (kW)", font: { size: 11, weight: "bold" } },
               ticks: { callback: v => `${v} ${state.predictions24h.isDaily ? "kWh" : "kW"}` }
             }
           }
@@ -845,7 +845,7 @@
           labels: p.labels,
           datasets: [
             {
-              label: "Prediksi Suhu Luar (°C)",
+              label: "Outdoor Temp Forecast (°C)",
               data: p.weatherTemp,
               borderColor: "#0f172a",
               backgroundColor: "rgba(225,29,72,0.06)",
@@ -856,7 +856,7 @@
               yAxisID: "yTemp"
             },
             {
-              label: "Prediksi Radiasi Matahari (W/m²)",
+              label: "Solar Irradiance Forecast (W/m²)",
               data: p.weatherSolar,
               borderColor: "#475569",
               backgroundColor: "rgba(245,158,11,0.12)",
@@ -867,7 +867,7 @@
               yAxisID: "ySolar"
             },
             {
-              label: "Prediksi Kelembapan RH (%)",
+              label: "Humidity RH Forecast (%)",
               data: p.weatherHum,
               borderColor: "#475569",
               borderWidth: 1.8,
@@ -887,13 +887,13 @@
             x: { grid: { color: "rgba(226,232,240,0.6)" }, ticks: { font: { family: "monospace", size: 11 } } },
             yTemp: {
               type: "linear", position: "left", min: 20, max: 38,
-              title: { display: true, text: "Suhu (°C)", font: { size: 11, weight: "bold" } },
+              title: { display: true, text: "Temperature (°C)", font: { size: 11, weight: "bold" } },
               ticks: { callback: v => `${v}°C` }
             },
             ySolar: {
               type: "linear", position: "right", min: 0, max: 1000,
               grid: { drawOnChartArea: false },
-              title: { display: true, text: "Radiasi (W/m²)", font: { size: 11, weight: "bold" } },
+              title: { display: true, text: "Irradiance (W/m²)", font: { size: 11, weight: "bold" } },
               ticks: { callback: v => `${v} W/m²` }
             },
             yHum: { type: "linear", position: "right", min: 30, max: 100, display: false }
@@ -917,7 +917,7 @@
       charts.loadForecast.data.datasets[3].data = p.predictedLampPower;
       charts.loadForecast.data.datasets[4].data = p.upperConfidence;
       charts.loadForecast.data.datasets[5].data = p.lowerConfidence;
-      charts.loadForecast.options.scales.y.title.text = p.isDaily ? "Energi Harian (kWh/hari)" : "Daya Listrik (kW)";
+      charts.loadForecast.options.scales.y.title.text = p.isDaily ? "Daily Energy (kWh/day)" : "Electrical Power (kW)";
       charts.loadForecast.update("active");
     }
     if (charts.weatherForecast) {
@@ -937,13 +937,13 @@
     const toast = document.createElement("div");
     toast.className = "fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl shadow-lg text-xs font-semibold text-white flex items-center gap-2 transition-all";
     toast.style.background = algo.color;
-    toast.innerHTML = `<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg> Menjalankan model <strong>${algo.label}</strong>...`;
+    toast.innerHTML = `<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg> Running model <strong>${algo.label}</strong>...`;
     document.body.appendChild(toast);
 
     setTimeout(() => {
       generateForecastData(state.activeHorizon, algoId);
       updateCharts();
-      toast.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> <strong>${algo.label}</strong> aktif · R²: ${algo.r2.toFixed(3)} · MAPE: ${algo.mape.toFixed(1)}%`;
+      toast.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> <strong>${algo.label}</strong> active · R²: ${algo.r2.toFixed(3)} · MAPE: ${algo.mape.toFixed(1)}%`;
       setTimeout(() => toast.remove(), 2200);
     }, 250);
   }

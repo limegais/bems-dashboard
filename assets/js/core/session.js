@@ -1,4 +1,4 @@
-// Penyimpanan sesi login dan preferensi tampilan di localStorage.
+// Stores login session and display preferences in localStorage.
 const Session = {
   KEY: "bems-session",
 
@@ -15,7 +15,7 @@ const Session = {
     try {
       localStorage.setItem(this.KEY, JSON.stringify(session));
     } catch (e) {
-      // Abaikan error storage pada browser yang dibatasi.
+      // Ignore storage errors in restricted browsers.
     }
   },
 
@@ -23,7 +23,7 @@ const Session = {
     try {
       localStorage.removeItem(this.KEY);
     } catch (e) {
-      // Abaikan error storage pada browser yang dibatasi.
+      // Ignore storage errors in restricted browsers.
     }
   },
 
@@ -66,7 +66,7 @@ const Preferences = {
     try {
       localStorage.setItem(this.TONE_KEY, tone);
     } catch (e) {
-      // Abaikan error storage pada browser yang dibatasi.
+      // Ignore storage errors in restricted browsers.
     }
   },
 
@@ -74,7 +74,7 @@ const Preferences = {
     try {
       localStorage.setItem(this.THEME_KEY, theme);
     } catch (e) {
-      // Abaikan error storage pada browser yang dibatasi.
+      // Ignore storage errors in restricted browsers.
     }
   },
 

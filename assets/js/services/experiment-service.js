@@ -1,9 +1,9 @@
 /**
  * BEMS Dashboard — Operating & Experiment Mode Service
- * Mengelola kendali terintegrasi AC dan Pencahayaan (Lighting) dengan 4 strategi:
- * 1. Manual Control (Langsung atur Setpoint AC, Fan, Swing, dan Dimming PWM Lampu 2-Zona)
- * 2. Adaptive Control (Closed-loop otomatis kenyamanan termal PMV & Daylight Harvesting Lux)
- * 3. Scheduling Operation (Jadwal operasional kelas/praktikum, occupancy auto-off)
+ * Manages integrated AC and Lighting control across 4 strategies:
+ * 1. Manual Control (Direct adjustment of AC Setpoint, Fan, Swing, and 2-Zone PWM Lighting Dimming)
+ * 2. Adaptive Control (Automatic closed-loop PMV thermal comfort & Lux Daylight Harvesting)
+ * 3. Scheduling Operation (Class/lab time schedules and occupancy auto-off)
  * 4. Machine Learning & AI Optimization (MOPSO, MOGA/NSGA-II, Deep RL, LSTM-MPC, Fuzzy Logic)
  */
 
@@ -14,7 +14,7 @@
   const API_URL = (window.APP_CONFIG && window.APP_CONFIG.ENERGY && window.APP_CONFIG.ENERGY.API_URL) || "https://iotlab-uns.com/api_energy.php";
   const API_KEY = (window.APP_CONFIG && window.APP_CONFIG.ENERGY && window.APP_CONFIG.ENERGY.API_KEY) || "iotlab_smartroom_2024";
 
-  // State Utama
+  // Primary State
   const state = {
     activeMode: "manual", // manual | adaptive | scheduling | ml
     acFeedbackLockUntil: 0,
@@ -48,7 +48,7 @@
     },
     scheduling: {
       activeProfile: "weekday-class",
-      autoOffDelay: 15, // menit
+      autoOffDelay: 15, // minutes
       preCoolMinutes: 20,
       isOccupied: true
     },
@@ -67,7 +67,7 @@
         energySavingsPct: 23.4,
         predictedPmv: +0.12,
         predictedPpd: 5.4,
-        comfortIndex: "Kelas A (Sangat Nyaman)",
+        comfortIndex: "Class A (Very Comfortable)",
         convergenceGen: 36,
         objectiveValue: 0.184
       }
@@ -86,14 +86,14 @@
       { id: 1, time: "23:40:12", mode: "Manual", target: "AC Setpoint", value: "24.0 °C", status: "Executed (MQTT OK)" },
       { id: 2, time: "23:35:45", mode: "Adaptive", target: "Lighting Z1", value: "55% PWM", status: "Auto Trim (Daylight)" },
       { id: 3, time: "23:15:00", mode: "MOPSO AI", target: "Optimized Policy", value: "Tset: 24.8°C / Z1: 38%", status: "Deployed to Edge" },
-      { id: 4, time: "22:50:18", mode: "Scheduling", target: "Occupancy Gate", value: "3 Orang Terdeteksi", status: "Active Class" }
+      { id: 4, time: "22:50:18", mode: "Scheduling", target: "Occupancy Gate", value: "3 People Detected", status: "Active Class" }
     ],
     scheduleEntries: [
-      { id: 1, name: "Pre-Cooling",          start: "07:30", end: "08:00", days: "Senin–Jumat", acPower: "on",  acSp: 24.0, acFan: "high",  z1: 0,  z2: 0  },
-      { id: 2, name: "Kuliah & Praktikum",   start: "08:00", end: "12:00", days: "Senin–Jumat", acPower: "on",  acSp: 24.0, acFan: "auto",  z1: 55, z2: 70 },
-      { id: 3, name: "Istirahat Siang",      start: "12:00", end: "13:00", days: "Senin–Jumat", acPower: "on",  acSp: 26.5, acFan: "low",   z1: 20, z2: 30 },
-      { id: 4, name: "Sesi Sore / Riset",    start: "13:00", end: "17:00", days: "Senin–Jumat", acPower: "on",  acSp: 24.5, acFan: "auto",  z1: 40, z2: 75 },
-      { id: 5, name: "Night Standby",        start: "17:00", end: "07:30", days: "Setiap Hari",  acPower: "off", acSp: 26.5, acFan: "quiet", z1: 0,  z2: 0  }
+      { id: 1, name: "Pre-Cooling",           start: "07:30", end: "08:00", days: "Mon–Fri",   acPower: "on",  acSp: 24.0, acFan: "high",  z1: 0,  z2: 0  },
+      { id: 2, name: "Lecture & Lab Session", start: "08:00", end: "12:00", days: "Mon–Fri",   acPower: "on",  acSp: 24.0, acFan: "auto",  z1: 55, z2: 70 },
+      { id: 3, name: "Lunch Break",           start: "12:00", end: "13:00", days: "Mon–Fri",   acPower: "on",  acSp: 26.5, acFan: "low",   z1: 20, z2: 30 },
+      { id: 4, name: "Afternoon Research",    start: "13:00", end: "17:00", days: "Mon–Fri",   acPower: "on",  acSp: 24.5, acFan: "auto",  z1: 40, z2: 75 },
+      { id: 5, name: "Night Standby",         start: "17:00", end: "07:30", days: "Every Day", acPower: "off", acSp: 26.5, acFan: "quiet", z1: 0,  z2: 0  }
     ],
     scheduleIdCounter: 6
   };
@@ -186,7 +186,7 @@
     if (!["manual", "adaptive", "scheduling", "ml"].includes(mode)) return;
     state.activeMode = mode;
 
-    // Bersihkan timer mode otomatis sebelumnya
+    // Clear timers from previous automatic mode
     if (adaptiveTimer) { clearInterval(adaptiveTimer); adaptiveTimer = null; }
     if (scheduleTimer) { clearInterval(scheduleTimer); scheduleTimer = null; }
 
@@ -227,7 +227,7 @@
       topBadge.className = `px-3 py-1 rounded-full text-xs font-bold font-mono border inline-flex items-center gap-2 ${cur.cls}`;
     }
 
-    // Show/Hide manual actuator console (hanya tampil di mode Manual)
+    // Show/Hide manual actuator console (shown only in Manual mode)
     const actuatorConsole = document.getElementById("manual-actuator-console");
     if (actuatorConsole) {
       if (mode === "manual") {
@@ -254,7 +254,7 @@
       evaluateScheduleNow(shouldPublish, false);
       scheduleTimer = setInterval(() => evaluateScheduleNow(true, false), 30000);
     } else if (mode === "ml" && shouldPublish) {
-      addAuditLog("AI ENGINE", "Strategy Switch", `Mode Optimasi ${state.ml.algorithm.toUpperCase()} dibuka`, true);
+      addAuditLog("AI ENGINE", "Strategy Switch", `Opened ${state.ml.algorithm.toUpperCase()} optimization mode`, true);
     }
     updateSimulationChart();
   }
@@ -273,7 +273,7 @@
 
     setEl("adaptive-live-pmv", `${res.pmv >= 0 ? "+" : ""}${res.pmv.toFixed(2)} PMV (${res.ppd.toFixed(1)}%)`);
     setEl("adaptive-live-lux", `${res.pwmZ1}% / ${res.pwmZ2}% (${res.deskLux} Lux)`);
-    setEl("adaptive-live-occ", `${ctx.headcount} Orang`);
+    setEl("adaptive-live-occ", `${ctx.headcount} People`);
     setEl("adaptive-live-reason", res.reason);
     setEl("adaptive-live-cmd", `AC ${res.acPower ? res.tset + "°C" : "OFF"} · Z1 ${res.pwmZ1}% · Z2 ${res.pwmZ2}%`);
 
@@ -331,8 +331,8 @@
         };
       }
       addAuditLog("ADAPTIVE", "Closed-Loop Step", `AC ${res.acPower ? res.tset + "°C" : "OFF"} · Z1 ${res.pwmZ1}% · Z2 ${res.pwmZ2}% (PMV ${res.pmv})`, ok);
-      if (ok && force) showToast(`Siklus Adaptif dijalankan: AC ${res.acPower ? res.tset + "°C" : "OFF"}, Z1 ${res.pwmZ1}%, Z2 ${res.pwmZ2}%`, "success");
-      else if (!ok) showToast("MQTT belum terhubung ke broker!", "error");
+      if (ok && force) showToast(`Adaptive cycle executed: AC ${res.acPower ? res.tset + "°C" : "OFF"}, Z1 ${res.pwmZ1}%, Z2 ${res.pwmZ2}%`, "success");
+      else if (!ok) showToast("MQTT is not connected to the broker!", "error");
     }
   }
 
@@ -353,11 +353,24 @@
     return (h * 60) + m;
   }
 
+  let editingScheduleId = null;
+
+  function normalizeDaysLabel(daysLabel) {
+    const map = {
+      "Senin–Jumat": "Mon–Fri",
+      "Senin–Sabtu": "Mon–Sat",
+      "Setiap Hari": "Every Day",
+      "Sabtu–Minggu": "Sat–Sun",
+    };
+    return map[daysLabel] || daysLabel || "Mon–Fri";
+  }
+
   function isDayMatch(daysLabel, dow) {
-    if (daysLabel === "Setiap Hari" || daysLabel === "Custom") return true;
-    if (daysLabel === "Senin–Jumat") return dow >= 1 && dow <= 5;
-    if (daysLabel === "Senin–Sabtu") return dow >= 1 && dow <= 6;
-    if (daysLabel === "Sabtu–Minggu") return dow === 0 || dow === 6;
+    const d = normalizeDaysLabel(daysLabel);
+    if (d === "Every Day" || d === "Custom") return true;
+    if (d === "Mon–Fri") return dow >= 1 && dow <= 5;
+    if (d === "Mon–Sat") return dow >= 1 && dow <= 6;
+    if (d === "Sat–Sun") return dow === 0 || dow === 6;
     return true;
   }
 
@@ -376,63 +389,162 @@
 
     tbody.innerHTML = state.scheduleEntries.map(entry => {
       const active = isScheduleActiveNow(entry, clock);
-      const rowCls = active ? "bg-slate-50/70" : "hover:bg-slate-50/80";
+      const isEditing = editingScheduleId === entry.id;
+      const rowCls = isEditing
+        ? "bg-teal-50/70"
+        : (active ? "bg-slate-50/70" : "hover:bg-slate-50/80");
       const acBadge = entry.acPower === "on"
         ? `<span class="px-2 py-0.5 rounded font-mono font-bold bg-teal-50 text-teal-800 border border-teal-200">ON ${Math.round(entry.acSp)}°C</span>`
         : `<span class="px-2 py-0.5 rounded font-mono font-bold bg-slate-100 text-slate-600 border border-slate-200">OFF</span>`;
       const statusBadge = active
-        ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 text-teal-800 border border-teal-300">Aktif Sekarang</span>`
-        : `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500">Terjadwal</span>`;
+        ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 text-teal-800 border border-teal-300">Active Now</span>`
+        : `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500">Scheduled</span>`;
+      const displayDays = normalizeDaysLabel(entry.days);
       return `
         <tr class="${rowCls} transition-colors">
           <td class="py-2.5 px-3 font-semibold text-slate-800">${entry.name}</td>
           <td class="py-2.5 px-3 font-mono text-slate-600">${entry.start} – ${entry.end}</td>
-          <td class="py-2.5 px-3 text-slate-600">${entry.days}</td>
+          <td class="py-2.5 px-3 text-slate-600">${displayDays}</td>
           <td class="py-2.5 px-3">${acBadge}</td>
           <td class="py-2.5 px-3 font-mono uppercase text-slate-600">${entry.acFan}</td>
           <td class="py-2.5 px-3 font-mono font-semibold text-slate-800">${entry.z1}%</td>
           <td class="py-2.5 px-3 font-mono font-semibold text-teal-800">${entry.z2}%</td>
           <td class="py-2.5 px-3">${statusBadge}</td>
           <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
-            <button onclick="window.ExperimentService.applyScheduleEntry(${entry.id})" class="px-2 py-1 rounded bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-[11px] cursor-pointer" title="Terapkan sesi ini sekarang">Run</button>
-            <button onclick="window.ExperimentService.deleteScheduleEntry(${entry.id})" class="px-2 py-1 rounded bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-[11px] cursor-pointer" title="Hapus jadwal">Hapus</button>
+            <button onclick="window.ExperimentService.editScheduleEntry(${entry.id})" class="px-2 py-1 rounded bg-white hover:bg-teal-50 text-[#0f6b64] border border-teal-200 font-semibold text-[11px] cursor-pointer" title="Edit this schedule">Edit</button>
+            <button onclick="window.ExperimentService.applyScheduleEntry(${entry.id})" class="px-2 py-1 rounded bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-[11px] cursor-pointer" title="Apply this schedule now">Run</button>
+            <button onclick="window.ExperimentService.deleteScheduleEntry(${entry.id})" class="px-2 py-1 rounded bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-[11px] cursor-pointer" title="Delete schedule">Delete</button>
           </td>
         </tr>
       `;
     }).join("");
   }
 
-  function addScheduleEntry() {
-    const name = (document.getElementById("sched-name")?.value || "").trim() || `Sesi #${state.scheduleIdCounter}`;
+  function readScheduleFormValues() {
+    const name = (document.getElementById("sched-name")?.value || "").trim() || `Session #${state.scheduleIdCounter}`;
     const start = document.getElementById("sched-start")?.value || "08:00";
     const end = document.getElementById("sched-end")?.value || "12:00";
-    const days = document.getElementById("sched-days")?.value || "Senin–Jumat";
+    const days = normalizeDaysLabel(document.getElementById("sched-days")?.value || "Mon–Fri");
     const acPower = document.getElementById("sched-ac-off")?.checked ? "off" : "on";
     const acSp = Math.max(16, Math.min(30, Math.round(parseFloat(document.getElementById("sched-ac-sp")?.value || 24))));
     const acFan = document.getElementById("sched-ac-fan")?.value || "auto";
     const z1 = Math.max(0, Math.min(100, parseInt(document.getElementById("sched-z1")?.value || 0, 10)));
     const z2 = Math.max(0, Math.min(100, parseInt(document.getElementById("sched-z2")?.value || 0, 10)));
+    return { name, start, end, days, acPower, acSp, acFan, z1, z2 };
+  }
 
+  function resetScheduleFormMode() {
+    editingScheduleId = null;
+    const titleEl = document.getElementById("sched-form-title");
+    const badgeEl = document.getElementById("sched-editing-badge");
+    const submitLabel = document.getElementById("sched-submit-label");
+    const cancelBtn = document.getElementById("sched-cancel-btn");
+    const formCard = document.getElementById("sched-form-card");
+    if (titleEl) {
+      titleEl.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg> Add New Schedule`;
+    }
+    if (badgeEl) badgeEl.classList.add("hidden");
+    if (submitLabel) submitLabel.textContent = "Add to Schedule";
+    if (cancelBtn) cancelBtn.classList.add("hidden");
+    if (formCard) {
+      formCard.classList.remove("border-[#0f6b64]", "bg-teal-50/30");
+      formCard.classList.add("border-slate-200/80", "bg-slate-50/60");
+    }
+  }
+
+  function editScheduleEntry(id) {
+    const entry = state.scheduleEntries.find(s => s.id === id);
+    if (!entry) return;
+    editingScheduleId = id;
+
+    const setVal = (elId, val) => { const el = document.getElementById(elId); if (el) el.value = val; };
+    setVal("sched-name", entry.name);
+    setVal("sched-start", entry.start);
+    setVal("sched-end", entry.end);
+    setVal("sched-days", normalizeDaysLabel(entry.days));
+    const onRadio = document.getElementById("sched-ac-on");
+    const offRadio = document.getElementById("sched-ac-off");
+    if (entry.acPower === "off") { if (offRadio) offRadio.checked = true; }
+    else { if (onRadio) onRadio.checked = true; }
+    setVal("sched-ac-sp", Math.round(entry.acSp));
+    setVal("sched-ac-fan", entry.acFan || "auto");
+    setVal("sched-z1", entry.z1);
+    setVal("sched-z1-range", entry.z1);
+    setVal("sched-z2", entry.z2);
+    setVal("sched-z2-range", entry.z2);
+
+    const titleEl = document.getElementById("sched-form-title");
+    const badgeEl = document.getElementById("sched-editing-badge");
+    const submitLabel = document.getElementById("sched-submit-label");
+    const cancelBtn = document.getElementById("sched-cancel-btn");
+    const formCard = document.getElementById("sched-form-card");
+    if (titleEl) {
+      titleEl.innerHTML = `<svg class="w-4 h-4 text-[#0f6b64]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg> Edit Schedule`;
+    }
+    if (badgeEl) badgeEl.classList.remove("hidden");
+    if (submitLabel) submitLabel.textContent = "Save Changes";
+    if (cancelBtn) cancelBtn.classList.remove("hidden");
+    if (formCard) {
+      formCard.classList.remove("border-slate-200/80", "bg-slate-50/60");
+      formCard.classList.add("border-[#0f6b64]", "bg-teal-50/30");
+      formCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    renderScheduleTable();
+  }
+
+  function cancelEditSchedule() {
+    resetScheduleFormMode();
+    const nameEl = document.getElementById("sched-name");
+    if (nameEl) nameEl.value = "";
+    renderScheduleTable();
+  }
+
+  function saveScheduleEntry() {
+    if (editingScheduleId !== null) {
+      const idx = state.scheduleEntries.findIndex(s => s.id === editingScheduleId);
+      if (idx !== -1) {
+        const vals = readScheduleFormValues();
+        state.scheduleEntries[idx] = { id: editingScheduleId, ...vals };
+        saveStoredSchedules();
+        resetScheduleFormMode();
+        const nameEl = document.getElementById("sched-name");
+        if (nameEl) nameEl.value = "";
+        renderScheduleTable();
+        evaluateScheduleNow(false);
+        addAuditLog("SCHEDULING", "Update Schedule", `${vals.name} (${vals.start}-${vals.end}, AC ${vals.acPower.toUpperCase()} ${vals.acSp}°C, Z1 ${vals.z1}%, Z2 ${vals.z2}%)`, true);
+        showToast(`Schedule "${vals.name}" has been updated and saved.`, "success");
+        return;
+      }
+      resetScheduleFormMode();
+    }
+    addScheduleEntry();
+  }
+
+  function addScheduleEntry() {
+    const vals = readScheduleFormValues();
     state.scheduleEntries.push({
       id: state.scheduleIdCounter++,
-      name, start, end, days, acPower, acSp, acFan, z1, z2
+      ...vals
     });
     saveStoredSchedules();
+    const nameEl = document.getElementById("sched-name");
+    if (nameEl) nameEl.value = "";
     renderScheduleTable();
     evaluateScheduleNow(false);
-    addAuditLog("SCHEDULING", "Tambah Jadwal", `${name} (${start}-${end}, AC ${acPower.toUpperCase()} ${acSp}°C, Z1 ${z1}%, Z2 ${z2}%)`, true);
-    showToast(`Jadwal "${name}" berhasil ditambahkan.`, "success");
+    addAuditLog("SCHEDULING", "Add Schedule", `${vals.name} (${vals.start}-${vals.end}, AC ${vals.acPower.toUpperCase()} ${vals.acSp}°C, Z1 ${vals.z1}%, Z2 ${vals.z2}%)`, true);
+    showToast(`Schedule "${vals.name}" has been added.`, "success");
   }
 
   function deleteScheduleEntry(id) {
+    if (editingScheduleId === id) resetScheduleFormMode();
     state.scheduleEntries = state.scheduleEntries.filter(s => s.id !== id);
     saveStoredSchedules();
     renderScheduleTable();
     evaluateScheduleNow(false);
-    showToast("Jadwal dihapus.", "success");
+    showToast("Schedule deleted.", "success");
   }
 
-  function applyScheduleEntry(id, labelPrefix = "Jadwal") {
+  function applyScheduleEntry(id, labelPrefix = "Schedule") {
     const entry = state.scheduleEntries.find(s => s.id === id);
     if (!entry) return;
     if (!window.SmartroomControl) return;
@@ -445,8 +557,8 @@
     const ok = okAc && okLamp;
 
     addAuditLog("SCHEDULING", `${labelPrefix}: ${entry.name}`, `AC ${acOn ? `ON ${entry.acSp}°C` : "OFF"} · Z1 ${entry.z1}% · Z2 ${entry.z2}%`, ok);
-    if (ok) showToast(`Jadwal "${entry.name}" diterapkan ke AC & Lampu.`, "success");
-    else showToast("MQTT belum terhubung ke broker!", "error");
+    if (ok) showToast(`Schedule "${entry.name}" applied to AC & Lighting.`, "success");
+    else showToast("MQTT is not connected to the broker.", "error");
   }
 
   function evaluateScheduleNow(shouldPublish = false, force = false) {
@@ -458,7 +570,7 @@
     const ctx = getLiveContext();
 
     if (!active) {
-      if (statusEl) statusEl.textContent = `WIB ${clock.hhmm} · Tidak ada sesi aktif`;
+      if (statusEl) statusEl.textContent = `WIB ${clock.hhmm} · No active session`;
       return;
     }
 
@@ -468,7 +580,7 @@
     if (statusEl) {
       statusEl.textContent = vacantTriggered
         ? `WIB ${clock.hhmm} · ${active.name} (Vacant Setback 27°C / 20%)`
-        : `WIB ${clock.hhmm} · Aktif: ${active.name}`;
+        : `WIB ${clock.hhmm} · Active: ${active.name}`;
     }
 
     if (shouldPublish && (force || lastAppliedScheduleKey !== effectiveKey)) {
@@ -476,9 +588,9 @@
       if (vacantTriggered && window.SmartroomControl) {
         const okAc = window.SmartroomControl.sendAcSettings({ temperature: 27, fan: 1, mode: "COOL", power: true });
         const okLamp = window.SmartroomControl.sendLampBrightness(20, 20, { source: "dashboard" });
-        addAuditLog("SCHEDULING", "Vacant Space Rule", "Tidak ada orang >15m: AC 27°C, Lampu 20%", okAc && okLamp);
+        addAuditLog("SCHEDULING", "Vacant Space Rule", "No occupant for >15m: AC 27°C, Lighting 20%", okAc && okLamp);
       } else {
-        applyScheduleEntry(active.id, "Jadwal Aktif");
+        applyScheduleEntry(active.id, "Active Schedule");
       }
     }
   }
@@ -494,7 +606,7 @@
       if (btnOn) btnOn.className = "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-[#0f6b64] text-white shadow-xs transition-all";
       if (btnOff) btnOff.className = "px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-500 hover:bg-slate-100 transition-all";
       if (badge) {
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-teal-500"></span> AC ON (Aktif)`;
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-teal-500"></span> AC ON (Active)`;
         badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-800 border border-teal-200 inline-flex items-center gap-1.5";
       }
     } else {
@@ -516,8 +628,8 @@
         ? window.SmartroomControl.sendAcPower(on, { temperature: state.ac.setpoint, fan: state.ac.fan, mode: state.ac.mode })
         : false;
       addAuditLog(state.activeMode.toUpperCase(), "AC Power", on ? "POWER_ON" : "POWER_OFF", ok);
-      if (!ok) showToast("MQTT belum terhubung ke broker. Jalankan bridge.py / server.py!", "error");
-      else showToast(`Perintah AC ${on ? "ON" : "OFF"} dikirim ke Smartroom`, "success");
+      if (!ok) showToast("MQTT is not connected to the broker. Please run bridge.py / server.py!", "error");
+      else showToast(`AC ${on ? "ON" : "OFF"} command sent to Smartroom`, "success");
     }
     updateSimulationChart();
   }
@@ -538,13 +650,13 @@
     const deltaEl = document.getElementById("ac-setpoint-delta");
     if (deltaEl) {
       if (Math.abs(delta) < 0.3) {
-        deltaEl.textContent = "Suhu Setpoint setara Suhu Ruangan aktual";
+        deltaEl.textContent = "Setpoint matches actual room temperature";
         deltaEl.className = "text-xs text-teal-700 font-medium mt-1";
       } else if (delta < 0) {
-        deltaEl.textContent = `Pendinginan aktif: ${Math.abs(delta)} °C di bawah suhu ruangan`;
+        deltaEl.textContent = `Active cooling: ${Math.abs(delta)} °C below room temperature`;
         deltaEl.className = "text-xs text-teal-700 font-medium mt-1";
       } else {
-        deltaEl.textContent = `Setback: +${delta} °C di atas suhu ruangan`;
+        deltaEl.textContent = `Setback: +${delta} °C above room temperature`;
         deltaEl.className = "text-xs text-slate-700 font-medium mt-1";
       }
     }
@@ -561,7 +673,7 @@
         ? window.SmartroomControl.sendAcSettings({ temperature: state.ac.setpoint, fan: state.ac.fan, mode: state.ac.mode, power: true })
         : false;
       addAuditLog(state.activeMode.toUpperCase(), "AC Setpoint", `${state.ac.setpoint} °C`, ok);
-      if (!ok) showToast("MQTT belum terhubung ke broker!", "error");
+      if (!ok) showToast("MQTT is not connected to the broker!", "error");
     }
   }
 
@@ -590,7 +702,7 @@
         ? window.SmartroomControl.sendAcSettings({ temperature: state.ac.setpoint, fan: state.ac.fan, mode: state.ac.mode, power: true })
         : false;
       addAuditLog(state.activeMode.toUpperCase(), "AC Fan Speed", speed.toUpperCase(), ok);
-      if (!ok) showToast("MQTT belum terhubung ke broker!", "error");
+      if (!ok) showToast("MQTT is not connected to the broker!", "error");
     }
   }
 
@@ -615,7 +727,7 @@
         ? window.SmartroomControl.sendAcSettings({ temperature: state.ac.setpoint, fan: state.ac.fan, mode: state.ac.mode, power: true })
         : false;
       addAuditLog(state.activeMode.toUpperCase(), "AC Mode", acMode.toUpperCase(), ok);
-      if (!ok) showToast("MQTT belum terhubung ke broker!", "error");
+      if (!ok) showToast("MQTT is not connected to the broker!", "error");
     }
   }
 
@@ -646,8 +758,8 @@
       ? window.SmartroomControl.sendAcAction("SWING_TOGGLE", { temperature: state.ac.setpoint, fan: state.ac.fan, mode: state.ac.mode, power: true })
       : false;
     addAuditLog(state.activeMode.toUpperCase(), "AC Swing", "SWING_TOGGLE", ok);
-    if (!ok) showToast("MQTT belum terhubung ke broker!", "error");
-    else showToast(`Swing ${state.ac.swing ? "ON" : "OFF"} dikirim`, "success");
+    if (!ok) showToast("MQTT is not connected to the broker!", "error");
+    else showToast(`Swing ${state.ac.swing ? "ON" : "OFF"} sent`, "success");
   }
 
   function toggleAcTurbo() {
@@ -660,8 +772,8 @@
       ? window.SmartroomControl.sendAcAction("TURBO", { temperature: state.ac.setpoint, fan: state.ac.fan, mode: state.ac.mode, power: true })
       : false;
     addAuditLog(state.activeMode.toUpperCase(), "AC Turbo", "TURBO", ok);
-    if (!ok) showToast("MQTT belum terhubung ke broker!", "error");
-    else showToast(`Turbo ${state.ac.turbo ? "ON" : "OFF"} dikirim`, "success");
+    if (!ok) showToast("MQTT is not connected to the broker!", "error");
+    else showToast(`Turbo ${state.ac.turbo ? "ON" : "OFF"} sent`, "success");
   }
 
   function toggleAcEcono() {
@@ -674,8 +786,8 @@
       ? window.SmartroomControl.sendAcAction("ECONO", { temperature: state.ac.setpoint, fan: state.ac.fan, mode: state.ac.mode, power: true })
       : false;
     addAuditLog(state.activeMode.toUpperCase(), "AC Econo", "ECONO", ok);
-    if (!ok) showToast("MQTT belum terhubung ke broker!", "error");
-    else showToast(`Econo ${state.ac.econo ? "ON" : "OFF"} dikirim`, "success");
+    if (!ok) showToast("MQTT is not connected to the broker!", "error");
+    else showToast(`Econo ${state.ac.econo ? "ON" : "OFF"} sent`, "success");
   }
 
   // ── Pending Summary Bar & Apply Manual Setting ─────────────────────────────
@@ -694,7 +806,7 @@
     const btn = document.getElementById("btn-apply-manual");
     if (btn) {
       btn.disabled = true;
-      btn.innerHTML = `<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg> Mengirim...`;
+      btn.innerHTML = `<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg> Sending...`;
     }
 
     const okAc = window.SmartroomControl
@@ -717,11 +829,11 @@
       }
       if (allOk) {
         showToast(
-          `Setting diterapkan — AC: ${state.ac.setpoint}°C (${state.ac.fan.toUpperCase()}), Z1: ${z1}%, Z2: ${z2}%`,
+          `Settings applied — AC: ${state.ac.setpoint}°C (${state.ac.fan.toUpperCase()}), Z1: ${z1}%, Z2: ${z2}%`,
           "success"
         );
       } else {
-        showToast("Gagal mengirim: koneksi MQTT WebSocket ke broker belum aktif.", "error");
+        showToast("Failed to send: MQTT WebSocket connection to broker is not active.", "error");
       }
     }, 350);
   }
@@ -737,14 +849,14 @@
       if (btnOn) btnOn.className = "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-[#0f6b64] text-white shadow-xs transition-all";
       if (btnOff) btnOff.className = "px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-500 hover:bg-slate-100 transition-all";
       if (badge) {
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-500"></span> 4 Fixture Aktif (PWM Dimming)`;
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-500"></span> 4 Fixtures Active (PWM Dimming)`;
         badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-50 text-slate-800 border border-slate-200 inline-flex items-center gap-1.5";
       }
     } else {
       if (btnOn) btnOn.className = "px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-500 hover:bg-slate-100 transition-all";
       if (btnOff) btnOff.className = "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-white shadow-xs transition-all";
       if (badge) {
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-400"></span> Seluruh Fixture Padam (0%)`;
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-400"></span> All Fixtures Off (0%)`;
         badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 inline-flex items-center gap-1.5";
       }
     }
@@ -773,8 +885,8 @@
         ? window.SmartroomControl.sendLampBrightness(b1, b2, { source: "dashboard" })
         : false;
       addAuditLog(state.activeMode.toUpperCase(), "Master Lighting", on ? `ON (Z1: ${b1}%, Z2: ${b2}%)` : "OFF (0% / 0%)", ok);
-      if (!ok) showToast("MQTT belum terhubung ke broker!", "error");
-      else showToast(`Lampu ${on ? "dinyalakan" : "dimatikan"} (${b1}% / ${b2}%)`, "success");
+      if (!ok) showToast("MQTT is not connected to the broker!", "error");
+      else showToast(`Lights turned ${on ? "ON" : "OFF"} (${b1}% / ${b2}%)`, "success");
     }
   }
 
@@ -807,8 +919,8 @@
       const ok = window.SmartroomControl
         ? window.SmartroomControl.sendLampBrightness(state.lighting.zone1, state.lighting.zone2, { source: "dashboard" })
         : false;
-      addAuditLog(state.activeMode.toUpperCase(), "Lighting Zona 1", `${state.lighting.zone1}% (Z2: ${state.lighting.zone2}%)`, ok);
-      if (!ok) showToast("MQTT belum terhubung ke broker!", "error");
+      addAuditLog(state.activeMode.toUpperCase(), "Lighting Zone 1", `${state.lighting.zone1}% (Z2: ${state.lighting.zone2}%)`, ok);
+      if (!ok) showToast("MQTT is not connected to the broker!", "error");
     }
   }
 
@@ -820,8 +932,8 @@
       const ok = window.SmartroomControl
         ? window.SmartroomControl.sendLampBrightness(state.lighting.zone1, state.lighting.zone2, { source: "dashboard" })
         : false;
-      addAuditLog(state.activeMode.toUpperCase(), "Lighting Zona 2", `${state.lighting.zone2}% (Z1: ${state.lighting.zone1}%)`, ok);
-      if (!ok) showToast("MQTT belum terhubung ke broker!", "error");
+      addAuditLog(state.activeMode.toUpperCase(), "Lighting Zone 2", `${state.lighting.zone2}% (Z1: ${state.lighting.zone1}%)`, ok);
+      if (!ok) showToast("MQTT is not connected to the broker!", "error");
     }
   }
 
@@ -830,10 +942,10 @@
     state.lighting.preset = preset;
     const presets = {
       daylight: { z1: 30, z2: 75, name: "Daylight Harvesting" },
-      class: { z1: 70, z2: 75, name: "Kuliah & Praktikum SNI" },
-      presentation: { z1: 15, z2: 25, name: "Presentasi / Layar LCD" },
+      class: { z1: 70, z2: 75, name: "Lecture & Lab (SNI)" },
+      presentation: { z1: 15, z2: 25, name: "Presentation / Projector" },
       eco: { z1: 40, z2: 40, name: "Eco Energy Saver" },
-      full: { z1: 100, z2: 100, name: "Maksimal (100% 280W)" }
+      full: { z1: 100, z2: 100, name: "Maximum (100% 280W)" }
     };
     const p = presets[preset];
     if (p) {
@@ -843,9 +955,9 @@
       const ok = window.SmartroomControl
         ? window.SmartroomControl.sendLampBrightness(p.z1, p.z2, { source: "dashboard" })
         : false;
-      addAuditLog(state.activeMode.toUpperCase(), "Preset Pencahayaan", `${p.name} (Z1: ${p.z1}%, Z2: ${p.z2}%)`, ok);
-      if (!ok) showToast("MQTT belum terhubung ke broker!", "error");
-      else showToast(`Preset ${p.name} diterapkan`, "success");
+      addAuditLog(state.activeMode.toUpperCase(), "Lighting Preset", `${p.name} (Z1: ${p.z1}%, Z2: ${p.z2}%)`, ok);
+      if (!ok) showToast("MQTT is not connected to the broker!", "error");
+      else showToast(`Preset "${p.name}" applied`, "success");
     }
 
     document.querySelectorAll(".light-preset-btn").forEach(btn => {
@@ -868,7 +980,7 @@
     const totalW = Math.round(w1 + w2);
     setEl("light-total-calc-w", `${totalW} W`);
 
-    // Perkiraan lux rerata meja kerja berdasarkan persentase dan kontribusi outdoor
+    // Estimated average desk lux based on dimming % and outdoor daylight contribution
     const outLux = state.liveTelemetry.outdoorLux || 1000;
     const dayFactor = Math.min(220, outLux * 0.12);
     const artFactor = (w1 + w2) * 1.55;
@@ -878,13 +990,13 @@
     const statusBadge = document.getElementById("light-pred-sni-status");
     if (statusBadge) {
       if (predLux >= 350 && predLux <= 550) {
-        statusBadge.textContent = "Sesuai SNI (350-500 Lux)";
+        statusBadge.textContent = "Meets SNI (350–500 Lux)";
         statusBadge.className = "text-teal-700 font-bold";
       } else if (predLux < 350) {
-        statusBadge.textContent = "Kurang Cahaya (<350 Lux)";
+        statusBadge.textContent = "Underlit (<350 Lux)";
         statusBadge.className = "text-slate-700 font-bold";
       } else {
-        statusBadge.textContent = "Terlalu Terang (>550 Lux)";
+        statusBadge.textContent = "Too Bright (>550 Lux)";
         statusBadge.className = "text-teal-700 font-bold";
       }
     }
@@ -896,44 +1008,44 @@
       name: "MOPSO (Multi-Objective Particle Swarm)",
       tag: "Swarm Intelligence",
       badgeClass: "bg-teal-50 text-teal-800 border-teal-200",
-      description: "Memanfaatkan kawanan partikel multi-objektif dengan repositori Pareto eksternal untuk menemukan kompromi optimum antara konsumsi energi kWh dan indeks ketidaknyamanan termal PPD ISO 7730.",
-      advantages: "Konvergensi cepat, sebaran Pareto merata, komputasi ringan di Raspberry Pi edge.",
+      description: "Uses a multi-objective particle swarm with an external Pareto archive to find the optimal trade-off between kWh energy consumption and ISO 7730 PPD thermal discomfort index.",
+      advantages: "Fast convergence, even Pareto spread, lightweight computation on Raspberry Pi edge.",
       typicalSavings: "22% – 28%",
-      hyperparams: "Partikel: 40 | Repositori: 50 | w=0.72 | c1=1.49 | c2=1.49"
+      hyperparams: "Particles: 40 | Archive: 50 | w=0.72 | c1=1.49 | c2=1.49"
     },
     moga: {
       name: "MOGA / NSGA-II (Genetic Algorithm)",
       tag: "Evolutionary Algorithm",
       badgeClass: "bg-teal-50 text-teal-800 border-teal-200",
-      description: "Algoritma genetika berbasis non-dominated sorting dan crowding distance. Menggunakan kromosom biner/real untuk memutasi setpoint suhu dan tingkat reduksi lampu secara evolusioner.",
-      advantages: "Sangat handal menghindari lokal minimum pada sistem multi-variabel non-linear.",
+      description: "Genetic algorithm based on non-dominated sorting and crowding distance. Uses binary/real chromosomes to evolve temperature setpoints and lighting dimming levels.",
+      advantages: "Highly reliable at avoiding local minima in non-linear multi-variable systems.",
       typicalSavings: "20% – 26%",
-      hyperparams: "Populasi: 50 | Generasi: 60 | Crossover: 0.85 | Mutasi: 0.05"
+      hyperparams: "Population: 50 | Generations: 60 | Crossover: 0.85 | Mutation: 0.05"
     },
     rl: {
       name: "Deep Reinforcement Learning (DDPG / PPO)",
       tag: "Neural Agent",
       badgeClass: "bg-slate-50 text-slate-800 border-slate-200",
-      description: "Model Actor-Critic kontinu yang belajar aksi kontrol optimal secara online berdasarkan fungsi reward gabungan: R = -(w_e·Energy + w_t·|PMV| + w_l·LuxError).",
-      advantages: "Mampu beradaptasi secara dinamis dengan pola cuaca eksternal dan lonjakan hunian tak terduga.",
+      description: "Continuous Actor-Critic model that learns optimal control actions online using a combined reward function: R = -(w_e·Energy + w_t·|PMV| + w_l·LuxError).",
+      advantages: "Dynamically adapts to external weather patterns and unexpected occupancy spikes.",
       typicalSavings: "24% – 31%",
-      hyperparams: "Actor LR: 1e-4 | Critic LR: 1e-3 | Gamma: 0.99 | Buffer: 10.000"
+      hyperparams: "Actor LR: 1e-4 | Critic LR: 1e-3 | Gamma: 0.99 | Buffer: 10,000"
     },
     lstm_mpc: {
       name: "LSTM Model Predictive Control (MPC)",
       tag: "Deep Predictive MPC",
       badgeClass: "bg-slate-50 text-slate-800 border-slate-200",
-      description: "Memadukan Long Short-Term Memory neural network untuk memprediksi suhu dan beban termal 30–60 menit ke depan, kemudian mengoptimalkan aksi pendinginan bertahap (anti short-cycling).",
-      advantages: "Mencegah overshoot suhu dan meminimalkan tarikan daya puncak kompresor saat jam sibuk.",
+      description: "Combines a Long Short-Term Memory neural network to forecast temperature and thermal load 30–60 minutes ahead, then optimizes gradual cooling actions (anti short-cycling).",
+      advantages: "Prevents temperature overshoot and minimizes compressor peak power draw during busy hours.",
       typicalSavings: "18% – 25%",
-      hyperparams: "Horizon Prediksi: 30m | Hidden Units: 64 | Sequence: 12 Timesteps"
+      hyperparams: "Prediction Horizon: 30m | Hidden Units: 64 | Sequence: 12 Timesteps"
     },
     fuzzy: {
       name: "Takagi-Sugeno Fuzzy Inference (FIS)",
       tag: "Rule-Based Fuzzy",
       badgeClass: "bg-slate-50 text-slate-800 border-slate-200",
-      description: "Sistem inferensi fuzzy Takagi-Sugeno dengan fungsi keanggotaan Gaussian yang memetakan deviasi suhu netral tropis, iluminansi outdoor, dan okupansi ke setpoint AC & PWM.",
-      advantages: "Sangat transparan, respon halus bebas osilasi, dan cepat dievaluasi di edge.",
+      description: "Takagi-Sugeno fuzzy inference system with Gaussian membership functions mapping tropical neutral temperature deviation, outdoor illuminance, and occupancy to AC setpoint & PWM.",
+      advantages: "Highly transparent, smooth oscillation-free response, and fast evaluation at the edge.",
       typicalSavings: "16% – 22%",
       hyperparams: "Gaussian Membership | Rules: 5 Thermal + 3 Daylight | Sugeno Weighted Avg"
     }
@@ -961,7 +1073,7 @@
 
     const runBtn = document.getElementById("btn-run-optimizer");
     if (runBtn && !state.ml.isOptimizing) {
-      runBtn.innerHTML = `<svg class="w-4 h-4 mr-1.5 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg> Jalankan Optimasi ${algoKey.toUpperCase()}`;
+      runBtn.innerHTML = `<svg class="w-4 h-4 mr-1.5 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg> Run ${algoKey.toUpperCase()} Optimization`;
     }
 
     if (state.activeMode === "ml") {
@@ -969,7 +1081,7 @@
       if (topBadge) {
         topBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-current"></span> ${algoKey.toUpperCase()} AI Optimization Active`;
       }
-      addAuditLog("AI ENGINE", "Pilih Algoritma AI", algo.name, true);
+      addAuditLog("AI ENGINE", "Select AI Algorithm", algo.name, true);
     }
   }
 
@@ -983,19 +1095,19 @@
     const note = document.getElementById("ml-alpha-note");
     if (note) {
       if (state.ml.tradeoffAlpha < 0.35) {
-        note.textContent = "Prioritas Kenyamanan Maksimal (PMV Netral 0.0, Suhu Lebih Sejuk)";
+        note.textContent = "Maximum Comfort Priority (Neutral PMV 0.0, Cooler Temp)";
         note.className = "text-xs text-teal-700 font-medium";
       } else if (state.ml.tradeoffAlpha > 0.65) {
-        note.textContent = "Prioritas Penghematan Energi Ekstrem (Tset Lebih Tinggi, Daylight Dominan)";
+        note.textContent = "Maximum Energy Savings Priority (Higher Tset, Daylight Dominant)";
         note.className = "text-xs text-slate-700 font-medium";
       } else {
-        note.textContent = "Kompromi Seimbang Pareto Optimal (Standar ISO 7730 & Efisiensi BEMS)";
+        note.textContent = "Balanced Pareto Optimal Compromise (ISO 7730 & BEMS Efficiency)";
         note.className = "text-xs text-teal-700 font-medium";
       }
     }
   }
 
-  // Menjalankan optimasi komputasi Machine Learning secara interaktif
+  // Runs interactive Machine Learning optimization simulation
   function runMlOptimizer() {
     if (state.ml.isOptimizing) return;
     state.ml.isOptimizing = true;
@@ -1004,7 +1116,7 @@
     const btn = document.getElementById("btn-run-optimizer");
     if (btn) {
       btn.disabled = true;
-      btn.innerHTML = `<svg class="w-4 h-4 animate-spin mr-1.5" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg> Menjalankan ${state.ml.algorithm.toUpperCase()}...`;
+      btn.innerHTML = `<svg class="w-4 h-4 animate-spin mr-1.5" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg> Running ${state.ml.algorithm.toUpperCase()}...`;
     }
 
     const progBar = document.getElementById("ml-progress-bar");
@@ -1018,7 +1130,7 @@
       currentStep++;
       const pct = Math.round((currentStep / totalSteps) * 100);
       if (progBar) progBar.style.width = `${pct}%`;
-      if (progText) progText.textContent = `Iterasi ${Math.round((currentStep / totalSteps) * state.ml.iterations)} / ${state.ml.iterations} · Mengevaluasi Model & Pareto (${pct}%)`;
+      if (progText) progText.textContent = `Iteration ${Math.round((currentStep / totalSteps) * state.ml.iterations)} / ${state.ml.iterations} · Evaluating Model & Pareto (${pct}%)`;
 
       if (currentStep >= totalSteps) {
         clearInterval(interval);
@@ -1032,7 +1144,7 @@
     const btn = document.getElementById("btn-run-optimizer");
     if (btn) {
       btn.disabled = false;
-      btn.innerHTML = `<svg class="w-4 h-4 mr-1.5 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg> Jalankan Optimasi ${state.ml.algorithm.toUpperCase()}`;
+      btn.innerHTML = `<svg class="w-4 h-4 mr-1.5 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg> Run ${state.ml.algorithm.toUpperCase()} Optimization`;
     }
 
     const progContainer = document.getElementById("ml-progress-container");
@@ -1048,7 +1160,7 @@
         currentSetpoint: state.ac.setpoint
       });
     } else {
-      throw new Error("BemsOptEngine belum dimuat.");
+      throw new Error("BemsOptEngine has not been loaded.");
     }
 
     state.ml.lastRunResults = results;
@@ -1070,12 +1182,12 @@
       resultBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
-    addAuditLog("AI ENGINE", `${state.ml.algorithm.toUpperCase()} Konvergen`,
-      `Solusi: ${results.recommendedSetpoint}°C / Fan ${results.recommendedFan} / Z1 ${results.recommendedZone1}% / Z2 ${results.recommendedZone2}% (Hemat ${results.energySavingsPct}%)`, true);
+    addAuditLog("AI ENGINE", `${state.ml.algorithm.toUpperCase()} Converged`,
+      `Solution: ${results.recommendedSetpoint}°C / Fan ${results.recommendedFan} / Z1 ${results.recommendedZone1}% / Z2 ${results.recommendedZone2}% (Savings ${results.energySavingsPct}%)`, true);
     updateParetoChart();
   }
 
-  // Terapkan rekomendasi hasil optimasi AI langsung ke aktuator hardware
+  // Apply AI optimization recommendation directly to hardware actuators
   function deployMlSolution() {
     const res = state.ml.lastRunResults;
     if (!res) return;
@@ -1102,9 +1214,9 @@
       ok = okAcSet && okLamp;
     }
 
-    addAuditLog("AI ENGINE", "Deploy Policy", `Rekomendasi ${state.ml.algorithm.toUpperCase()}: AC ${res.recommendedSetpoint}°C, Z1 ${res.recommendedZone1}%, Z2 ${res.recommendedZone2}%`, ok);
-    if (ok) showToast(`Rekomendasi ${state.ml.algorithm.toUpperCase()} Berhasil Diterapkan ke Ruangan!`, "success");
-    else showToast("MQTT belum terhubung ke broker!", "error");
+    addAuditLog("AI ENGINE", "Deploy Policy", `${state.ml.algorithm.toUpperCase()} Recommendation: AC ${res.recommendedSetpoint}°C, Z1 ${res.recommendedZone1}%, Z2 ${res.recommendedZone2}%`, ok);
+    if (ok) showToast(`${state.ml.algorithm.toUpperCase()} recommendation successfully deployed to the room!`, "success");
+    else showToast("MQTT is not connected to the broker!", "error");
   }
 
   // ── Helper Toast ──────────────────────────────────────────────────────────────
@@ -1131,8 +1243,8 @@
     renderLightZoneUi(2, 20);
     renderLightPowerUi(true);
     const okLamp = window.SmartroomControl ? window.SmartroomControl.sendLampBrightness(20, 20, { source: "dashboard" }) : false;
-    addAuditLog("SAFETY", "Emergency Override", "Shutdown AC & Redupkan Lampu ke 20%", okLamp);
-    showToast("EMERGENCY OVERRIDE DIAKTIFKAN: AC dimatikan & lampu diredupkan ke 20%!", "error");
+    addAuditLog("SAFETY", "Emergency Override", "Shutdown AC & Dim Lights to 20%", okLamp);
+    showToast("EMERGENCY OVERRIDE ACTIVATED: AC turned off & lights dimmed to 20%!", "error");
   }
 
   // ── Audit Log System ──────────────────────────────────────────────────────────
@@ -1145,7 +1257,7 @@
       mode: mode,
       target: target,
       value: val,
-      status: ok ? "Terkirim (MQTT)" : "Gagal (MQTT Offline)",
+      status: ok ? "Sent (MQTT)" : "Failed (MQTT Offline)",
       ok: !!ok
     };
     state.auditLog.unshift(item);
@@ -1176,7 +1288,7 @@
     }).join("");
   }
 
-  // ── Sync Hardware Feedback dari MQTT Smartroom ────────────────────────────────
+  // ── Sync Hardware Feedback from Smartroom MQTT ────────────────────────────────
   function syncHardwareFeedback() {
     const brokerStatus = window.liveData?.status?.broker || "connecting";
     const apiConnected = window.liveData?.status?.smartroomApiConnected === true;
@@ -1184,13 +1296,13 @@
     const mqttEl = document.getElementById("exp-mqtt-status");
     if (mqttEl) {
       if (isOnline) {
-        mqttEl.textContent = brokerStatus === "online" ? "Terhubung (Online)" : "Terhubung (Backend API)";
+        mqttEl.textContent = brokerStatus === "online" ? "Connected (Online)" : "Connected (Backend API)";
         mqttEl.className = "text-teal-700 font-bold";
       } else if (brokerStatus === "offline") {
-        mqttEl.textContent = "Terputus (Offline)";
+        mqttEl.textContent = "Disconnected (Offline)";
         mqttEl.className = "text-slate-700 font-bold";
       } else {
-        mqttEl.textContent = "Menghubungkan...";
+        mqttEl.textContent = "Connecting...";
         mqttEl.className = "text-slate-700 font-bold";
       }
     }
@@ -1198,7 +1310,7 @@
     const ac = window.liveData?.smartroom?.ac;
     if (ac && ac.lastSeen) {
       const fanLbl = window.SmartroomControl ? window.SmartroomControl.numberToFanLabel(ac.fan_speed).toUpperCase() : ac.fan_speed;
-      setEl("ac-hw-feedback", `Aktual: ${ac.ac_state || "--"} · ${ac.ac_temp ?? "--"}°C · ${ac.ac_fan_mode || "--"} · Fan ${fanLbl} · ${ac.ac_mode || "MANUAL"}`);
+      setEl("ac-hw-feedback", `Actual: ${ac.ac_state || "--"} · ${ac.ac_temp ?? "--"}°C · ${ac.ac_fan_mode || "--"} · Fan ${fanLbl} · ${ac.ac_mode || "MANUAL"}`);
       if (Date.now() >= state.acFeedbackLockUntil) {
         if (ac.ac_state) renderAcPowerUi(ac.ac_state === "ON");
         if (ac.ac_temp) renderAcSetpointUi(ac.ac_temp);
@@ -1210,11 +1322,11 @@
         renderAcFeaturesUi();
       }
     } else if (isOnline) {
-      setEl("ac-hw-feedback", "MQTT Terhubung · Menunggu telemetri AC...");
+      setEl("ac-hw-feedback", "MQTT Connected · Waiting for AC telemetry...");
     } else if (brokerStatus === "offline") {
-      setEl("ac-hw-feedback", "MQTT Terputus (cek bridge.py / server.py)");
+      setEl("ac-hw-feedback", "MQTT Disconnected (check bridge.py / server.py)");
     } else {
-      setEl("ac-hw-feedback", "Menghubungkan ke broker MQTT...");
+      setEl("ac-hw-feedback", "Connecting to MQTT broker...");
     }
 
     const lamp = window.liveData?.smartroom?.lamp;
@@ -1229,7 +1341,7 @@
 
   // ── Real-Time Simulation Charts ───────────────────────────────────────────────
   function initCharts() {
-    // 1. Chart Respon Dinamika Suhu & Daya AC
+    // 1. Dynamic Temperature & AC Power Response Chart
     const ctxResp = document.getElementById("experimentResponseChart");
     if (ctxResp && !charts.response) {
       charts.response = new Chart(ctxResp, {
@@ -1238,7 +1350,7 @@
           labels: ["0m", "5m", "10m", "15m", "20m", "25m", "30m", "35m", "40m", "45m", "50m", "60m"],
           datasets: [
             {
-              label: "Suhu Ruangan Ta (°C)",
+              label: "Room Temp Ta (°C)",
               data: [26.2, 25.8, 25.3, 24.9, 24.6, 24.3, 24.1, 24.0, 24.0, 24.0, 24.1, 24.0],
               borderColor: "#0f766e",
               backgroundColor: "rgba(15, 118, 110, 0.08)",
@@ -1249,7 +1361,7 @@
               yAxisID: "yTemp"
             },
             {
-              label: "Garis Setpoint Target (°C)",
+              label: "Target Setpoint Line (°C)",
               data: [24.0, 24.0, 24.0, 24.0, 24.0, 24.0, 24.0, 24.0, 24.0, 24.0, 24.0, 24.0],
               borderColor: "#0f172a",
               borderDash: [5, 4],
@@ -1258,7 +1370,7 @@
               yAxisID: "yTemp"
             },
             {
-              label: "Konsumsi Daya Kompresor (kW)",
+              label: "Compressor Power (kW)",
               data: [2.15, 2.10, 1.95, 1.70, 1.45, 1.25, 0.95, 0.82, 0.80, 0.85, 0.82, 0.80],
               borderColor: "#0f6b64",
               backgroundColor: "rgba(37, 99, 235, 0.06)",
@@ -1288,7 +1400,7 @@
               position: "left",
               min: 20,
               max: 29,
-              title: { display: true, text: "Suhu (°C)", font: { size: 11, weight: "bold" } },
+              title: { display: true, text: "Temperature (°C)", font: { size: 11, weight: "bold" } },
               ticks: { callback: v => `${v}°C` }
             },
             yPower: {
@@ -1297,7 +1409,7 @@
               min: 0,
               max: 3.0,
               grid: { drawOnChartArea: false },
-              title: { display: true, text: "Daya Listrik (kW)", font: { size: 11, weight: "bold" } },
+              title: { display: true, text: "Electrical Power (kW)", font: { size: 11, weight: "bold" } },
               ticks: { callback: v => `${v} kW` }
             }
           }
@@ -1305,7 +1417,7 @@
       });
     }
 
-    // 2. Chart Pareto Front Multi-Objektif untuk Mode AI
+    // 2. Multi-Objective Pareto Front Chart for AI Mode
     const ctxPareto = document.getElementById("experimentParetoChart");
     if (ctxPareto && !charts.pareto) {
       charts.pareto = new Chart(ctxPareto, {
@@ -1313,7 +1425,7 @@
         data: {
           datasets: [
             {
-              label: "Kandidat Solusi Terdominasi",
+              label: "Dominated Candidate Solutions",
               data: [
                 { x: 18.5, y: 14.2 }, { x: 19.8, y: 12.8 }, { x: 21.0, y: 11.5 },
                 { x: 22.4, y: 9.8 }, { x: 23.5, y: 8.7 }, { x: 25.2, y: 7.9 },
@@ -1324,7 +1436,7 @@
               pointRadius: 4.5
             },
             {
-              label: "Kurva Pareto Front Optimal",
+              label: "Optimal Pareto Front Curve",
               data: [
                 { x: 14.8, y: 12.5 }, { x: 16.2, y: 9.6 }, { x: 18.0, y: 7.5 },
                 { x: 20.5, y: 5.8 }, { x: 23.4, y: 5.4 }, { x: 26.5, y: 5.1 }
@@ -1337,7 +1449,7 @@
               tension: 0.2
             },
             {
-              label: "Solusi Terpilih (Deploy Ready)",
+              label: "Selected Solution (Deploy Ready)",
               data: [{ x: 23.4, y: 5.4 }],
               backgroundColor: "#475569",
               borderColor: "#475569",
@@ -1357,17 +1469,17 @@
             tooltip: {
               ...darkTooltip,
               callbacks: {
-                label: ctx => `Penghematan: ${ctx.raw.x}% kWh · PPD Discomfort: ${ctx.raw.y}%`
+                label: ctx => `Energy Savings: ${ctx.raw.x}% kWh · PPD Discomfort: ${ctx.raw.y}%`
               }
             }
           },
           scales: {
             x: {
-              title: { display: true, text: "Penghematan Energi (%) — Lebih Tinggi Lebih Baik", font: { size: 11, weight: "bold" } },
+              title: { display: true, text: "Energy Savings (%) — Higher is Better", font: { size: 11, weight: "bold" } },
               ticks: { callback: v => `${v}%` }
             },
             y: {
-              title: { display: true, text: "Ketidaknyamanan PPD (%) — Lebih Rendah Lebih Nyaman", font: { size: 11, weight: "bold" } },
+              title: { display: true, text: "PPD Discomfort (%) — Lower is Better", font: { size: 11, weight: "bold" } },
               ticks: { callback: v => `${v}%` }
             }
           }
@@ -1421,10 +1533,10 @@
     charts.pareto.update();
   }
 
-  // ── Sinkronisasi Data Real-Time Telemetri ──────────────────────────────────────
+  // ── Real-Time Telemetry Synchronization ───────────────────────────────────────
   async function syncLiveData() {
     try {
-      // 1. Fetch live energy dari MySQL
+      // 1. Fetch live energy from MySQL
       const res = await fetch(`${API_URL}?key=${API_KEY}`, { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
@@ -1444,7 +1556,7 @@
       console.warn("[ExperimentService] MySQL fetch warning:", e);
     }
 
-    // 2. Fetch live data dari MQTT store
+    // 2. Fetch live data from MQTT store
     const sht = (window.liveData && window.liveData.sht) || {};
     const nnzn = (window.liveData && window.liveData.nnzn) || {};
     const camera = (window.liveData && window.liveData.camera) || {};
@@ -1460,7 +1572,7 @@
       state.liveTelemetry.indoorTemp = temps.reduce((a, b) => a + b, 0) / temps.length;
     }
 
-    // Lux meja
+    // Desk lux
     const luxList = [];
     ["lx1_lux", "lx2_lux", "lx3_lux", "lx4_lux"].forEach(k => {
       if (nnzn[k] && nnzn[k].value !== null) luxList.push(parseFloat(nnzn[k].value));
@@ -1469,14 +1581,14 @@
       state.liveTelemetry.avgLux = Math.round(luxList.reduce((a, b) => a + b, 0) / luxList.length);
     }
 
-    // Okupansi kamera
+    // Camera occupancy
     if (camera.person_count !== undefined) {
       state.liveTelemetry.personCount = camera.person_count;
     }
 
     setEl("live-room-temp", `${fmt(state.liveTelemetry.indoorTemp, 1)} °C`);
     setEl("live-desk-lux", `${state.liveTelemetry.avgLux} Lux`);
-    setEl("live-occupancy-count", `${state.liveTelemetry.personCount} Orang`);
+    setEl("live-occupancy-count", `${state.liveTelemetry.personCount} People`);
 
     updateLightingFeedback();
   }
@@ -1504,7 +1616,7 @@
       window.addEventListener("bems:smartroom-ac-update", syncHardwareFeedback);
       window.addEventListener("bems:smartroom-lamp-update", syncHardwareFeedback);
       window.addEventListener("bems:smartroom-control-error", (ev) => {
-        showToast(`MQTT Error: ${ev?.detail?.message || "Gagal mengirim perintah"}`, "error");
+        showToast(`MQTT Error: ${ev?.detail?.message || "Failed to send command"}`, "error");
       });
       setInterval(() => {
         syncLiveData();
@@ -1514,6 +1626,9 @@
     setMode,
     runAdaptiveCycle,
     addScheduleEntry,
+    editScheduleEntry,
+    saveScheduleEntry,
+    cancelEditSchedule,
     deleteScheduleEntry,
     applyScheduleEntry,
     evaluateScheduleNow,

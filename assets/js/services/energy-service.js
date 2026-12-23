@@ -1,8 +1,8 @@
 /**
  * BEMS Living Lab — Energy Telemetry & Advanced Charting Engine
- * Sumber Data: MySQL Database (iotlabun_sbms) via api_energy.php
+ * Data Source: MySQL Database (iotlabun_sbms) via api_energy.php
  * Endpoint   : https://iotlab-uns.com/api_energy.php?key=iotlab_smartroom_2024
- * Channel    : id_kwh=1 (AC), id_kwh=2 (Outlet), id_kwh=3 (Lamp)
+ * Channels   : id_kwh=1 (AC), id_kwh=2 (Outlet), id_kwh=3 (Lamp)
  */
 
 (function () {
@@ -12,11 +12,11 @@
     || "https://iotlab-uns.com/api_energy.php";
   const API_KEY = (window.APP_CONFIG && window.APP_CONFIG.ENERGY && window.APP_CONFIG.ENERGY.API_KEY)
     || "iotlab_smartroom_2024";
-  const POLL_INTERVAL = 3500; // 3.5 detik
+  const POLL_INTERVAL = 3500; // 3.5 seconds
   const TARIF_KWH = 1500; // Rp/kWh
   const CARBON_FACTOR = 0.85; // kg CO2 / kWh
 
-  // Ring buffer real-time (30 titik cuplikan)
+  // Real-time ring buffer (30 sample points)
   const MAX_BUFFER = 30;
   const ringBuffer = {
     labels: [],
@@ -29,7 +29,7 @@
     lampPower: []
   };
 
-  // State memori
+  // Memory state
   let pollTimer = null;
   let isPolling = false;
   let activePeriod = "24h";
@@ -53,12 +53,12 @@
     total: true
   };
 
-  // Mode tampilan chart konsumsi energi ("cum" = Kumulatif kWh, "wh" = Per Interval Wh)
+  // Energy consumption chart display mode ("cum" = Cumulative kWh, "wh" = Per Interval Wh)
   let activeKwhMode = "cum";
-  // Layout tampilan chart ("grid" = 2 Kolom, "stacked" = 1 Kolom Bentang Penuh)
+  // Chart layout mode ("grid" = 2 Columns, "stacked" = 1 Full-Width Column)
   let activeLayout = "grid";
 
-  // Cache data historis terakhir untuk toggle cepat tanpa re-fetch
+  // Cache latest historical data for instant toggle without re-fetching
   let cachedHistorical = {
     labels: [],
     acPower: [],
@@ -103,22 +103,22 @@
     if (el) el.textContent = text;
   }
 
-  // Evaluasi Power Factor Quality
+  // Evaluate Power Factor Quality
   function evaluatePf(pf) {
     const v = parseFloat(pf || 0);
     if (v >= 0.95) {
-      return { text: "Sangat Baik (PF ≥ 0.95)", bg: "bg-teal-50", textCol: "text-teal-700", border: "border-teal-200" };
+      return { text: "Excellent (PF ≥ 0.95)", bg: "bg-teal-50", textCol: "text-teal-700", border: "border-teal-200" };
     }
     if (v >= 0.85) {
       return { text: "Nominal Operating", bg: "bg-teal-50", textCol: "text-teal-700", border: "border-teal-200" };
     }
     if (v > 0) {
-      return { text: "Rendah (Induktif)", bg: "bg-slate-50", textCol: "text-slate-700", border: "border-slate-200" };
+      return { text: "Low (Inductive)", bg: "bg-slate-50", textCol: "text-slate-700", border: "border-slate-200" };
     }
-    return { text: "Siaga (Standby)", bg: "bg-slate-50", textCol: "text-slate-600", border: "border-slate-200" };
+    return { text: "Standby", bg: "bg-slate-50", textCol: "text-slate-600", border: "border-slate-200" };
   }
 
-  // Helper membuat gradient mewah vertikal
+  // Helper to create vertical gradient
   function makeGradient(ctx, topColor, bottomColor, height = 300) {
     const grad = ctx.createLinearGradient(0, 0, 0, height);
     grad.addColorStop(0, topColor);
@@ -126,7 +126,7 @@
     return grad;
   }
 
-  // Common Tooltip Config Elegan (Dark Glassmorphism)
+  // Common Tooltip Config (Dark Glassmorphism)
   const darkTooltipConfig = {
     backgroundColor: "#0f172a",
     titleColor: "#f8fafc",
@@ -144,7 +144,7 @@
     }
   };
 
-  // ── 1. Fetch Real-Time Telemetry dari MySQL ──────────────────────────────────
+  // ── 1. Fetch Real-Time Telemetry from MySQL ──────────────────────────────────
   async function fetchLiveEnergy() {
     try {
       const url = `${API_URL}?key=${API_KEY}&t=${Date.now()}`;
@@ -161,7 +161,7 @@
     }
   }
 
-  // ── 2. Proses dan Update DOM dari data MySQL ─────────────────────────────────
+  // ── 2. Process and Update DOM from MySQL data ────────────────────────────────
   function processLiveEnergyData(data) {
     const ac = data.ac || {};
     const outlet = data.outlet || {};
@@ -201,14 +201,14 @@
 
     const freq = parseFloat(ac.frekuensi || outlet.frekuensi || lamp.frekuensi || 50.0);
 
-    // Agregat Total
+    // Total Aggregate
     const totPower = acPower + outletPower + lampPower;
     const totCurrent = acCurrent + outletCurrent + lampCurrent;
     const totKwh = acKwh + outletKwh + lampKwh;
     const estCost = Math.round(totKwh * TARIF_KWH);
     const totCo2 = totKwh * CARBON_FACTOR;
 
-    // Simpan ke window.liveData
+    // Save to window.liveData
     if (window.liveData) {
       window.liveData.energy = {
         ac: { power: acPower, current: acCurrent, voltage: acVoltage, kwh: acKwh, pf: acPf, freq },
@@ -227,7 +227,7 @@
     setEl("daily-cost", estCost.toLocaleString("id-ID"));
     setEl("total-co2", fmt(totCo2, 1));
 
-    // Update Status Badge pada Card Total Power
+    // Update Status Badge on Total Power Card
     const pwrBadge = document.getElementById("total-power-status");
     if (pwrBadge) {
       if (totPower > 3.5) {
@@ -237,7 +237,7 @@
         pwrBadge.textContent = "Intermediate Load";
         pwrBadge.className = "inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-slate-50 text-slate-700 border border-slate-200";
       } else {
-        pwrBadge.textContent = "Efisiensi Tinggi";
+        pwrBadge.textContent = "High Efficiency";
         pwrBadge.className = "inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-teal-50 text-teal-700 border border-teal-200";
       }
     }
@@ -288,7 +288,7 @@
       outletPbar.style.width = `${pct.toFixed(1)}%`;
     }
 
-    // ── Update Channel 3: Lampu ───────────────────────────────
+    // ── Update Channel 3: Lighting ────────────────────────────
     setEl("lamp-power", fmt(lampPower, 2));
     setEl("eu-lamp-voltage", fmt(lampVoltage, 1));
     setEl("eu-lamp-current", fmt(lampCurrent, 2));
@@ -311,7 +311,7 @@
       lampPbar.style.width = `${pct.toFixed(1)}%`;
     }
 
-    // Update Live Badges di Header Chart Tegangan
+    // Update Live Badges in Voltage Chart Header
     setEl("lbl-live-vac", fmt(acVoltage, 1) + " V");
     setEl("lbl-live-vout", fmt(outletVoltage, 1) + " V");
     setEl("lbl-live-vlamp", fmt(lampVoltage, 1) + " V");
@@ -390,7 +390,7 @@
     }
   }
 
-  // ── 4. Update Donut Chart Pangsa Beban ───────────────────────────────────────
+  // ── 4. Update Donut Chart Load Share ─────────────────────────────────────────
   function updateDonutBreakdown(acKwh, outletKwh, lampKwh, totKwh, totKw) {
     if (totKwh <= 0) return;
 
@@ -398,11 +398,11 @@
     const pctOutlet = (outletKwh / totKwh) * 100;
     const pctLamp = (lampKwh / totKwh) * 100;
 
-    // Update Text di Center Donut
+    // Update text in center of donut
     setEl("donut-center-kwh", fmtKwh(totKwh));
     setEl("donut-center-kw", fmt(totKw, 2) + " kW");
 
-    // Update Legend Baris
+    // Update legend rows
     setEl("donut-pct-ac", pctAc.toFixed(1) + "%");
     setEl("donut-val-ac", fmtKwh(acKwh) + " kWh");
     const barAc = document.getElementById("donut-bar-ac");
@@ -425,9 +425,9 @@
     }
   }
 
-  // ── 5. Inisialisasi Chart.js Super Elegan ────────────────────────────────────
+  // ── 5. Initialize Chart.js Charts ────────────────────────────────────────────
   function initEnergyCharts() {
-    // 1. Chart Frekuensi Jaringan (Hz)
+    // 1. Grid Frequency Chart (Hz)
     const freqCanvas = document.getElementById("mysqlVoltFreqChart");
     if (freqCanvas) {
       const ctx = freqCanvas.getContext("2d");
@@ -439,7 +439,7 @@
           labels: [],
           datasets: [
             {
-              label: "Frekuensi (Hz)",
+              label: "Frequency (Hz)",
               data: [],
               borderColor: "#475569",
               backgroundColor: gradCyan,
@@ -468,7 +468,7 @@
                   const val = ctx.parsed.y || 0;
                   const dev = (val - 50.0).toFixed(2);
                   const sign = dev >= 0 ? `+${dev}` : dev;
-                  return ` Frekuensi: ${val.toFixed(2)} Hz (${sign} Hz deviasi)`;
+                  return ` Frequency: ${val.toFixed(2)} Hz (${sign} Hz deviation)`;
                 }
               }
             }
@@ -494,7 +494,7 @@
       });
     }
 
-    // 2. Chart Arus Multi-Kanal (A)
+    // 2. Multi-Channel Current Chart (A)
     const currCanvas = document.getElementById("mysqlCurrentChart");
     if (currCanvas) {
       const ctx = currCanvas.getContext("2d");
@@ -536,7 +536,7 @@
               fill: true
             },
             {
-              label: "Lampu (A)",
+              label: "Lighting (A)",
               data: [],
               borderColor: "#64748b",
               backgroundColor: gradAmber,
@@ -596,7 +596,7 @@
       });
     }
 
-    // 3. Chart Profil Daya Aktif Historis (Hero Chart)
+    // 3. Historical Active Power Profile Chart (Hero Chart)
     const pwrCanvas = document.getElementById("energyPowerChart");
     if (pwrCanvas) {
       const ctx = pwrCanvas.getContext("2d");
@@ -638,7 +638,7 @@
               pointHoverBorderWidth: 2.5
             },
             {
-              label: "Lampu (kW)",
+              label: "Lighting (kW)",
               data: [],
               borderColor: "#64748b",
               backgroundColor: gradHeroAmber,
@@ -652,7 +652,7 @@
               pointHoverBorderWidth: 2.5
             },
             {
-              label: "Total Daya (kW)",
+              label: "Total Power (kW)",
               data: [],
               borderColor: "#334155",
               backgroundColor: "transparent",
@@ -701,14 +701,14 @@
       });
     }
 
-    // 4. Chart Donut Distribusi Beban Energi (% Breakdown)
+    // 4. Energy Load Distribution Donut Chart (% Breakdown)
     const donutCanvas = document.getElementById("energyDonutChart");
     if (donutCanvas) {
       const ctx = donutCanvas.getContext("2d");
       charts.donut = new Chart(ctx, {
         type: "doughnut",
         data: {
-          labels: ["AC (Air Conditioner)", "Stop Kontak (Outlet)", "Pencahayaan (Lamp)"],
+          labels: ["AC (Air Conditioner)", "Power Outlets", "Lighting (Lamp)"],
           datasets: [
             {
               data: [9531.35, 37.72, 34.40],
@@ -742,7 +742,7 @@
       });
     }
 
-    // 5. Chart Tegangan Historis (V) - High Resolution & Glitch-Free
+    // 5. Historical Voltage Chart (V) - High Resolution & Glitch-Free
     const voltCanvas = document.getElementById("energyVoltageChart");
     if (voltCanvas) {
       const ctx = voltCanvas.getContext("2d");
@@ -755,7 +755,7 @@
           labels: [],
           datasets: [
             {
-              label: "Tegangan AC",
+              label: "AC Voltage",
               data: [],
               borderColor: "#0f6b64",
               backgroundColor: gradAcVolt,
@@ -767,7 +767,7 @@
               pointHoverRadius: 6
             },
             {
-              label: "Tegangan Outlet",
+              label: "Outlet Voltage",
               data: [],
               borderColor: "#0d9488",
               backgroundColor: gradOutVolt,
@@ -779,7 +779,7 @@
               pointHoverRadius: 6
             },
             {
-              label: "Tegangan Lampu",
+              label: "Lighting Voltage",
               data: [],
               borderColor: "#64748b",
               backgroundColor: "transparent",
@@ -806,7 +806,7 @@
                   if (v == null || isNaN(v)) return ` ${ctx.dataset.label}: N/A`;
                   const diff = (v - 220).toFixed(1);
                   const sign = diff >= 0 ? "+" : "";
-                  return ` ${ctx.dataset.label}: ${v.toFixed(1)} V (${sign}${diff}V standar PLN 220V)`;
+                  return ` ${ctx.dataset.label}: ${v.toFixed(1)} V (${sign}${diff}V PLN 220V std)`;
                 }
               }
             }
@@ -832,7 +832,7 @@
       });
     }
 
-    // 6. Chart Konsumsi Energi (kWh / Wh) - High Resolution & Dual Mode
+    // 6. Energy Consumption Chart (kWh / Wh) - High Resolution & Dual Mode
     const kwhCanvas = document.getElementById("energyKwhChart");
     if (kwhCanvas) {
       const ctx = kwhCanvas.getContext("2d");
@@ -868,7 +868,7 @@
               pointHoverRadius: 6
             },
             {
-              label: "Lampu",
+              label: "Lighting",
               data: [],
               borderColor: "#64748b",
               backgroundColor: gradKwhLamp,
@@ -925,19 +925,19 @@
       });
     }
 
-    // Pasang Event Listeners untuk View Layout & Kwh Mode Switchers
+    // Bind event listeners for View Layout & kWh Mode Switchers
     setupLayoutSwitcher();
     setupKwhModeSwitcher();
 
-    // Muat data historis awal
+    // Load initial historical data
     loadEnergyHistory("24h");
   }
 
-  // ── 6. Fetch & Load Data Historis dari MySQL ──────────────────────────────────
+  // ── 6. Fetch & Load Historical Data from MySQL ───────────────────────────────
   async function loadEnergyHistory(period) {
     activePeriod = period || "24h";
 
-    // Update styling tombol filter periode
+    // Update period filter button styling
     document.querySelectorAll(".period-btn").forEach(btn => {
       if (btn.getAttribute("data-period") === activePeriod) {
         btn.className = "period-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#0f6b64] text-white shadow-sm";
@@ -1016,7 +1016,7 @@
         const rawVout = parseFloat(itemOutlet.tegangan || 0);
         const rawVlamp = parseFloat(itemLamp.tegangan || 0);
 
-        // Filter drop 0V atau sensor disconnect (<150V) agar kurva tidak jatuh ke 0
+        // Filter 0V drops or sensor disconnects (<150V) so curves do not drop to 0
         acVoltData.push(rawVac > 150 ? rawVac : null);
         outletVoltData.push(rawVout > 150 ? rawVout : null);
         lampVoltData.push(rawVlamp > 150 ? rawVlamp : null);
@@ -1029,12 +1029,12 @@
         outletKwhData.push(kOut);
         lampKwhData.push(kLamp);
 
-        // Satuan Watt-hour (Wh) untuk per interval
+        // Watt-hour (Wh) units for per-interval view
         acWhData.push(parseFloat((kAc * 1000).toFixed(3)));
         outletWhData.push(parseFloat((kOut * 1000).toFixed(3)));
         lampWhData.push(parseFloat((kLamp * 1000).toFixed(3)));
 
-        // Akumulasi berjalan (kWh)
+        // Running cumulative total (kWh)
         runAc += kAc;
         runOutlet += kOut;
         runLamp += kLamp;
@@ -1062,7 +1062,7 @@
         charts.power.update();
       }
 
-      // Update Chart Voltage (dengan sanitasi null & auto scale framing)
+      // Update Voltage Chart (with null sanitization & auto scale framing)
       if (charts.voltage) {
         charts.voltage.data.labels = labels;
         charts.voltage.data.datasets[0].data = acVoltData;
@@ -1076,14 +1076,14 @@
           const avgV = allV.reduce((a, b) => a + b, 0) / allV.length;
           charts.voltage.options.scales.y.min = Math.min(minV, 222);
           charts.voltage.options.scales.y.max = Math.max(maxV, 240);
-          setEl("lbl-volt-status", `Rerata: ~${avgV.toFixed(1)} V`);
+          setEl("lbl-volt-status", `Avg: ~${avgV.toFixed(1)} V`);
           setEl("lbl-avg-volt", `${avgV.toFixed(1)} V`);
           setEl("lbl-minmax-volt", `${Math.min(...allV).toFixed(1)} - ${Math.max(...allV).toFixed(1)} V`);
         }
         charts.voltage.update();
       }
 
-      // Update Header & Footer Metrics untuk Energi
+      // Update Header & Footer Metrics for Energy
       const totalKwhWindow = runAc + runOutlet + runLamp;
       const totalCostWindow = Math.round(totalKwhWindow * TARIF_KWH);
       const avgWhPerSnap = count > 0 ? (totalKwhWindow * 1000 / count) : 0;
@@ -1101,7 +1101,7 @@
         updateKwhChartDisplay();
       }
 
-      // Update Statistik Ringkasan di bawah chart
+      // Update summary statistics below chart
       if (totalPowerData.length > 0) {
         const latest = totalPowerData[totalPowerData.length - 1];
         const min = Math.min(...totalPowerData);
@@ -1119,7 +1119,7 @@
     }
   }
 
-  // ── Layout Switcher: Berdampingan (2 Kolom) vs Bentang Penuh (1 Kolom Besar) ──
+  // ── Layout Switcher: Side-by-Side (2 Columns) vs Full Width (1 Column) ──────
   function setupLayoutSwitcher() {
     const btnGrid = document.getElementById("btn-layout-grid");
     const btnStacked = document.getElementById("btn-layout-stacked");
@@ -1150,7 +1150,7 @@
     }
   }
 
-  // ── Mode Switcher Konsumsi Energi: Kumulatif (kWh) vs Per Interval (Wh) ──
+  // ── Energy Consumption Mode Switcher: Cumulative (kWh) vs Per Interval (Wh) ─
   function setupKwhModeSwitcher() {
     const btnCum = document.getElementById("btn-kwh-cum");
     const btnWh = document.getElementById("btn-kwh-wh");
@@ -1174,7 +1174,7 @@
     }
   }
 
-  // ── Render Tampilan Chart Konsumsi Energi Sesuai Mode Aktif ──
+  // ── Render Energy Consumption Chart for Active Mode ─────────────────────────
   function updateKwhChartDisplay() {
     if (!charts.kwh) return;
 
@@ -1217,7 +1217,7 @@
     charts.kwh.update();
   }
 
-  // ── 7. Toggle Tipe Tampilan Chart Power (Area vs Bar) ────────────────────────
+  // ── 7. Toggle Power Chart Display Type (Area vs Bar) ────────────────────────
   function setChartType(type) {
     if (!charts.power || activeChartType === type) return;
     activeChartType = type;
@@ -1264,7 +1264,7 @@
       },
       {
         id: "M-02",
-        name: "Stop Kontak (Outlet)",
+        name: "Power Outlets",
         kwhId: 2,
         color: "text-teal-700",
         pwr: metrics.outlet.power,
@@ -1277,7 +1277,7 @@
       },
       {
         id: "M-03",
-        name: "Pencahayaan (Lamp)",
+        name: "Lighting (Lamp)",
         kwhId: 3,
         color: "text-slate-700",
         pwr: metrics.lamp.power,
@@ -1293,8 +1293,8 @@
     tbody.innerHTML = rows.map(r => {
       const isOnline = r.volt > 50;
       const statusBadge = isOnline
-        ? '<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200"><span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>Aktif</span>'
-        : '<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-50 text-slate-500 border border-slate-200">Siaga</span>';
+        ? '<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200"><span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>Active</span>'
+        : '<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-50 text-slate-500 border border-slate-200">Standby</span>';
 
       return `
         <tr class="border-b border-slate-100 hover:bg-slate-50/70 transition-colors">
@@ -1313,7 +1313,7 @@
     }).join("");
   }
 
-  // ── 9. CSV Exporter Langsung dari MySQL ──────────────────────────────────────
+  // ── 9. Direct CSV Exporter from MySQL ────────────────────────────────────────
   async function exportEnergyCSV(kwhId, deviceName) {
     const fromDate = document.getElementById("export-from-date")?.value || new Date().toISOString().split("T")[0];
     const toDate = document.getElementById("export-to-date")?.value || fromDate;
@@ -1321,7 +1321,7 @@
     const btn = document.getElementById(`btn-export-${kwhId}`);
     if (btn) {
       btn.disabled = true;
-      btn.innerHTML = `<svg class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg> Mengunduh...`;
+      btn.innerHTML = `<svg class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg> Downloading...`;
     }
 
     try {
@@ -1331,11 +1331,11 @@
       const rows = json.rows || [];
 
       if (rows.length === 0) {
-        alert(`Tidak ada data untuk rentang ${fromDate} s/d ${toDate}`);
+        alert(`No data available for range ${fromDate} to ${toDate}`);
         return;
       }
 
-      const headers = ["Timestamp", "Tegangan (V)", "Arus (A)", "Frekuensi (Hz)", "Active Power (kW)", "Reactive Power (VAR)", "Apparent Power (VA)", "Power Factor", "Cumulative Energy (kWh)"];
+      const headers = ["Timestamp", "Voltage (V)", "Current (A)", "Frequency (Hz)", "Active Power (kW)", "Reactive Power (VAR)", "Apparent Power (VA)", "Power Factor", "Cumulative Energy (kWh)"];
       const csvLines = [headers.join(",")];
 
       rows.forEach(r => {
@@ -1361,16 +1361,16 @@
       document.body.removeChild(link);
     } catch (e) {
       console.error("[EnergyService] Export CSV error:", e);
-      alert("Gagal mengunduh CSV: " + e.message);
+      alert("Failed to download CSV: " + e.message);
     } finally {
       if (btn) {
         btn.disabled = false;
-        btn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg> Ekspor ${deviceName}`;
+        btn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg> Export ${deviceName}`;
       }
     }
   }
 
-  // ── 10. Status Koneksi MySQL ────────────────────────────────────────────────
+  // ── 10. MySQL Connection Status ──────────────────────────────────────────────
   function updateConnectionStatus(online, errorMsg = "") {
     const badge = document.getElementById("mysql-conn-badge");
     const text = document.getElementById("mysql-conn-text");
@@ -1381,7 +1381,7 @@
       text.textContent = "MySQL Live Connected";
     } else {
       badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-50 text-slate-700 border border-slate-200 shadow-sm";
-      text.textContent = errorMsg ? `Koneksi Terputus (${errorMsg})` : "Koneksi Terputus";
+      text.textContent = errorMsg ? `Disconnected (${errorMsg})` : "Disconnected";
     }
   }
 
@@ -1394,7 +1394,7 @@
     if (toInput) toInput.value = today;
   }
 
-  // Preset filter tanggal export
+  // Export date range preset filter
   window.setExportPreset = function (days) {
     const now = new Date();
     const toStr = now.toISOString().split("T")[0];
@@ -1449,7 +1449,7 @@
     }
   };
 
-  // Auto init saat DOM siap
+  // Auto-init when DOM is ready
   document.addEventListener("DOMContentLoaded", () => {
     if (document.getElementById("energy-telemetry-tbody")) {
       window.EnergyService.start();

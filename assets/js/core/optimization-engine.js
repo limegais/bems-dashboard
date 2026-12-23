@@ -1,22 +1,22 @@
 /**
  * BEMS Optimization Engine — Core Algorithms & Physics Models
  * ============================================================
- * Implementasi NYATA algoritma multi-objektif:
+ * REAL multi-objective algorithm implementations:
  *   - NSGA-II (Non-dominated Sorting Genetic Algorithm II)
  *   - MOPSO  (Multi-Objective Particle Swarm Optimization)
  *
- * Model Fisika Empiris:
+ * Empirical Physics Models:
  *   - AC Power: P_ac(Tset, T_outdoor, FanSpeed)
  *   - Lamp Power: P_lamp(PWM_Z1, PWM_Z2)
  *   - Indoor Temperature: T_indoor(Tset, T_outdoor, FanSpeed)
  *   - Fanger PMV/PPD ISO 7730 (simplified)
  *   - Desk Illuminance: E_desk(PWM_Z1, PWM_Z2, Lux_outdoor)
  *
- * Mendukung 4 mode optimasi:
- *   1. All MOGA  — NSGA-II untuk AC + Lampu
- *   2. All MOPSO — MOPSO untuk AC + Lampu
- *   3. AC:MOGA + Lamp:MOPSO — Dekomposisi hybrid
- *   4. AC:MOPSO + Lamp:MOGA — Dekomposisi hybrid terbalik
+ * Supports 4 optimization modes:
+ *   1. All MOGA  — NSGA-II for AC + Lamp
+ *   2. All MOPSO — MOPSO for AC + Lamp
+ *   3. AC:MOGA + Lamp:MOPSO — Hybrid decomposition
+ *   4. AC:MOPSO + Lamp:MOGA — Reversed hybrid decomposition
  *
  * Decision Variables: [Tset, PWM_Z1, PWM_Z2, FanSpeed]
  * Objectives:  min f1 = Energy(kW),  min f2 = Discomfort(%)
@@ -54,47 +54,47 @@
 
   /**
    * AC Power consumption model (kW)
-   * Empirical regression dari data PZEM Channel 1 Living Lab
+   * Empirical regression from PZEM Channel 1 Living Lab data
    *
    * P_ac = P_rated × COP_factor(Tset, T_out)
-   * - Setpoint lebih rendah → kompresor kerja lebih keras → daya naik
-   * - Suhu outdoor lebih tinggi → heat load meningkat → daya naik
-   * - Fan speed lebih tinggi → sedikit tambahan daya blower
+   * - Lower setpoint → compressor works harder → power increases
+   * - Higher outdoor temp → heat load increases → power increases
+   * - Higher fan speed → slight additional blower power
    */
   function modelAcPower(tset, tOutdoor, fanSpeed) {
     const tOut = tOutdoor || 32.0;
-    // Efek setpoint: setiap 1°C di atas 24°C hemat ~6% daya kompresor
+    // Setpoint effect: each 1°C above 24°C saves ~6% compressor power
     const setpointFactor = 1.0 - 0.06 * (tset - 24.0);
-    // Efek outdoor: setiap 1°C di atas 30°C tambah ~3% beban
+    // Outdoor effect: each 1°C above 30°C adds ~3% load
     const outdoorFactor = 1.0 + 0.03 * Math.max(0, tOut - 30.0);
-    // Efek fan: High fan sedikit tambah ~3% (blower motor)
+    // Fan effect: High fan adds ~3% (blower motor)
     const fanFactor = 1.0 + (fanSpeed - 2) * 0.015;
 
     let power = ROOM.ac_rated_kw * setpointFactor * outdoorFactor * fanFactor;
-    return Math.max(0.15, Math.min(2.5, power)); // clamp ke range realistis
+    return Math.max(0.15, Math.min(2.5, power)); // clamp to realistic range
   }
 
   /**
    * Lamp Power consumption model (kW)
-   * Linear scaling dari PWM duty cycle
+   * Linear scaling from PWM duty cycle
    */
   function modelLampPower(pwmZ1, pwmZ2) {
-    // Zona 1 dan Zona 2 masing-masing ~50% dari total fixture
+    // Zone 1 and Zone 2 each account for ~50% of total fixtures
     const pZ1 = (ROOM.lamp_total_w / 2) * (pwmZ1 / 100);
     const pZ2 = (ROOM.lamp_total_w / 2) * (pwmZ2 / 100);
     return (pZ1 + pZ2) / 1000; // convert W → kW
   }
 
   /**
-   * Prediksi suhu udara ruangan (°C) hasil AC
-   * Model steady-state sederhana: T_indoor ≈ Tset + offset
-   * - AC dengan setpoint rendah → suhu mendekati setpoint
-   * - Outdoor panas → suhu indoor sedikit di atas setpoint
-   * - Fan speed tinggi → distribusi lebih merata → lebih dekat setpoint
+   * Predicted room air temperature (°C) resulting from AC
+   * Simple steady-state model: T_indoor ≈ Tset + offset
+   * - Lower AC setpoint → temperature approaches setpoint
+   * - Hot outdoor conditions → indoor temperature slightly above setpoint
+   * - Higher fan speed → more even distribution → closer to setpoint
    */
   function modelIndoorTemp(tset, tOutdoor, fanSpeed) {
     const tOut = tOutdoor || 32.0;
-    // Offset dari setpoint karena heat gain dan inersia termal
+    // Offset from setpoint due to heat gain and thermal inertia
     const heatGainOffset = 0.02 * Math.max(0, tOut - 28.0);
     const fanCorrectionFactor = 1.0 - (fanSpeed - 1) * 0.15;
     const offset = (0.3 + heatGainOffset) * fanCorrectionFactor;
@@ -150,18 +150,18 @@
 
   /**
    * Desk illuminance model (Lux)
-   * Kombinasi artificial light + daylight harvesting
+   * Combination of artificial light + daylight harvesting
    *
-   * Zona 1 (jendela): mendapat kontribusi cahaya alami lebih besar
-   * Zona 2 (dalam): dominan lampu artifisial
+   * Zone 1 (window): receives a larger natural light contribution
+   * Zone 2 (inner): dominated by artificial lighting
    */
   function modelDeskLux(pwmZ1, pwmZ2, luxOutdoor) {
     const lxOut = luxOutdoor || 500;
-    // Artificial light contribution per zona
+    // Artificial light contribution per zone
     const artZ1 = 300 * (pwmZ1 / 100); // max 300 lux at 100%
     const artZ2 = 350 * (pwmZ2 / 100); // max 350 lux at 100% (more fixtures)
 
-    // Daylight contribution (mainly zona 1 near window)
+    // Daylight contribution (mainly zone 1 near window)
     const dayZ1 = Math.min(250, lxOut * 0.08); // 8% daylight penetration
     const dayZ2 = Math.min(80, lxOut * 0.025);  // 2.5% deep penetration
 
@@ -190,20 +190,20 @@
 
   /**
    * f2: Discomfort index (0-100) — MINIMIZE
-   * Gabungan thermal discomfort (PPD) + visual discomfort (lux deviation)
+   * Combined thermal discomfort (PPD) + visual discomfort (lux deviation)
    */
   function objectiveDiscomfort(vars, ctx) {
     const [tset, pwmZ1, pwmZ2, fan] = vars;
     const fanVa = FAN_MAP[Math.round(fan)] || 0.15;
 
-    // Prediksi suhu indoor
+    // Predicted indoor temperature
     const tIndoor = modelIndoorTemp(tset, ctx.tOutdoor, fan);
 
     // PMV & PPD
     const pmv = modelPMV(tIndoor, ctx.rhIndoor || 55, fanVa);
     const ppd = modelPPD(pmv);
 
-    // Lux penalty: deviasi dari target
+    // Lux penalty: deviation from target
     const deskLux = modelDeskLux(pwmZ1, pwmZ2, ctx.luxOutdoor);
     const luxDev = Math.abs(deskLux - ROOM.target_lux) / ROOM.target_lux;
     const luxPenalty = luxDev * 100; // scale to 0-100
@@ -880,10 +880,10 @@
    */
 
   const MODE_LABELS = {
-    all_moga:            "Semua MOGA (NSGA-II)",
-    all_mopso:           "Semua MOPSO",
-    ac_moga_lamp_mopso:  "AC: MOGA · Lampu: MOPSO",
-    ac_mopso_lamp_moga:  "AC: MOPSO · Lampu: MOGA",
+    all_moga:            "All MOGA (NSGA-II)",
+    all_mopso:           "All MOPSO",
+    ac_moga_lamp_mopso:  "AC: MOGA · Lamp: MOPSO",
+    ac_mopso_lamp_moga:  "AC: MOPSO · Lamp: MOGA",
   };
 
   class BEMSOptimizer {
@@ -1083,7 +1083,7 @@
       const pf = rawResult.paretoFront;
       if (!pf.length) return rawResult;
 
-      // Filter solusi layak kenyamanan ISO 7730 & SNI Lux untuk pemilihan knee point
+      // Filter solutions meeting ISO 7730 comfort & SNI Lux for knee-point selection
       const isFeasible = (sol) => {
         const tI = modelIndoorTemp(sol.tset, ctx.tOutdoor, sol.fan);
         const pmvV = modelPMV(tI, ctx.rhIndoor, FAN_MAP[sol.fan] || 0.25);
@@ -1132,7 +1132,7 @@
           id: type,
           label,
           title: label,
-          type: type === "knee" ? "Knee Point (Keseimbangan Optimal)" : (type === "eco" ? "Aggressive Eco Saver" : "Ultra Comfort Priority"),
+          type: type === "knee" ? "Knee Point (Optimal Balance)" : (type === "eco" ? "Aggressive Eco Saver" : "Ultra Comfort Priority"),
           vars: sol.vars,
           objectives: sol.objectives,
           tset: parseFloat(sol.tset.toFixed(1)),
@@ -1156,21 +1156,21 @@
           acPowerKw: parseFloat(acPowerKw.toFixed(2)),
           lampPowerW: Math.round(lampPowerW),
           totalPowerKw: parseFloat(energy.toFixed(3)),
-          comfortClass: Math.abs(pmv) <= 0.2 ? "Kelas A (Sangat Nyaman ISO 7730)" :
-                        Math.abs(pmv) <= 0.5 ? "Kelas A (Nyaman ISO 7730)" :
-                        Math.abs(pmv) <= 0.7 ? "Kelas B (Memenuhi Standar)" : "Kelas C (Perlu Penyesuaian)",
+          comfortClass: Math.abs(pmv) <= 0.2 ? "Class A (Very Comfortable ISO 7730)" :
+                        Math.abs(pmv) <= 0.5 ? "Class A (Comfortable ISO 7730)" :
+                        Math.abs(pmv) <= 0.7 ? "Class B (Meets Standard)" : "Class C (Needs Adjustment)",
           explanation: type === "knee"
-            ? `Solusi knee-point hasil seleksi optimal pareto. Menyeimbangkan efisiensi energi (${parseFloat(savingsPct.toFixed(1))}%) dengan kenyamanan termal PPD ${parseFloat(ppd.toFixed(1))}% (PMV ${(pmv >= 0 ? "+" : "") + pmv.toFixed(2)}). Setpoint AC stabil pada ${parseFloat(sol.tset.toFixed(1))}°C dan pencahayaan daylight disesuaikan.`
+            ? `Knee-point solution from optimal Pareto selection. Balances energy efficiency (${parseFloat(savingsPct.toFixed(1))}%) with thermal comfort PPD ${parseFloat(ppd.toFixed(1))}% (PMV ${(pmv >= 0 ? "+" : "") + pmv.toFixed(2)}). AC setpoint stabilizes at ${parseFloat(sol.tset.toFixed(1))}°C and daylighting is adjusted.`
             : (type === "eco"
-              ? `Solusi fokus efisiensi energi maksimal (${parseFloat(savingsPct.toFixed(1))}%) dengan setpoint AC ${parseFloat(sol.tset.toFixed(1))}°C dan pemotongan daya lampu agresif yang tetap memenuhi batas ambang kenyamanan standar.`
-              : `Solusi prioritas kenyamanan termal dan visual tertinggi dengan PPD ${parseFloat(ppd.toFixed(1))}% dan iluminansi meja ${Math.round(deskLux)} Lux untuk produktivitas kerja optimal.`),
+              ? `Solution prioritizing maximum energy efficiency (${parseFloat(savingsPct.toFixed(1))}%) with AC setpoint ${parseFloat(sol.tset.toFixed(1))}°C and aggressive lamp dimming while still meeting standard comfort thresholds.`
+              : `Solution prioritizing the highest thermal and visual comfort with PPD ${parseFloat(ppd.toFixed(1))}% and desk illuminance ${Math.round(deskLux)} Lux for optimal work productivity.`),
         };
       };
 
       const solutions = {
-        knee: enrichSolution(pf[kneeIdx] || pf[0], "Solusi B: Best Compromise (Rekomendasi Utama BEMS)", "knee"),
-        eco: enrichSolution(pf[ecoIdx] || pf[pf.length - 1] || pf[0], "Solusi A: Aggressive Eco Saver (Prioritas Efisiensi)", "eco"),
-        comfort: enrichSolution(pf[comfortIdx] || pf[0], "Solusi C: Ultra Comfort Priority (Kenyamanan Maksimal)", "comfort"),
+        knee: enrichSolution(pf[kneeIdx] || pf[0], "Solution B: Best Compromise (Primary BEMS Recommendation)", "knee"),
+        eco: enrichSolution(pf[ecoIdx] || pf[pf.length - 1] || pf[0], "Solution A: Aggressive Eco Saver (Efficiency Priority)", "eco"),
+        comfort: enrichSolution(pf[comfortIdx] || pf[0], "Solution C: Ultra Comfort Priority (Maximum Comfort)", "comfort"),
       };
 
       // Normalize HV to 0-1 scale
@@ -1232,7 +1232,7 @@
 
   /**
    * Adaptive Closed-Loop Controller (ISO 7730 PMV/PPD + Daylight Harvesting)
-   * Menghitung aksi kendali tertutup dari pembacaan suhu, RH, lux outdoor, dan okupansi.
+   * Computes closed-loop control actions from temperature, RH, outdoor lux, and occupancy readings.
    */
   function computeAdaptiveStep(ctx, opts = {}) {
     const tIndoor = Number.isFinite(ctx.tIndoor) ? ctx.tIndoor : 24.5;
@@ -1247,7 +1247,7 @@
     const currentPmv = modelPMV(tIndoor, rhIndoor, 0.25);
     const currentPpd = modelPPD(currentPmv);
 
-    // Vacant room eco-standby jika okupansi = 0
+    // Vacant room eco-standby when occupancy = 0
     if (headcount === 0 && opts.respectOccupancy !== false) {
       return {
         acPower: true,
@@ -1259,11 +1259,11 @@
         pmv: parseFloat(currentPmv.toFixed(2)),
         ppd: parseFloat(currentPpd.toFixed(1)),
         deskLux: Math.round(modelDeskLux(0, 0, luxOutdoor)),
-        reason: "Eco-Standby (Ruang Kosong: Setpoint 27°C, Lampu 0%)"
+        reason: "Eco-Standby (Vacant Room: Setpoint 27°C, Lamps 0%)"
       };
     }
 
-    // Proportional PMV closed-loop adjustment terhadap deadband ISO 7730
+    // Proportional PMV closed-loop adjustment against the ISO 7730 deadband
     let nextSet = currentSet;
     let nextFan = 2;
     if (currentPmv > pmvMax) {
@@ -1275,13 +1275,13 @@
       nextSet = Math.round(clampVal(currentSet + Math.max(1, Math.round(err * 2)), 23, 27));
       nextFan = 1;
     } else {
-      // Dalam pita nyaman [-0.5, +0.5]: pertahankan atau dorong pelan ke netral ekonomis (24-25°C)
+      // Within comfort band [-0.5, +0.5]: hold or gently nudge toward economical neutral (24-25°C)
       nextSet = Math.round(clampVal(currentSet, 22, 26));
       nextFan = 2;
     }
 
-    // Closed-Loop Proportional Daylight Harvesting per zona
-    // Zona 1 (jendela barat) menerima penetrasi cahaya alami lebih besar
+    // Closed-Loop Proportional Daylight Harvesting per zone
+    // Zone 1 (west window) receives greater natural light penetration
     const dayZ1 = Math.min(250, luxOutdoor * 0.08);
     const dayZ2 = Math.min(80, luxOutdoor * 0.025);
     const pwmZ1 = Math.round(clampVal(((targetLux - dayZ1) / 300) * 100, 15, 100));
@@ -1304,7 +1304,7 @@
 
   /**
    * Proximal Policy Optimization (PPO) Continuous Actor-Critic Agent
-   * Mengoptimalkan kebijakan kontinu [Tset, PWM_Z1, PWM_Z2, Fan] terhadap reward gabungan.
+   * Optimizes continuous policy [Tset, PWM_Z1, PWM_Z2, Fan] against combined reward.
    */
   class PPOEngine {
     constructor(opts = {}) {
@@ -1395,15 +1395,15 @@
 
   /**
    * LSTM-MPC (Receding-Horizon Model Predictive Control)
-   * Menggunakan prediksi horizon T_out(k) dan dinamika termal RC 6-langkah (30 menit)
-   * dengan penalti slew-rate (anti short-cycling) pada setpoint AC.
+   * Uses horizon prediction T_out(k) and 6-step (30-minute) RC thermal dynamics
+   * with a slew-rate penalty (anti short-cycling) on AC setpoint changes.
    */
   class LSTMMPCController {
     constructor(opts = {}) {
-      this.horizon = opts.horizon || 6; // 6 × 5 menit = 30 menit
+      this.horizon = opts.horizon || 6; // 6 × 5 min = 30 min
       this.dtMin = 5.0;
-      this.tauTh = 22.0; // konstanta waktu termal ruang (menit)
-      this.slewWeight = 0.035; // penalti perubahan mendadak setpoint
+      this.tauTh = 22.0; // room thermal time constant (minutes)
+      this.slewWeight = 0.035; // sudden setpoint change penalty
     }
 
     run(ctx, alpha = 0.5) {
@@ -1414,12 +1414,12 @@
       const baseEnergy = modelAcPower(24, tOut0, 2) + modelLampPower(100, 100);
       const candidates = [];
 
-      // Simulasi horizon prediksi LSTM (trend suhu & lux 30 menit ke depan)
+      // Simulate LSTM prediction horizon (30-minute temperature & lux trend)
       const evalMPC = (tset, z1, z2, fan) => {
         let tState = tCur;
         let totalJ = 0;
         for (let k = 0; k < this.horizon; k++) {
-          // Prediksi eksogen ringan 30 menit (drift suhu outdoor & radiasi)
+          // Light 30-minute exogenous prediction (outdoor temp & irradiance drift)
           const tOutK = tOut0 + 0.15 * k * 0.2;
           const luxK = Math.max(50, lux0 * (1 - 0.01 * k));
           const tEq = modelIndoorTemp(tset, tOutK, fan);
@@ -1444,7 +1444,7 @@
       };
 
       let best = null;
-      // Pencarian terstruktur di ruang kendali layak
+      // Structured search over feasible control space
       for (let tset = 21; tset <= 27; tset += 1) {
         for (let z1 = 20; z1 <= 85; z1 += 15) {
           for (let z2 = 40; z2 <= 95; z2 += 15) {
@@ -1463,7 +1463,7 @@
 
   /**
    * Takagi-Sugeno Fuzzy Inference System (FIS)
-   * Fungsi keanggotaan Gaussian untuk galat termal, iluminansi outdoor, dan okupansi.
+   * Gaussian membership functions for thermal error, outdoor illuminance, and occupancy.
    */
   class SugenoFuzzyEngine {
     gauss(x, c, sigma) {
@@ -1476,12 +1476,12 @@
       const luxOut = Number.isFinite(ctx.luxOutdoor) ? ctx.luxOutdoor : 1000.0;
       const headcount = Number.isFinite(ctx.headcount) ? ctx.headcount : 3;
 
-      // Hitung suhu netral tropis & deviasi termal e_T
+      // Compute tropical neutral temperature & thermal deviation e_T
       const pa = (rh / 100) * Math.exp(16.6536 - 4030.183 / (tIn + 235));
       const tNeutral = 24.5 - 0.15 * (pa - 1.50);
       const eT = tIn - tNeutral;
 
-      // Membership derajat deviasi suhu (Cold, Cool, Neutral, Warm, Hot)
+      // Temperature deviation membership degrees (Cold, Cool, Neutral, Warm, Hot)
       const muTemp = [
         { mu: this.gauss(eT, -2.5, 0.9), tset: 26.5, fan: 1 },
         { mu: this.gauss(eT, -1.0, 0.8), tset: 26.0, fan: 1 },
@@ -1497,11 +1497,11 @@
         outFan += r.mu * r.fan;
       });
       let crispTset = wSumT > 1e-6 ? outT / wSumT : 25.5;
-      // Modulasi tradeoff alpha (semakin tinggi alpha, dorong setpoint naik hingga +1.0°C)
+      // Alpha trade-off modulation (higher alpha pushes setpoint up by up to +1.0°C)
       crispTset = clampVal(crispTset + (alpha - 0.5) * 2.0, 23.0, 27.0);
       const crispFan = Math.round(clampVal(wSumT > 1e-6 ? outFan / wSumT : 2, 1, 3));
 
-      // Membership iluminansi outdoor untuk Sugeno daylight harvesting
+      // Outdoor illuminance membership for Sugeno daylight harvesting
       const muLux = [
         { mu: this.gauss(luxOut, 150, 250),  z1: 90, z2: 95 },
         { mu: this.gauss(luxOut, 900, 450),  z1: 65, z2: 85 },
@@ -1523,7 +1523,7 @@
       }
 
       const selectedVars = [Math.round(crispTset), Math.round(crispZ1), Math.round(crispZ2), crispFan];
-      // Bangkitkan grid evaluasi di sekitar aturan fuzzy untuk plot kurva Pareto
+      // Generate evaluation grid around fuzzy rules for plotting the Pareto curve
       const candidates = [];
       for (let dt = -2; dt <= 2; dt++) {
         for (let dz = -20; dz <= 20; dz += 10) {
@@ -1541,7 +1541,7 @@
   }
 
   /**
-   * Unified Multi-Algorithm Runner untuk Experiment Mode (5 Algoritma Nyata)
+   * Unified Multi-Algorithm Runner for Experiment Mode (5 Real Algorithms)
    * @param {"mopso"|"moga"|"rl"|"lstm_mpc"|"fuzzy"} algoKey
    */
   function runExperimentAlgorithm(algoKey, ctx = {}, opts = {}) {
@@ -1575,7 +1575,7 @@
         }
       });
       const pf = res.paretoFront || [];
-      // Filter kandidat Pareto agar memenuhi batas kenyamanan ISO 7730 & SNI Lux bila tersedia
+      // Filter Pareto candidates to meet ISO 7730 comfort & SNI Lux thresholds when available
       const feasiblePf = pf.filter(s => {
         const tI = modelIndoorTemp(s.tset, fullCtx.tOutdoor, s.fan);
         const pmvV = modelPMV(tI, fullCtx.rhIndoor, FAN_MAP[s.fan] || 0.25);
@@ -1583,7 +1583,7 @@
         return Math.abs(pmvV) <= 0.7 && luxV >= 320;
       });
       const pool = feasiblePf.length > 0 ? feasiblePf : pf;
-      // Pilih titik Pareto berdasarkan trade-off weight alpha (0=comfort, 1=energy)
+      // Select Pareto point based on trade-off weight alpha (0=comfort, 1=energy)
       let bestPf = res.solutions.knee;
       if (pool.length > 0) {
         const minE = Math.min(...pool.map(s => s.objectives[0]));
@@ -1658,7 +1658,7 @@
       predictedPpd: parseFloat(ppd.toFixed(1)),
       predictedLux: Math.round(deskLux),
       discomfortIndex: parseFloat(discomfort.toFixed(1)),
-      comfortIndex: Math.abs(pmv) <= 0.5 ? "Kelas A (Sangat Nyaman ISO 7730)" : Math.abs(pmv) <= 0.7 ? "Kelas B (Memenuhi Standar)" : "Kelas C (Adaptasi)",
+      comfortIndex: Math.abs(pmv) <= 0.5 ? "Class A (Very Comfortable ISO 7730)" : Math.abs(pmv) <= 0.7 ? "Class B (Meets Standard)" : "Class C (Adaptation)",
       convergenceGen: convergenceSteps,
       objectiveValue: parseFloat(energy.toFixed(3)),
       paretoChart: {

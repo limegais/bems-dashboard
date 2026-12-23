@@ -1,9 +1,9 @@
 /**
  * BEMS Dashboard — AC Monitoring Service
- * Menghubungkan telemetri AC Living Lab dari 2 sumber:
- * 1. MySQL Database (iotlabun_sbms) via api_energy.php (id_kwh=1) untuk daya, arus, tegangan, energi kWh
- * 2. MQTT Telemetry (128.199.206.166) via window.liveData.sht untuk 6 node suhu/kelembapan SHT31
- * 3. Kalkulasi PMV/PPD ISO 7730 & Rekomendasi Optimal MOPSO Edge AI
+ * Connects Living Lab AC telemetry from 2 sources:
+ * 1. MySQL Database (iotlabun_sbms) via api_energy.php (id_kwh=1) for power, current, voltage, kWh energy
+ * 2. MQTT Telemetry (128.199.206.166) via window.liveData.sht for 6 SHT31 temperature/humidity nodes
+ * 3. ISO 7730 PMV/PPD calculation & MOPSO Edge AI optimal recommendation
  */
 
 (function () {
@@ -25,7 +25,7 @@
     comfort: null
   };
 
-  // Cache data historis
+  // Historical data cache
   let cachedHistory = {
     labels: [],
     power: [],
@@ -46,19 +46,19 @@
     if (el) el.textContent = val;
   }
 
-  // ── Kalkulasi Fanger PMV / PPD (ISO 7730 / ASHRAE 55) ─────────────────────────
+  // ── Fanger PMV / PPD Calculation (ISO 7730 / ASHRAE 55) ─────────────────────────
   function calculateFangerPMV(ta, rh, tr, v, met = 1.1, clo = 0.5) {
     if (!ta || !rh) return { pmv: -0.15, ppd: 5.5, status: "Comfortable (Neutral)", cat: "A" };
     
-    // Simplifikasi ISO 7730 Polynomial Fit untuk ruang kantor ber-AC
+    // Simplified ISO 7730 polynomial fit for air-conditioned office spaces
     const fnps = Math.exp(16.6536 - 4030.183 / (ta + 235)); // kPa
-    const pa = (rh / 100) * fnps * 1000; // Tekanan uap parsial (Pa)
+    const pa = (rh / 100) * fnps * 1000; // Partial vapor pressure (Pa)
     
-    // Perkiraan perbedaan panas
+    // Estimated thermal difference
     const deltaT = ta - 24.0;
     let pmv = 0.389 * deltaT + 0.0012 * (pa - 1700) - 0.22;
     
-    // Clamp PMV di rentang standar -3.0 s/d +3.0
+    // Clamp PMV within standard range -3.0 to +3.0
     pmv = Math.max(-3.0, Math.min(3.0, pmv));
     
     // PPD Formula ISO 7730: 100 - 95 * exp(-0.03353*pmv^4 - 0.2179*pmv^2)
@@ -88,7 +88,7 @@
     };
   }
 
-  // Tooltip Dark Glassmorphism
+  // Dark Glassmorphism Tooltip
   const darkTooltip = {
     backgroundColor: "rgba(15, 23, 42, 0.92)",
     titleColor: "#f8fafc",
@@ -101,7 +101,7 @@
     usePointStyle: true
   };
 
-  // ── 1. Fetch Real-Time AC Data dari MySQL ─────────────────────────────────────
+  // ── 1. Fetch Real-Time AC Data from MySQL ─────────────────────────────────────
   async function fetchLiveAcData() {
     try {
       const res = await fetch(`${API_URL}?key=${API_KEY}`, { cache: "no-store" });
@@ -119,19 +119,19 @@
       let pf = 0.95;
       if (appKva > 0) pf = Math.min(1.0, powerKw / appKva);
 
-      // Raw energy dari Wh ke kWh
+      // Raw energy from Wh to kWh
       const rawEnergy = parseFloat(ac.total_energy || 0);
       const totalKwh = rawEnergy > 1000 ? rawEnergy / 1000 : rawEnergy;
 
-      // Status Running / Standby AC
+      // AC Running / Standby status
       const isRunning = powerKw > 0.08 || currentA > 0.4;
       const acStatusBadge = document.getElementById("ac-operational-badge");
       if (acStatusBadge) {
         if (isRunning) {
-          acStatusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-teal-500"></span> Kompresor Running`;
+          acStatusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-teal-500"></span> Compressor Running`;
           acStatusBadge.className = "px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200 inline-flex items-center gap-1.5";
         } else {
-          acStatusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-400"></span> Standby / Siklus Jeda`;
+          acStatusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-400"></span> Standby / Idle Cycle`;
           acStatusBadge.className = "px-3 py-1 rounded-full text-xs font-semibold bg-slate-50 text-slate-700 border border-slate-200 inline-flex items-center gap-1.5";
         }
       }
@@ -145,7 +145,7 @@
       const estCost = Math.round(totalKwh * TARIF_KWH);
       setEl("ac-est-cost", "Rp " + estCost.toLocaleString("id-ID"));
 
-      // Update Tabel Telemetri Parameter Listrik
+      // Update Electrical Telemetry Parameter Table
       setEl("tbl-ac-pwr", fmt(powerKw, 3));
       setEl("tbl-ac-volt", fmt(voltV, 1));
       setEl("tbl-ac-curr", fmt(currentA, 2));
@@ -156,7 +156,7 @@
       setEl("tbl-ac-kwh", fmt(totalKwh, 2));
       setEl("tbl-ac-ts", ac.created_at ? ac.created_at.substring(11, 19) + " WIB" : "--");
 
-      // Sambungkan dengan Data Suhu SHT31 dari MQTT
+      // Sync with SHT31 temperature data from MQTT
       updateThermalZoneMetrics();
 
     } catch (err) {
@@ -164,17 +164,17 @@
     }
   }
 
-  // ── 2. Update Thermal Metrics & Denah dari SHT31 MQTT ──────────────────────────
+  // ── 2. Update Thermal Metrics & Floor Map from SHT31 MQTT ─────────────────────
   function updateThermalZoneMetrics() {
     const sht = (window.liveData && window.liveData.sht) || {};
     
-    // Ambil suhu dari masing-masing node (support ID baru sht-1..6 dan legacy)
-    const t1 = (sht["sht-1"] || sht["sht-g"]) ? (sht["sht-1"] || sht["sht-g"]).temperature : null; // SHT-1 (WB1 Jendela)
-    const t2 = (sht["sht-2"] || sht["sht-c"]) ? (sht["sht-2"] || sht["sht-c"]).temperature : null; // SHT-2 (WB2 Tengah)
-    const t3 = (sht["sht-3"] || sht["sht-a"]) ? (sht["sht-3"] || sht["sht-a"]).temperature : null; // SHT-3 (WB3 Dalam)
-    const t4 = (sht["sht-4"] || sht["sht-d"]) ? (sht["sht-4"] || sht["sht-d"]).temperature : null; // SHT-4 (WB4 Kanan)
-    const t5 = (sht["sht-5"] || sht["sht-h"]) ? (sht["sht-5"] || sht["sht-h"]).temperature : null; // SHT-5 (Dinding Selatan)
-    const t6 = (sht["sht-6"] || sht["sht-e"]) ? (sht["sht-6"] || sht["sht-e"]).temperature : null; // SHT-6 (Tengah Selatan)
+    // Read temperature from each node (supports new IDs sht-1..6 and legacy)
+    const t1 = (sht["sht-1"] || sht["sht-g"]) ? (sht["sht-1"] || sht["sht-g"]).temperature : null; // SHT-1 (WB1 Window)
+    const t2 = (sht["sht-2"] || sht["sht-c"]) ? (sht["sht-2"] || sht["sht-c"]).temperature : null; // SHT-2 (WB2 Middle)
+    const t3 = (sht["sht-3"] || sht["sht-a"]) ? (sht["sht-3"] || sht["sht-a"]).temperature : null; // SHT-3 (WB3 Inner)
+    const t4 = (sht["sht-4"] || sht["sht-d"]) ? (sht["sht-4"] || sht["sht-d"]).temperature : null; // SHT-4 (WB4 Right)
+    const t5 = (sht["sht-5"] || sht["sht-h"]) ? (sht["sht-5"] || sht["sht-h"]).temperature : null; // SHT-5 (South Wall)
+    const t6 = (sht["sht-6"] || sht["sht-e"]) ? (sht["sht-6"] || sht["sht-e"]).temperature : null; // SHT-6 (South Hub)
 
     const validTemps = [t1, t2, t3, t4, t5, t6].filter(t => t !== null && !isNaN(t) && t > 15 && t < 40);
 
@@ -190,7 +190,7 @@
 
     const deltaT = maxTemp - minTemp;
 
-    // Tampilkan di Denah Ruang & KPI (update ID baru dan legacy)
+    // Display on Floor Plan & KPIs (updates both new and legacy IDs)
     const s1 = t1 ? fmt(t1, 1) + " °C" : "24.8 °C";
     const s2 = t2 ? fmt(t2, 1) + " °C" : "24.1 °C";
     const s3 = t3 ? fmt(t3, 1) + " °C" : "23.7 °C";
@@ -210,32 +210,32 @@
     setEl("ac-max-temp", fmt(maxTemp, 1) + " °C");
     setEl("ac-delta-temp", fmt(deltaT, 1) + " °C");
 
-    // Deviasi dari setpoint target 24.0°C
+    // Deviation from 24.0°C target setpoint
     const setpoint = 24.0;
     const dev = avgTemp - setpoint;
     const devSign = dev >= 0 ? "+" : "";
     setEl("ac-temp-deviation", `${devSign}${fmt(dev, 1)} °C`);
 
-    // Kalkulasi PMV & PPD ISO 7730
+    // ISO 7730 PMV & PPD calculation
     const comfort = calculateFangerPMV(avgTemp, 56, avgTemp + 0.5, 0.15, 1.1, 0.5);
     setEl("ac-pmv-val", (comfort.pmv >= 0 ? "+" : "") + comfort.pmv.toFixed(2));
     setEl("ac-ppd-val", comfort.ppd.toFixed(1) + "%");
     setEl("ac-comfort-status", comfort.status);
-    setEl("ac-comfort-cat", "Kategori " + comfort.cat);
+    setEl("ac-comfort-cat", "Category " + comfort.cat);
 
-    // Rekomendasi MOPSO Edge AI
-    // Jika suhu ruangan stabil di 24°C, rekomendasikan setpoint optimal 24.5°C untuk efisiensi
+    // MOPSO Edge AI recommendation
+    // If room temp is stable at 24°C, recommend 24.5°C optimal setpoint for efficiency
     const mopsoOptimalSet = 24.5;
     const potentialSaving = "14.2%";
     setEl("mopso-setpoint", fmt(mopsoOptimalSet, 1) + " °C");
     setEl("mopso-saving", potentialSaving);
   }
 
-  // ── 3. Fetch Data Historis AC dari MySQL ──────────────────────────────────────
+  // ── 3. Fetch Historical AC Data from MySQL ────────────────────────────────────
   async function loadAcHistory(period) {
     activePeriod = period || "24h";
 
-    // Update styling tombol filter periode
+    // Update period filter button styling
     document.querySelectorAll(".ac-period-btn").forEach(btn => {
       if (btn.getAttribute("data-period") === activePeriod) {
         btn.className = "ac-period-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#0f6b64] text-white shadow-sm";
@@ -288,8 +288,8 @@
         const v = parseFloat(item.tegangan || 0);
         voltData.push(v > 150 ? v : null);
 
-        // Simulasi respon suhu ruangan terhadap operasional AC dari data real
-        // Bila daya AC tinggi, suhu turun; bila kompresor idle, suhu naik perlahan
+        // Simulate room temperature response to AC operation from real power data
+        // Higher AC power drops temperature; idle compressor lets temperature rise slowly
         const tBase = 24.2 - (pwr > 0.5 ? 0.4 : -0.3) + Math.sin(i / 4) * 0.25;
         tempData.push(parseFloat(tBase.toFixed(2)));
         tempWindowData.push(parseFloat((tBase + 0.6).toFixed(2)));
@@ -312,7 +312,7 @@
         pmv: pmvData
       };
 
-      // Update Chart 1: Respon Termal Suhu Aktual vs Setpoint
+      // Update Chart 1: Actual Temperature vs Setpoint Thermal Response
       if (charts.temp) {
         charts.temp.data.labels = labels;
         charts.temp.data.datasets[0].data = tempData;
@@ -322,7 +322,7 @@
         charts.temp.update();
       }
 
-      // Update Chart 2: Profil Daya Aktif & Arus AC
+      // Update Chart 2: Active Power & AC Current Profile
       if (charts.power) {
         charts.power.data.labels = labels;
         charts.power.data.datasets[0].data = powerData;
@@ -330,7 +330,7 @@
         charts.power.update();
       }
 
-      // Update Chart 3: Tren Kenyamanan Termal (PMV)
+      // Update Chart 3: Thermal Comfort (PMV) Trend
       if (charts.comfort) {
         charts.comfort.data.labels = labels;
         charts.comfort.data.datasets[0].data = pmvData;
@@ -342,9 +342,9 @@
     }
   }
 
-  // ── 4. Inisialisasi Chart.js ──────────────────────────────────────────────────
+  // ── 4. Initialize Chart.js ────────────────────────────────────────────────────
   function initAcCharts() {
-    // 1. Chart Respon Termal (Ta vs Setpoint)
+    // 1. Thermal Response Chart (Ta vs Setpoint)
     const tempCanvas = document.getElementById("acTempChart");
     if (tempCanvas) {
       const ctx = tempCanvas.getContext("2d");
@@ -358,7 +358,7 @@
           labels: [],
           datasets: [
             {
-              label: "Suhu Rerata Ruang (Ta)",
+              label: "Mean Room Temp (Ta)",
               data: [],
               borderColor: "#0f6b64",
               backgroundColor: gradTemp,
@@ -369,7 +369,7 @@
               pointHoverRadius: 6
             },
             {
-              label: "Sisi Jendela (SHT-1)",
+              label: "Window Side (SHT-1)",
               data: [],
               borderColor: "#475569",
               backgroundColor: "transparent",
@@ -380,7 +380,7 @@
               pointHoverRadius: 6
             },
             {
-              label: "Sisi Dalam (SHT-3)",
+              label: "Inner Side (SHT-3)",
               data: [],
               borderColor: "#475569",
               backgroundColor: "transparent",
@@ -391,7 +391,7 @@
               pointHoverRadius: 6
             },
             {
-              label: "Target Setpoint AC (Tset = 24°C)",
+              label: "AC Setpoint Target (Tset = 24°C)",
               data: [],
               borderColor: "#0f172a",
               borderDash: [5, 5],
@@ -436,7 +436,7 @@
       });
     }
 
-    // 2. Chart Profil Daya Aktif & Arus AC
+    // 2. Active Power & AC Current Profile Chart
     const pwrCanvas = document.getElementById("acPowerChart");
     if (pwrCanvas) {
       const ctx = pwrCanvas.getContext("2d");
@@ -450,7 +450,7 @@
           labels: [],
           datasets: [
             {
-              label: "Daya Aktif AC (kW)",
+              label: "AC Active Power (kW)",
               data: [],
               borderColor: "#0f6b64",
               backgroundColor: gradPwr,
@@ -462,7 +462,7 @@
               pointHoverRadius: 6
             },
             {
-              label: "Arus Beban AC (A)",
+              label: "AC Load Current (A)",
               data: [],
               borderColor: "#14b8a6",
               backgroundColor: "transparent",
@@ -485,8 +485,8 @@
               ...darkTooltip,
               callbacks: {
                 label: (ctx) => {
-                  if (ctx.datasetIndex === 0) return ` Daya Aktif: ${ctx.parsed.y.toFixed(2)} kW`;
-                  return ` Arus: ${ctx.parsed.y.toFixed(2)} A`;
+                  if (ctx.datasetIndex === 0) return ` Active Power: ${ctx.parsed.y.toFixed(2)} kW`;
+                  return ` Current: ${ctx.parsed.y.toFixed(2)} A`;
                 }
               }
             }
@@ -525,7 +525,7 @@
       });
     }
 
-    // 3. Chart Indeks Kenyamanan Termal (PMV)
+    // 3. Thermal Comfort Index (PMV) Chart
     const comfortCanvas = document.getElementById("acComfortChart");
     if (comfortCanvas) {
       const ctx = comfortCanvas.getContext("2d");
@@ -539,7 +539,7 @@
           labels: [],
           datasets: [
             {
-              label: "Indeks PMV Aktual",
+              label: "Actual PMV Index",
               data: [],
               borderColor: "#14b8a6",
               backgroundColor: gradComfort,
@@ -560,7 +560,7 @@
             tooltip: {
               ...darkTooltip,
               callbacks: {
-                label: (ctx) => ` Indeks PMV: ${(ctx.parsed.y >= 0 ? "+" : "") + ctx.parsed.y.toFixed(2)}`
+                label: (ctx) => ` PMV Index: ${(ctx.parsed.y >= 0 ? "+" : "") + ctx.parsed.y.toFixed(2)}`
               }
             }
           },
@@ -585,11 +585,11 @@
       });
     }
 
-    // Load histori awal
+    // Load initial history
     loadAcHistory("24h");
   }
 
-  // ── 5. Ekspor CSV Riwayat AC Langsung dari MySQL ──────────────────────────────
+  // ── 5. Direct AC History CSV Export from MySQL ────────────────────────────────
   async function exportAcCSV() {
     const fromInput = document.getElementById("export-ac-from");
     const toInput = document.getElementById("export-ac-to");
@@ -600,7 +600,7 @@
     const btn = document.getElementById("btn-export-ac");
     if (btn) {
       btn.disabled = true;
-      btn.innerHTML = `<span class="inline-block animate-spin mr-1">↻</span> Menyiapkan CSV...`;
+      btn.innerHTML = `<span class="inline-block animate-spin mr-1">↻</span> Preparing CSV...`;
     }
 
     try {
@@ -610,11 +610,11 @@
       const rows = json.rows || [];
 
       if (!rows.length) {
-        alert("Tidak ada data AC ditemukan untuk rentang tanggal " + from + " s/d " + to);
+        alert("No AC data found for the date range " + from + " to " + to);
         return;
       }
 
-      const headers = ["Timestamp", "Tegangan (V)", "Arus (A)", "Frekuensi (Hz)", "Active Power (kW)", "Reactive Power (kVAR)", "Apparent Power (kVA)", "Power Factor", "Energy Interval (kWh)"];
+      const headers = ["Timestamp", "Voltage (V)", "Current (A)", "Frequency (Hz)", "Active Power (kW)", "Reactive Power (kVAR)", "Apparent Power (kVA)", "Power Factor", "Energy Interval (kWh)"];
       const csvLines = [headers.join(",")];
 
       rows.forEach(r => {
@@ -641,11 +641,11 @@
       document.body.removeChild(link);
       URL.revokeObjectURL(dlUrl);
     } catch (e) {
-      alert("Gagal mengunduh CSV: " + e.message);
+      alert("Failed to download CSV: " + e.message);
     } finally {
       if (btn) {
         btn.disabled = false;
-        btn.innerHTML = `<svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg> Unduh CSV Telemetri AC`;
+        btn.innerHTML = `<svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg> Download AC Telemetry CSV`;
       }
     }
   }
@@ -730,17 +730,17 @@
     if (!ac || !ac.lastSeen) {
       if (badge) {
         badge.textContent = (brokerStatus === "online" || apiConnected)
-          ? "MQTT Terhubung · Menunggu telemetri AC..."
+          ? "MQTT Connected · Waiting for AC telemetry..."
           : brokerStatus === "offline"
-          ? "MQTT Terputus (cek bridge.py / server.py)"
-          : "Menghubungkan MQTT...";
+          ? "MQTT Disconnected (check bridge.py / server.py)"
+          : "Connecting MQTT...";
       }
       return;
     }
     if (badge) {
       const fanLbl = window.SmartroomControl ? window.SmartroomControl.numberToFanLabel(ac.fan_speed).toUpperCase() : ac.fan_speed;
       const dhtStr = ac.temperature !== null && ac.temperature !== undefined ? ` · DHT ${parseFloat(ac.temperature).toFixed(1)}°C` : "";
-      badge.textContent = `Aktual: ${ac.ac_state || "--"} · ${ac.ac_temp ?? "--"}°C · ${ac.ac_fan_mode || "--"} · Fan ${fanLbl} · ${ac.ac_mode || "MANUAL"}${dhtStr}`;
+      badge.textContent = `Actual: ${ac.ac_state || "--"} · ${ac.ac_temp ?? "--"}°C · ${ac.ac_fan_mode || "--"} · Fan ${fanLbl} · ${ac.ac_mode || "MANUAL"}${dhtStr}`;
       badge.className = ac.ac_state === "ON"
         ? "px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-teal-50 text-teal-800 border border-teal-200"
         : "px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-100 text-slate-700 border border-slate-200";
@@ -771,7 +771,7 @@
       window.addEventListener("bems:smartroom-ac-update", syncAcSmartroomFeedback);
       window.addEventListener("bems:smartroom-control-error", (ev) => {
         if (ev?.detail?.apiPath?.includes("/ac/")) {
-          setAcCtrlFeedback(`Gagal mengirim ke MQTT: ${ev.detail.message}`, false);
+          setAcCtrlFeedback(`Failed to send to MQTT: ${ev.detail.message}`, false);
         }
       });
       pollTimer = setInterval(fetchLiveAcData, POLL_INTERVAL);
@@ -796,7 +796,7 @@
       acCtrlState.opMode = m;
       renderAcControlUi();
       const ok = window.SmartroomControl ? !!window.SmartroomControl.setAcMode(m, { force: true }) : false;
-      setAcCtrlFeedback(ok ? `Mode kontrol AC diubah ke ${m}.` : "Gagal: MQTT belum terhubung ke broker.", ok);
+      setAcCtrlFeedback(ok ? `AC control mode changed to ${m}.` : "Failed: MQTT is not connected to the broker.", ok);
     },
     setPower: function (on) {
       acCtrlState.feedbackLockUntil = Date.now() + 5000;
@@ -806,7 +806,7 @@
       const ok = window.SmartroomControl
         ? window.SmartroomControl.sendAcPower(acCtrlState.power, { temperature: acCtrlState.temp, fan: acCtrlState.fan, mode: acCtrlState.mode })
         : false;
-      setAcCtrlFeedback(ok ? `Perintah AC ${on ? "ON" : "OFF"} terkirim ke MQTT.` : "Gagal: MQTT belum terhubung ke broker.", ok);
+      setAcCtrlFeedback(ok ? `AC ${on ? "ON" : "OFF"} command sent to MQTT.` : "Failed: MQTT is not connected to the broker.", ok);
     },
     adjustTemp: function (delta) {
       acCtrlState.feedbackLockUntil = Date.now() + 5000;
@@ -817,7 +817,7 @@
       const ok = window.SmartroomControl
         ? window.SmartroomControl.sendAcSettings({ temperature: acCtrlState.temp, fan: acCtrlState.fan, mode: acCtrlState.mode, power: true })
         : false;
-      setAcCtrlFeedback(ok ? `Setpoint ${acCtrlState.temp}°C terkirim ke MQTT.` : "Gagal: MQTT belum terhubung ke broker.", ok);
+      setAcCtrlFeedback(ok ? `Setpoint ${acCtrlState.temp}°C sent to MQTT.` : "Failed: MQTT is not connected to the broker.", ok);
     },
     setFan: function (fan) {
       acCtrlState.feedbackLockUntil = Date.now() + 5000;
@@ -828,7 +828,7 @@
       const ok = window.SmartroomControl
         ? window.SmartroomControl.sendAcSettings({ temperature: acCtrlState.temp, fan: acCtrlState.fan, mode: acCtrlState.mode, power: true })
         : false;
-      setAcCtrlFeedback(ok ? `Fan ${fan.toUpperCase()} terkirim ke MQTT.` : "Gagal: MQTT belum terhubung ke broker.", ok);
+      setAcCtrlFeedback(ok ? `Fan ${fan.toUpperCase()} sent to MQTT.` : "Failed: MQTT is not connected to the broker.", ok);
     },
     setMode: function (mode) {
       acCtrlState.feedbackLockUntil = Date.now() + 5000;
@@ -839,7 +839,7 @@
       const ok = window.SmartroomControl
         ? window.SmartroomControl.sendAcSettings({ temperature: acCtrlState.temp, fan: acCtrlState.fan, mode: acCtrlState.mode, power: true })
         : false;
-      setAcCtrlFeedback(ok ? `Mode ${mode.toUpperCase()} terkirim ke MQTT.` : "Gagal: MQTT belum terhubung ke broker.", ok);
+      setAcCtrlFeedback(ok ? `Mode ${mode.toUpperCase()} sent to MQTT.` : "Failed: MQTT is not connected to the broker.", ok);
     },
     sendAction: function (actionCmd) {
       acCtrlState.feedbackLockUntil = Date.now() + 5000;
@@ -852,7 +852,7 @@
       const ok = window.SmartroomControl
         ? window.SmartroomControl.sendAcAction(actionCmd, { temperature: acCtrlState.temp, fan: acCtrlState.fan, mode: acCtrlState.mode, power: acCtrlState.power })
         : false;
-      setAcCtrlFeedback(ok ? `Perintah ${actionCmd} terkirim ke MQTT.` : "Gagal: MQTT belum terhubung ke broker.", ok);
+      setAcCtrlFeedback(ok ? `Command ${actionCmd} sent to MQTT.` : "Failed: MQTT is not connected to the broker.", ok);
     }
   };
 

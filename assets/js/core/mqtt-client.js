@@ -1,9 +1,9 @@
 /**
  * BEMS Dashboard — MQTT Client & Real-Time Telemetry Engine
- * Broker   : ws://localhost:9001 (Bridge ke 128.199.206.166:1883)
+ * Broker   : ws://localhost:9001 (Bridge to 128.199.206.166:1883)
  * Topics   : sht-{a|c|d|e|g|h}/sensor/{temperature|humidity}/state
  *            nnzn-weather/sensor/{tag}_{key}/state
- * Semua nilai disimpan di window.liveData dan seluruh widget DOM di-update otomatis real-time tanpa refresh.
+ * All values are stored in window.liveData and all DOM widgets update automatically in real time without refresh.
  */
 
 // ─── Live data store ─────────────────────────────────────────────────────────
@@ -78,7 +78,7 @@ window.liveData = {
   }
 };
 
-// Inisialisasi node status
+// Initialize node status
 Object.keys(APP_CONFIG.MQTT.SHT_NODES).forEach(node => {
   const nodeObj = { temperature: null, humidity: null, lastSeen: null };
   window.liveData.sht[node] = nodeObj;
@@ -93,7 +93,7 @@ Object.keys(APP_CONFIG.MQTT.NNZN_SENSORS).forEach(key => {
   window.liveData.nnzn[key] = { value: null, lastSeen: null };
 });
 
-// Telemetry history untuk chart kontinu
+// Telemetry history for continuous chart
 window.liveTelemetryHistory = {
   labels: [],
   indoorTemp: [],
@@ -101,7 +101,7 @@ window.liveTelemetryHistory = {
   solar: []
 };
 
-// ─── Helpers DOM & Animasi ───────────────────────────────────────────────────
+// ─── DOM & Animation Helpers ─────────────────────────────────────────────────
 function setText(id, text) {
   const el = document.getElementById(id);
   if (!el || text === undefined || text === null) return;
@@ -137,12 +137,12 @@ function setBadge(id, text, type) {
      "bg-slate-100 text-slate-600 border border-slate-200");
 }
 
-/** Formatta timestamp sebagai "HH:MM:SS WIB" */
+/** Format timestamp as "HH:MM:SS WIB" */
 function nowWib() {
   return new Date().toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour12: false });
 }
 
-/** Hitung rata-rata semua node SHT */
+/** Calculate average across all SHT nodes */
 function shtAvg(key) {
   const vals = Object.values(window.liveData.sht)
     .map(n => n[key])
@@ -163,7 +163,7 @@ function shtMinMaxTemp() {
   };
 }
 
-/** Rata-rata illuminansi indoor dari lx1-lx4 */
+/** Average indoor illuminance from lx1-lx4 */
 function indoorLuxAvg() {
   const keys = ["lx1_lux", "lx2_lux", "lx3_lux", "lx4_lux"];
   const vals = keys.map(k => window.liveData.nnzn[k]?.value).filter(v => v !== null && !isNaN(v));
@@ -171,7 +171,7 @@ function indoorLuxAvg() {
   return vals.reduce((s, v) => s + v, 0) / vals.length;
 }
 
-/** Perhitungan Dew Point (Titik Embun) menggunakan formula Magnus */
+/** Dew Point calculation using the Magnus formula */
 function calcDewPoint(temp, rh) {
   if (temp === null || rh === null) return null;
   const a = 17.27;
@@ -211,7 +211,7 @@ function appendTelemetryPoint(avgT, outT, irr) {
   const timeLabel = new Date().toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour12: false });
   const hist = window.liveTelemetryHistory;
 
-  // Hindari spamming timestamp sama persis
+  // Avoid spamming identical timestamps
   if (hist.labels.length > 0 && hist.labels[hist.labels.length - 1] === timeLabel) {
     return;
   }
@@ -221,7 +221,7 @@ function appendTelemetryPoint(avgT, outT, irr) {
   hist.outdoorTemp.push(outT !== null ? parseFloat(outT.toFixed(1)) : null);
   hist.solar.push(irr !== null ? parseFloat((irr / 10).toFixed(1)) : 0);
 
-  // Batasi 20 titik riwayat data berjalan
+  // Limit to 20 rolling data points
   if (hist.labels.length > 20) {
     hist.labels.shift();
     hist.indoorTemp.shift();
@@ -235,19 +235,19 @@ function appendTelemetryPoint(avgT, outT, irr) {
       window.liveTelemetryChart.data.datasets[0].data = hist.indoorTemp;
       window.liveTelemetryChart.data.datasets[1].data = hist.outdoorTemp;
       window.liveTelemetryChart.data.datasets[2].data = hist.solar;
-      window.liveTelemetryChart.update("none"); // update tanpa flicker
+      window.liveTelemetryChart.update("none"); // update without flicker
     } catch (e) {
-      console.warn("[Chart] Error update chart:", e);
+      console.warn("[Chart] Error updating chart:", e);
     }
   }
 }
 
-// ─── DOM Updater Utama ───────────────────────────────────────────────────────
+// ─── Main DOM Updater ────────────────────────────────────────────────────────
 function updateDom(changedNode, changedKey) {
   const THR = APP_CONFIG.THRESHOLDS;
   const timeStr = nowWib();
 
-  /* ── Status broker ── */
+  /* ── Broker status ── */
   const brokerDot = document.getElementById("mqtt-broker-status");
   if (brokerDot) {
     brokerDot.className = "mqtt-pulse-dot mqtt-pulse-dot--" + window.liveData.status.broker;
@@ -256,7 +256,7 @@ function updateDom(changedNode, changedKey) {
   setText("mqtt-broker-text", window.liveData.status.broker === "online" ? `Connected (${APP_CONFIG.MQTT.BROKER_URL})` : "Disconnected");
   window.dispatchEvent(new CustomEvent("bems:mqtt-status", { detail: { broker: window.liveData.status.broker } }));
 
-  /* ── Status NNZN bridge ── */
+  /* ── NNZN bridge status ── */
   const nnznSt = window.liveData.status.nnzn;
   setText("nnzn-bridge-status", nnznSt === "online" ? "Online" : nnznSt === "offline" ? "Offline" : "Connecting");
   const nnznBadge = document.getElementById("nnzn-bridge-badge");
@@ -277,7 +277,7 @@ function updateDom(changedNode, changedKey) {
 
     if (st === "online") activeNodesCount++;
 
-    // Temperature & humidity values (update kedua format ID: baru & legacy)
+    // Temperature & humidity values (update both ID formats: new & legacy)
     const targets = [node];
     if (leg) targets.push(leg);
 
@@ -286,7 +286,7 @@ function updateDom(changedNode, changedKey) {
       setText(`sht-${tgt}-hum`,  h !== null ? h.toFixed(1) + " %RH" : "—");
       setText(`sht-${tgt}-ts`,   ts !== "—" ? ts + " (UTC+7)" : "—");
 
-      // Progress bar temperatur (range 20°C - 35°C)
+      // Temperature progress bar (range 20°C - 35°C)
       if (t !== null) {
         const tempPct = Math.max(5, Math.min(100, ((t - 20) / 15) * 100));
         setWidth(`sht-${tgt}-temp-bar`, tempPct);
@@ -448,7 +448,7 @@ class MqttManager {
 
   connect() {
     if (typeof mqtt === "undefined") {
-      console.error("[MQTT] Library mqtt.js belum dimuat. Periksa CDN di HTML.");
+      console.error("[MQTT] mqtt.js library not loaded. Check the CDN script in HTML.");
       return;
     }
     if (this.client) {
@@ -456,25 +456,25 @@ class MqttManager {
     }
 
     const { BROKER_URL, OPTIONS, TOPICS } = APP_CONFIG.MQTT;
-    console.log(`[MQTT] Menghubungkan ke ${BROKER_URL} …`);
+    console.log(`[MQTT] Connecting to ${BROKER_URL} …`);
 
     try {
       this.client = mqtt.connect(BROKER_URL, OPTIONS);
     } catch (e) {
-      console.error("[MQTT] Error inisialisasi koneksi:", e);
+      console.error("[MQTT] Connection initialization error:", e);
       return;
     }
 
     this.client.on("connect", () => {
-      console.log("[MQTT] Terhubung sukses ke broker.");
+      console.log("[MQTT] Successfully connected to broker.");
       this.isConnected = true;
       window.liveData.status.broker = "online";
 
-      // Subscribe ke semua topik data
+      // Subscribe to all data topics
       Object.values(TOPICS).forEach(topic => {
         this.client.subscribe(topic, { qos: 0 }, (err) => {
-          if (err) console.error(`[MQTT] Gagal subscribe ${topic}:`, err);
-          else     console.log(`[MQTT] Berhasil subscribe: ${topic}`);
+          if (err) console.error(`[MQTT] Failed to subscribe ${topic}:`, err);
+          else     console.log(`[MQTT] Subscribed to: ${topic}`);
         });
       });
 
@@ -487,11 +487,11 @@ class MqttManager {
     });
 
     this.client.on("error", (err) => {
-      console.error("[MQTT] Error koneksi:", err);
+      console.error("[MQTT] Connection error:", err);
     });
 
     this.client.on("offline", () => {
-      console.warn("[MQTT] Broker offline / terputus.");
+      console.warn("[MQTT] Broker offline / disconnected.");
       this.isConnected = false;
       window.liveData.status.broker = "offline";
       updateDom();
@@ -504,23 +504,23 @@ class MqttManager {
   }
 
   /**
-   * Publish pesan perintah kontrol ke MQTT broker
+   * Publish a control command message to the MQTT broker
    */
   publish(topic, message, options = { qos: 0, retain: false }) {
     if (!this.client || !this.isConnected) {
-      console.warn(`[MQTT] Publish diabaikan (koneksi belum siap): ${topic} -> ${message}`);
+      console.warn(`[MQTT] Publish ignored (connection not ready): ${topic} -> ${message}`);
       return false;
     }
     const payloadStr = typeof message === "object" ? JSON.stringify(message) : String(message);
     this.client.publish(topic, payloadStr, options, (err) => {
-      if (err) console.error(`[MQTT] Gagal publish ke ${topic}:`, err);
-      else console.log(`[MQTT] Berhasil publish: ${topic} -> ${payloadStr}`);
+      if (err) console.error(`[MQTT] Failed to publish to ${topic}:`, err);
+      else console.log(`[MQTT] Published to: ${topic} -> ${payloadStr}`);
     });
     return true;
   }
 
   /**
-   * Dispatch setiap pesan MQTT ke slot liveData yang tepat
+   * Dispatch each MQTT message to the appropriate liveData slot
    */
   _dispatch(topic, payload) {
     const parts = topic.split("/");
@@ -622,7 +622,7 @@ class MqttManager {
       return;
     }
 
-    /* ── Ekstraksi numeric payload ── */
+    /* ── Extract numeric payload ── */
     let val = parseFloat(payload);
     if (isNaN(val)) {
       try {
@@ -677,7 +677,7 @@ class MqttManager {
   }
 }
 
-// ─── Smartroom Actuator Control Helper (AC & Lampu — Exact Smartroom Parity) ──
+// ─── Smartroom Actuator Control Helper (AC & Lamp — Exact Smartroom Parity) ──
 window.SmartroomControl = {
   _apiSyncTimer: null,
   _lastApiStateTs: 0,
@@ -978,7 +978,7 @@ window.SmartroomControl = {
   }
 };
 
-// ─── Inisialisasi MQTT saat Halaman Siap ──────────────────────────────────────
+// ─── Initialize MQTT when Page Is Ready ──────────────────────────────────────
 document.addEventListener("DOMContentLoaded", () => {
   window.mqttManager = new MqttManager();
   window.MqttClient = window.mqttManager;

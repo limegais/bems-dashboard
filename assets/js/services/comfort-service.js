@@ -1,17 +1,17 @@
 /**
  * BEMS Living Lab — Occupant Comfort Feedback Service
  * ----------------------------------------------------------------------------
- * 1. Skala Evaluasi Kenyamanan Termal (Suhu):
- *    - Q1: Thermal Sensation Vote (TSV) - 7-point scale (-3 s/d +3)
- *    - Q2: Thermal Preference Vote (TPV) - 3-point scale (-1 s/d +1)
- *    - Q3: Thermal Satisfaction - 7-point scale (-3 s/d +3)
- * 2. Skala Evaluasi Kenyamanan Visual (Cahaya):
- *    - Q1: Lighting Sensation Vote (LSV) - 7-point scale (-3 s/d +3)
- *    - Q2: Lighting Preference Vote (LPV) - 3-point scale (-1 s/d +1)
- *    - Q3: Visual Satisfaction Vote (VSaV) - 7-point scale (-3 s/d +3)
+ * 1. Thermal Comfort Evaluation Scales:
+ *    - Q1: Thermal Sensation Vote (TSV) - 7-point scale (-3 to +3)
+ *    - Q2: Thermal Preference Vote (TPV) - 3-point scale (-1 to +1)
+ *    - Q3: Thermal Satisfaction - 7-point scale (-3 to +3)
+ * 2. Visual Comfort Evaluation Scales (Lighting):
+ *    - Q1: Lighting Sensation Vote (LSV) - 7-point scale (-3 to +3)
+ *    - Q2: Lighting Preference Vote (LPV) - 3-point scale (-1 to +1)
+ *    - Q3: Visual Satisfaction Vote (VSaV) - 7-point scale (-3 to +3)
  * 3. Role-Based Access Control:
- *    - GUEST / OCCUPANT : Hanya dapat mengisi form dan mengirim masukan (Hasil tersembunyi).
- *    - ADMIN            : Memiliki akses penuh melihat KPI, grafik analisis, log data, & ekspor CSV.
+ *    - GUEST / OCCUPANT : Can only fill out and submit the form (results hidden).
+ *    - ADMIN            : Full access to KPIs, analytics charts, logs, & CSV export.
  */
 
 (function () {
@@ -75,7 +75,7 @@
     activeTab: "all", // "all" | "thermal" | "visual"
     activeAnalyticsTab: "thermal",
 
-    // State Form Suhu (Thermal)
+    // Thermal Form State
     thermal: {
       tsv: null,
       tpv: null,
@@ -83,7 +83,7 @@
       comment: ""
     },
 
-    // State Form Cahaya (Visual)
+    // Visual Form State
     visual: {
       lsv: null,
       lpv: null,
@@ -91,19 +91,19 @@
       comment: ""
     },
 
-    // KPI & Statistik Agregat
+    // KPI & Aggregate Statistics
     totalVotes: 58,
     thermalSatisfactionPct: 87.9,
     visualSatisfactionPct: 91.4,
     combinedIndex: 89.6,
 
     recentVotes: [
-      { id: 1, time: "09:45:10", room: "Workbench 1 (Jendela)", category: "thermal", metric: "24.2 °C", tsv: "0 (Neutral)", tpv: "0 (No Change)", sat: "+1 (Slightly Satisfied)", note: "Suhu udara sejuk dan aliran AC merata." },
-      { id: 2, time: "09:30:25", room: "Workbench 2 (Tengah)", category: "visual", metric: "482 Lux", tsv: "0 (Neutral)", tpv: "0 (No change)", sat: "+2 (Satisfied)", note: "Pencahayaan LED meja sangat pas untuk kerja di laptop." },
-      { id: 3, time: "09:12:40", room: "Workbench 3 (Dalam)", category: "thermal", metric: "23.8 °C", tsv: "-1 (Slightly Cool)", tpv: "+1 (Warmer)", sat: "0 (Neutral)", note: "Terasa sedikit sejuk di bawah diffuser AC." },
-      { id: 4, time: "08:55:18", room: "Workbench 4 (Kanan)", category: "visual", metric: "520 Lux", tsv: "+1 (Slightly bright)", tpv: "-1 (Darker)", sat: "0 (Neutral)", note: "Cahaya pagi agak memantul di sudut monitor." },
-      { id: 5, time: "08:20:05", room: "Workbench 1 (Jendela)", category: "thermal", metric: "24.6 °C", tsv: "+1 (Slightly Warm)", tpv: "-1 (Cooler)", sat: "-1 (Slightly Dissatisfied)", note: "Agak hangat saat banyak orang berkumpul di meja." },
-      { id: 6, time: "07:50:33", room: "Workbench 2 (Tengah)", category: "visual", metric: "465 Lux", tsv: "0 (Neutral)", tpv: "0 (No change)", sat: "+2 (Satisfied)", note: "Penerangan sangat ramah untuk mata." }
+      { id: 1, time: "09:45:10", room: "Workbench 1 (Window)", category: "thermal", metric: "24.2 °C", tsv: "0 (Neutral)", tpv: "0 (No Change)", sat: "+1 (Slightly Satisfied)", note: "Air temperature feels cool and AC airflow is evenly distributed." },
+      { id: 2, time: "09:30:25", room: "Workbench 2 (Center)", category: "visual", metric: "482 Lux", tsv: "0 (Neutral)", tpv: "0 (No change)", sat: "+2 (Satisfied)", note: "Desk LED lighting is ideal for laptop work." },
+      { id: 3, time: "09:12:40", room: "Workbench 3 (Inner)", category: "thermal", metric: "23.8 °C", tsv: "-1 (Slightly Cool)", tpv: "+1 (Warmer)", sat: "0 (Neutral)", note: "Feels slightly cool directly under the AC diffuser." },
+      { id: 4, time: "08:55:18", room: "Workbench 4 (Right)", category: "visual", metric: "520 Lux", tsv: "+1 (Slightly bright)", tpv: "-1 (Darker)", sat: "0 (Neutral)", note: "Morning sunlight slightly reflects off the corner of the monitor." },
+      { id: 5, time: "08:20:05", room: "Workbench 1 (Window)", category: "thermal", metric: "24.6 °C", tsv: "+1 (Slightly Warm)", tpv: "-1 (Cooler)", sat: "-1 (Slightly Dissatisfied)", note: "Slightly warm when many people gather around the desk." },
+      { id: 6, time: "07:50:33", room: "Workbench 2 (Center)", category: "visual", metric: "465 Lux", tsv: "0 (Neutral)", tpv: "0 (No change)", sat: "+2 (Satisfied)", note: "Lighting is very comfortable for the eyes." }
     ]
   };
 
@@ -119,7 +119,7 @@
     if (el) el.textContent = val;
   }
 
-  // ── Helper Cek Role Administrator ──────────────────────────────────────────
+  // ── Helper: Check Administrator Role ───────────────────────────────────────
   function checkIsAdmin() {
     if (typeof Session === "undefined") return false;
     const session = Session.get();
@@ -134,12 +134,12 @@
     return state.adminPreviewGuest ? "guest" : "admin";
   }
 
-  // ── Penyesuaian Tampilan Berdasarkan Hak Akses ─────────────────────────────
+  // ── Adjust UI Visibility Based on Access Role ──────────────────────────────
   function applyRoleVisibility() {
     const effectiveRole = getEffectiveRole();
     const isAdmin = effectiveRole === "admin";
 
-    // Bagian Hasil yang HANYA BISA DILIHAT ADMIN:
+    // Results sections accessible to ADMIN ONLY:
     const kpiSection = document.getElementById("kpi-section");
     const analyticsSection = document.getElementById("analytics-section");
     const logSection = document.getElementById("recent-log-section");
@@ -156,7 +156,7 @@
     if (resultsLockedNotice) resultsLockedNotice.classList.toggle("hidden", isAdmin);
     if (guestBanner) guestBanner.classList.toggle("hidden", isAdmin);
 
-    // Form column styling: di mode Admin berdampingan (lg:col-span-6) dengan grafik (lg:col-span-6), di mode Guest terpusat (max-w-3xl)
+    // Form column styling: in Admin mode side-by-side (lg:col-span-6) with charts (lg:col-span-6), in Guest mode centered (max-w-3xl)
     if (formsCol) {
       if (isAdmin) {
         formsCol.className = "lg:col-span-6 space-y-5 transition-all";
@@ -185,7 +185,7 @@
       }
     }
 
-    // Inisialisasi atau resize chart jika admin
+    // Initialize or resize charts for admin
     if (isAdmin) {
       initCharts();
       if (state.activeAnalyticsTab === "visual") {
@@ -200,13 +200,13 @@
     applyRoleVisibility();
     showToast(
       state.adminPreviewGuest
-        ? "Pratinjau Tampilan Guest (Hasil Disembunyikan)"
-        : "Mode Administrator (Akses Penuh)",
+        ? "Guest View Preview (Results Hidden)"
+        : "Administrator Mode (Full Access)",
       state.adminPreviewGuest ? "amber" : "teal"
     );
   }
 
-  // ── Switcher Tab Formulir (Terpadu / Suhu / Cahaya) ────────────────────────
+  // ── Form Tab Switcher (Combined / Thermal / Visual) ────────────────────────
   function switchTab(tab) {
     state.activeTab = tab;
 
@@ -226,13 +226,13 @@
     if (secThermal) secThermal.classList.toggle("hidden", tab === "visual");
     if (secVisual) secVisual.classList.toggle("hidden", tab === "thermal");
 
-    // Sinkronkan tab grafik jika di mode admin
+    // Sync analytics chart tab in admin mode
     if (getEffectiveRole() === "admin") {
       switchAnalyticsTab(tab === "visual" ? "visual" : "thermal");
     }
   }
 
-  // ── Switcher Tab Grafik Analisis (Khusus Admin) ────────────────────────────
+  // ── Analytics Chart Tab Switcher (Admin Only) ──────────────────────────────
   function switchAnalyticsTab(tab) {
     state.activeAnalyticsTab = tab;
     const chartThermalSec = document.getElementById("charts-thermal-section");
@@ -246,7 +246,7 @@
       if (chartVisualSec) chartVisualSec.classList.remove("hidden");
       if (chartTabThermalBtn) chartTabThermalBtn.className = "px-3 py-1 rounded-md text-xs transition-all text-slate-600 hover:text-slate-900 font-medium cursor-pointer";
       if (chartTabVisualBtn) chartTabVisualBtn.className = "px-3 py-1 rounded-md text-xs transition-all bg-white text-slate-900 shadow-xs font-bold border border-slate-200/60 cursor-pointer";
-      if (analyticsTitle) analyticsTitle.textContent = "Distribusi & Korelasi Pencahayaan (SNI 03-6197)";
+      if (analyticsTitle) analyticsTitle.textContent = "Lighting Distribution & Correlation (SNI 03-6197)";
       initVisualCharts();
       if (charts.visualDist) charts.visualDist.resize();
       if (charts.visualCorr) charts.visualCorr.resize();
@@ -255,15 +255,15 @@
       if (chartVisualSec) chartVisualSec.classList.add("hidden");
       if (chartTabThermalBtn) chartTabThermalBtn.className = "px-3 py-1 rounded-md text-xs transition-all bg-white text-slate-900 shadow-xs font-bold border border-slate-200/60 cursor-pointer";
       if (chartTabVisualBtn) chartTabVisualBtn.className = "px-3 py-1 rounded-md text-xs transition-all text-slate-600 hover:text-slate-900 font-medium cursor-pointer";
-      if (analyticsTitle) analyticsTitle.textContent = "Distribusi & Korelasi Termal (ASHRAE 55)";
+      if (analyticsTitle) analyticsTitle.textContent = "Thermal Distribution & Correlation (ASHRAE 55)";
       initCharts();
       if (charts.thermalDist) charts.thermalDist.resize();
       if (charts.thermalCorr) charts.thermalCorr.resize();
     }
   }
 
-  // ── 3 Pertanyaan Evaluasi Kenyamanan Termal (Suhu) ─────────────────────────
-  // Q1: Thermal Sensation Vote (TSV) -3 s/d +3
+  // ── 3 Thermal Comfort Evaluation Questions ─────────────────────────────────
+  // Q1: Thermal Sensation Vote (TSV) -3 to +3
   function setThermalTsv(val) {
     state.thermal.tsv = parseInt(val, 10);
     document.querySelectorAll(".thermal-tsv-btn").forEach(btn => {
@@ -281,7 +281,7 @@
 
     const statusEl = document.getElementById("tsv-status-text");
     if (statusEl) {
-      statusEl.innerHTML = `<span class="text-teal-800 font-bold font-mono not-italic">Dipilih: ${TSV_MAP[String(val)]}</span>`;
+      statusEl.innerHTML = `<span class="text-teal-800 font-bold font-mono not-italic">Selected: ${TSV_MAP[String(val)]}</span>`;
     }
   }
 
@@ -303,11 +303,11 @@
 
     const statusEl = document.getElementById("tpv-status-text");
     if (statusEl) {
-      statusEl.innerHTML = `<span class="text-teal-800 font-bold font-mono not-italic">Dipilih: ${TPV_MAP[String(val)]}</span>`;
+      statusEl.innerHTML = `<span class="text-teal-800 font-bold font-mono not-italic">Selected: ${TPV_MAP[String(val)]}</span>`;
     }
   }
 
-  // Q3: Thermal Satisfaction -3 s/d +3
+  // Q3: Thermal Satisfaction -3 to +3
   function setThermalSat(val) {
     state.thermal.sat = parseInt(val, 10);
     document.querySelectorAll(".thermal-sat-btn").forEach(btn => {
@@ -325,7 +325,7 @@
 
     const statusEl = document.getElementById("thermal-sat-status-text");
     if (statusEl) {
-      statusEl.innerHTML = `<span class="text-teal-800 font-bold font-mono not-italic">Dipilih: ${THERMAL_SAT_MAP[String(val)]}</span>`;
+      statusEl.innerHTML = `<span class="text-teal-800 font-bold font-mono not-italic">Selected: ${THERMAL_SAT_MAP[String(val)]}</span>`;
     }
   }
 
@@ -358,11 +358,11 @@
     const commentInput = document.getElementById("thermal-comment");
     if (commentInput) commentInput.value = "";
 
-    showToast("Form evaluasi termal telah di-reset.", "teal");
+    showToast("Thermal evaluation form has been reset.", "teal");
   }
 
-  // ── 3 Pertanyaan Evaluasi Kenyamanan Visual (Cahaya) ────────────────────────
-  // Q1: Lighting Sensation Vote (LSV) -3 s/d +3
+  // ── 3 Visual Comfort Evaluation Questions (Lighting) ───────────────────────
+  // Q1: Lighting Sensation Vote (LSV) -3 to +3
   function setVisualLsv(val) {
     state.visual.lsv = parseInt(val, 10);
     document.querySelectorAll(".visual-lsv-btn").forEach(btn => {
@@ -380,7 +380,7 @@
 
     const statusEl = document.getElementById("lsv-status-text");
     if (statusEl) {
-      statusEl.innerHTML = `<span class="text-teal-800 font-bold font-mono not-italic">Dipilih: ${LSV_MAP[String(val)]}</span>`;
+      statusEl.innerHTML = `<span class="text-teal-800 font-bold font-mono not-italic">Selected: ${LSV_MAP[String(val)]}</span>`;
     }
   }
 
@@ -402,11 +402,11 @@
 
     const statusEl = document.getElementById("lpv-status-text");
     if (statusEl) {
-      statusEl.innerHTML = `<span class="text-teal-800 font-bold font-mono not-italic">Dipilih: ${LPV_MAP[String(val)]}</span>`;
+      statusEl.innerHTML = `<span class="text-teal-800 font-bold font-mono not-italic">Selected: ${LPV_MAP[String(val)]}</span>`;
     }
   }
 
-  // Q3: Visual Satisfaction Vote (VSaV) -3 s/d +3
+  // Q3: Visual Satisfaction Vote (VSaV) -3 to +3
   function setVisualVsav(val) {
     state.visual.vsav = parseInt(val, 10);
     document.querySelectorAll(".visual-vsav-btn").forEach(btn => {
@@ -424,7 +424,7 @@
 
     const statusEl = document.getElementById("vsav-status-text");
     if (statusEl) {
-      statusEl.innerHTML = `<span class="text-teal-800 font-bold font-mono not-italic">Dipilih: ${VSAV_MAP[String(val)]}</span>`;
+      statusEl.innerHTML = `<span class="text-teal-800 font-bold font-mono not-italic">Selected: ${VSAV_MAP[String(val)]}</span>`;
     }
   }
 
@@ -457,20 +457,20 @@
     const commentInput = document.getElementById("visual-comment");
     if (commentInput) commentInput.value = "";
 
-    showToast("Form evaluasi pencahayaan telah di-reset.", "teal");
+    showToast("Lighting evaluation form has been reset.", "teal");
   }
 
-  // ── Submit Feedback Termal (Suhu) ──────────────────────────────────────────
+  // ── Submit Thermal Feedback ────────────────────────────────────────────────
   function submitThermalFeedback(event) {
     if (event) event.preventDefault();
 
     if (state.thermal.tsv === null && state.thermal.tpv === null && state.thermal.sat === null) {
-      showToast("Harap pilih minimal salah satu opsi sensasi termal sebelum mengirim.", "amber");
+      showToast("Please select at least one thermal sensation option before submitting.", "amber");
       return;
     }
 
     const roomSelect = document.getElementById("fb-room");
-    const room = roomSelect ? roomSelect.value : "Workbench 1 (Jendela)";
+    const room = roomSelect ? roomSelect.value : "Workbench 1 (Window)";
     const commentInput = document.getElementById("thermal-comment");
     const comment = commentInput ? commentInput.value.trim() : "";
 
@@ -487,7 +487,7 @@
       tsv: state.thermal.tsv !== null ? TSV_MAP[String(state.thermal.tsv)] : "—",
       tpv: state.thermal.tpv !== null ? TPV_MAP[String(state.thermal.tpv)] : "—",
       sat: state.thermal.sat !== null ? THERMAL_SAT_MAP[String(state.thermal.sat)] : "—",
-      note: comment || "Feedback suhu penghuni tercatat secara anonim."
+      note: comment || "Occupant thermal feedback recorded anonymously."
     };
 
     state.recentVotes.unshift(newVote);
@@ -497,27 +497,27 @@
     updateStats();
     renderRecentTable();
 
-    // Reset form setelah kirim
+    // Reset form after submitting
     resetThermalForm();
 
-    // Tampilkan konfirmasi sukses
+    // Show success confirmation
     showSuccessModal(
-      "Thermal Feedback Terkirim",
-      `Suara kenyamanan suhu Anda di <strong>${room}</strong> telah dicatat ke sistem BEMS Living Lab. Data ini langsung menyelaraskan setpoint suhu ruangan.`
+      "Thermal Feedback Submitted",
+      `Your thermal comfort vote at <strong>${room}</strong> has been recorded in BEMS Living Lab. This data helps align the room temperature setpoint.`
     );
   }
 
-  // ── Submit Feedback Visual (Cahaya) ────────────────────────────────────────
+  // ── Submit Visual Feedback (Lighting) ──────────────────────────────────────
   function submitVisualFeedback(event) {
     if (event) event.preventDefault();
 
     if (state.visual.lsv === null && state.visual.lpv === null && state.visual.vsav === null) {
-      showToast("Harap pilih minimal salah satu opsi sensasi visual sebelum mengirim.", "amber");
+      showToast("Please select at least one visual sensation option before submitting.", "amber");
       return;
     }
 
     const roomSelect = document.getElementById("fb-room");
-    const room = roomSelect ? roomSelect.value : "Workbench 1 (Jendela)";
+    const room = roomSelect ? roomSelect.value : "Workbench 1 (Window)";
     const commentInput = document.getElementById("visual-comment");
     const comment = commentInput ? commentInput.value.trim() : "";
 
@@ -534,7 +534,7 @@
       tsv: state.visual.lsv !== null ? LSV_MAP[String(state.visual.lsv)] : "—",
       tpv: state.visual.lpv !== null ? LPV_MAP[String(state.visual.lpv)] : "—",
       sat: state.visual.vsav !== null ? VSAV_MAP[String(state.visual.vsav)] : "—",
-      note: comment || "Feedback pencahayaan penghuni tercatat secara anonim."
+      note: comment || "Occupant lighting feedback recorded anonymously."
     };
 
     state.recentVotes.unshift(newVote);
@@ -544,17 +544,17 @@
     updateStats();
     renderRecentTable();
 
-    // Reset form setelah kirim
+    // Reset form after submitting
     resetVisualForm();
 
-    // Tampilkan konfirmasi sukses
+    // Show success confirmation
     showSuccessModal(
-      "Visual Feedback Terkirim",
-      `Suara kenyamanan pencahayaan Anda di <strong>${room}</strong> telah dicatat ke sistem BEMS Living Lab. Data ini langsung menyelaraskan tingkat peredupan (dimmer) lampu.`
+      "Visual Feedback Submitted",
+      `Your lighting comfort vote at <strong>${room}</strong> has been recorded in BEMS Living Lab. This data helps align the lighting dimmer level.`
     );
   }
 
-  // ── Modal & Toast Notifikasi ──────────────────────────────────────────────
+  // ── Modal & Toast Notifications ────────────────────────────────────────────
   function showSuccessModal(title, msg) {
     const isGuest = getEffectiveRole() === "guest";
     const existing = document.getElementById("bems-success-modal");
@@ -562,7 +562,7 @@
 
     const guestNotice = isGuest
       ? `<div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs">
-           <strong>Catatan:</strong> Sebagai tamu (Guest), Anda telah menyelesaikan pengisian kuesioner. Hasil evaluasi kumulatif dan analisis grafik diproteksi dan hanya dapat diakses oleh Administrator BEMS.
+           <strong>Note:</strong> As a guest, you have completed the questionnaire. Cumulative evaluation results and chart analytics are protected and accessible only to BEMS Administrators.
          </div>`
       : "";
 
@@ -581,7 +581,7 @@
         </div>
         <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
           <button type="button" onclick="document.getElementById('bems-success-modal').remove()" class="px-5 py-2.5 rounded-xl bg-teal-800 hover:bg-teal-900 text-white font-bold text-xs shadow-sm cursor-pointer transition-all">
-            Selesai / Mengerti
+            Done / Got it
           </button>
         </div>
       </div>
@@ -607,13 +607,13 @@
   }
 
   function updateStats() {
-    setEl("kpi-fb-total", `${state.totalVotes} Suara`);
+    setEl("kpi-fb-total", `${state.totalVotes} Votes`);
     setEl("kpi-fb-thermal", `${state.thermalSatisfactionPct.toFixed(1)}%`);
     setEl("kpi-fb-visual", `${state.visualSatisfactionPct.toFixed(1)}%`);
     setEl("kpi-fb-combined", `${state.combinedIndex.toFixed(1)}%`);
   }
 
-  // ── Render Tabel Log Respon Real-Time (Khusus Admin) ──────────────────────
+  // ── Render Real-Time Response Log Table (Admin Only) ───────────────────────
   function renderRecentTable() {
     const tbody = document.getElementById("fb-recent-tbody");
     if (!tbody) return;
@@ -621,7 +621,7 @@
     tbody.innerHTML = state.recentVotes.map(v => {
       const isThermal = v.category === "thermal";
       const catBadge = isThermal
-        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-teal-800 border border-teal-200"> Termal</span>`
+        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-teal-800 border border-teal-200"> Thermal</span>`
         : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-50 text-slate-800 border border-slate-200"> Visual</span>`;
 
       return `
@@ -643,7 +643,7 @@
     }).join("");
   }
 
-  // ── Grafik Analisis (Chart.js) Khusus Administrator ────────────────────────
+  // ── Analytics Charts (Chart.js) — Administrator Only ───────────────────────
   const darkTooltip = {
     backgroundColor: "rgba(15, 23, 42, 0.94)",
     titleColor: "#f8fafc",
@@ -664,7 +664,7 @@
           labels: ["-3 Cold", "-2 Cool", "-1 Slightly Cool", "0 Neutral", "+1 Slightly Warm", "+2 Warm", "+3 Hot"],
           datasets: [
             {
-              label: "Distribusi Suara Penghuni (%)",
+              label: "Occupant Vote Distribution (%)",
               data: [1.7, 3.4, 15.5, 58.6, 13.8, 5.2, 1.8],
               backgroundColor: [
                 "#475569", "#64748b", "#94a3b8", "#0f6b64", "#475569", "#334155", "#0f172a"
@@ -681,13 +681,13 @@
             tooltip: {
               ...darkTooltip,
               callbacks: {
-                label: ctx => `Jumlah Suara: ${ctx.raw}% (${Math.round((ctx.raw / 100) * state.totalVotes)} responden)`
+                label: ctx => `Vote Share: ${ctx.raw}% (${Math.round((ctx.raw / 100) * state.totalVotes)} respondents)`
               }
             }
           },
           scales: {
             y: {
-              title: { display: true, text: "Persentase (%)", font: { size: 10 } },
+              title: { display: true, text: "Percentage (%)", font: { size: 10 } },
               ticks: { callback: v => `${v}%` },
               min: 0,
               max: 70
@@ -711,14 +711,14 @@
         data: {
           datasets: [
             {
-              label: "Respon Nyata Penghuni",
+              label: "Actual Occupant Responses",
               data: samplePoints,
               backgroundColor: "#0f6b64",
               pointRadius: 6,
               pointHoverRadius: 8
             },
             {
-              label: "Regresi Linier Sensasi Termal",
+              label: "Thermal Sensation Linear Regression",
               data: [
                 { x: 23.0, y: -2.1 },
                 { x: 24.2, y: 0.0 },
@@ -740,19 +740,19 @@
             tooltip: {
               ...darkTooltip,
               callbacks: {
-                label: ctx => `Suhu Ruang: ${ctx.raw.x}°C -> Sensasi: ${ctx.raw.y}`
+                label: ctx => `Room Temp: ${ctx.raw.x}°C -> Sensation: ${ctx.raw.y}`
               }
             }
           },
           scales: {
             x: {
-              title: { display: true, text: "Suhu Ruang Ta (°C)", font: { size: 10, weight: "bold" } },
+              title: { display: true, text: "Room Temperature Ta (°C)", font: { size: 10, weight: "bold" } },
               ticks: { callback: v => `${v}°C` },
               min: 22.5,
               max: 26.5
             },
             y: {
-              title: { display: true, text: "TSV Vote (-3 s/d +3)", font: { size: 10, weight: "bold" } },
+              title: { display: true, text: "TSV Vote (-3 to +3)", font: { size: 10, weight: "bold" } },
               ticks: { callback: v => `${v}` },
               min: -3,
               max: 3
@@ -772,7 +772,7 @@
           labels: ["-3 Very Dark", "-2 Dark", "-1 Slightly Dark", "0 Neutral", "+1 Slightly Bright", "+2 Bright", "+3 Very Bright"],
           datasets: [
             {
-              label: "Distribusi Suara Pencahayaan (%)",
+              label: "Lighting Vote Distribution (%)",
               data: [1.7, 3.4, 12.1, 62.1, 13.8, 5.2, 1.7],
               backgroundColor: [
                 "#475569", "#64748b", "#94a3b8", "#334155", "#475569", "#334155", "#0f172a"
@@ -789,13 +789,13 @@
             tooltip: {
               ...darkTooltip,
               callbacks: {
-                label: ctx => `Jumlah Suara: ${ctx.raw}% (${Math.round((ctx.raw / 100) * state.totalVotes)} responden)`
+                label: ctx => `Vote Share: ${ctx.raw}% (${Math.round((ctx.raw / 100) * state.totalVotes)} respondents)`
               }
             }
           },
           scales: {
             y: {
-              title: { display: true, text: "Persentase (%)", font: { size: 10 } },
+              title: { display: true, text: "Percentage (%)", font: { size: 10 } },
               ticks: { callback: v => `${v}%` },
               min: 0,
               max: 70
@@ -818,14 +818,14 @@
         data: {
           datasets: [
             {
-              label: "Respon Responden (Tingkat Lux)",
+              label: "Respondent Responses (Lux Level)",
               data: samplePoints,
               backgroundColor: "#475569",
               pointRadius: 6,
               pointHoverRadius: 8
             },
             {
-              label: "Regresi Linier Pencahayaan Ideal",
+              label: "Ideal Lighting Linear Regression",
               data: [
                 { x: 150, y: -3.0 },
                 { x: 462, y: 0.0 },
@@ -847,19 +847,19 @@
             tooltip: {
               ...darkTooltip,
               callbacks: {
-                label: ctx => `Iluminansi: ${ctx.raw.x} lx -> Sensasi: ${ctx.raw.y}`
+                label: ctx => `Illuminance: ${ctx.raw.x} lx -> Sensation: ${ctx.raw.y}`
               }
             }
           },
           scales: {
             x: {
-              title: { display: true, text: "Iluminansi Meja Kerja (Lux)", font: { size: 10, weight: "bold" } },
+              title: { display: true, text: "Workbench Illuminance (Lux)", font: { size: 10, weight: "bold" } },
               ticks: { callback: v => `${v} lx` },
               min: 100,
               max: 900
             },
             y: {
-              title: { display: true, text: "LSV Vote (-3 s/d +3)", font: { size: 10, weight: "bold" } },
+              title: { display: true, text: "LSV Vote (-3 to +3)", font: { size: 10, weight: "bold" } },
               ticks: { callback: v => `${v}` },
               min: -3,
               max: 3
@@ -873,18 +873,18 @@
   // ── Public API ─────────────────────────────────────────────────────────────
   window.ComfortService = {
     start() {
-      // 1. Identifikasi status hak akses (Admin vs Guest)
+      // 1. Identify access role (Admin vs Guest)
       state.isRealAdmin = checkIsAdmin();
       state.adminPreviewGuest = false;
 
-      // 2. Terapkan visibilitas berdasarkan role
+      // 2. Apply role-based visibility
       applyRoleVisibility();
 
-      // 3. Update data & tabel
+      // 3. Update data & table
       updateStats();
       renderRecentTable();
 
-      // 4. Set tab default ke "all" (Terpadu)
+      // 4. Set default tab to "all" (Combined)
       switchTab("all");
     },
     switchTab,
@@ -913,7 +913,7 @@
       } else if (state.activeTab === "visual") {
         submitVisualFeedback(e);
       } else {
-        // Jika terpadu, kirim keduanya bila ada yang dipilih
+        // If combined, submit both if any option is selected
         let sent = false;
         if (state.thermal.tsv !== null || state.thermal.tpv !== null || state.thermal.sat !== null) {
           submitThermalFeedback(e);
@@ -924,7 +924,7 @@
           sent = true;
         }
         if (!sent) {
-          showToast(" Harap pilih minimal salah satu opsi sensasi termal atau visual sebelum mengirim.", "amber");
+          showToast("Please select at least one thermal or visual sensation option before submitting.", "amber");
         }
       }
     },

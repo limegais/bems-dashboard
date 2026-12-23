@@ -1,24 +1,24 @@
 /**
  * BEMS Living Lab — Page-Specific CSV Data Export Service & Modal
  * ----------------------------------------------------------------------------
- * Menampilkan antarmuka ekspor data CSV yang 100% DISESUAIKAN KHUSUS per halaman:
- * - indoor.html             -> Khusus Sensor Workstation SHT31 (PostgreSQL bems_db)
- * - outdoor.html            -> Khusus Stasiun Cuaca RS485 NNZN (PostgreSQL bems_db)
- * - energy.html             -> Khusus Submetering Beban Listrik Gedung (MySQL iotlabun_sbms)
- * - occupancy.html          -> Khusus Okupansi & Headcount Radar mmWave (PostgreSQL bems_db)
- * - ac-control.html         -> Khusus Submetering & Telemetri AC Inverter (MySQL)
- * - lighting-control.html   -> Khusus Submetering Lampu & Penerangan Ruangan (MySQL)
- * - thermal-evaluation.html -> Khusus Evaluasi Kenyamanan Termal ISO 7730 (PostgreSQL)
- * - comfort-feedback.html   -> Khusus Survei Respon Kenyamanan Termal Penghuni
- * - prediction.html         -> Khusus Prediksi AI Beban Energi & Suhu Ruangan
- * - moga.html & mopso.html  -> Khusus Solusi Pareto Optimal Algoritma Optimasi
- * - experiment-mode.html    -> Khusus Log Pengujian & Skenario Eksperimen
- * - historical.html & index -> Dataset Historis & Terintegrasi Lengkap BEMS
+ * Displays a CSV data export interface customized per page:
+ * - indoor.html             -> SHT31 Workstation Sensors (PostgreSQL bems_db)
+ * - outdoor.html            -> RS485 NNZN Weather Station (PostgreSQL bems_db)
+ * - energy.html             -> Building Electrical Load Submetering (MySQL iotlabun_sbms)
+ * - occupancy.html          -> mmWave Radar Occupancy & Headcount (PostgreSQL bems_db)
+ * - ac-control.html         -> AC Inverter Submetering & Telemetry (MySQL)
+ * - lighting-control.html   -> Lighting Submetering & Room Illuminance (MySQL)
+ * - thermal-evaluation.html -> ISO 7730 Thermal Comfort Evaluation (PostgreSQL)
+ * - comfort-feedback.html   -> Occupant Thermal Comfort Response Survey
+ * - prediction.html         -> AI Energy Load & Room Temperature Forecast
+ * - moga.html & mopso.html  -> Optimization Algorithm Pareto Optimal Solutions
+ * - experiment-mode.html    -> Test Logs & Experiment Scenarios
+ * - historical.html & index -> Complete Integrated BEMS Historical Dataset
  * 
- * Fitur Excel Compatible:
- * - Instruksi sep=; (atau sep=,) otomatis
- * - CRLF (\r\n) per baris data
- * - UTF-8 BOM (\ufeff) untuk presisi derajat °C dan format angka
+ * Excel Compatible Features:
+ * - Automatic sep=; (or sep=,) directive
+ * - CRLF (\r\n) per data row
+ * - UTF-8 BOM (\ufeff) for °C degree symbol and numeric format precision
  */
 
 (function () {
@@ -29,12 +29,12 @@
   const ENERGY_API_KEY = (window.APP_CONFIG && window.APP_CONFIG.ENERGY && window.APP_CONFIG.ENERGY.API_KEY)
     || "iotlab_smartroom_2024";
 
-  // Helper format tanggal YYYY-MM-DD
+  // Date format helper YYYY-MM-DD
   function toDateInput(d) {
     return d.toISOString().split("T")[0];
   }
 
-  // Trigger download file dari Blob atau Link
+  // Trigger file download from Blob or Link
   function triggerDownload(url, filename) {
     const a = document.createElement("a");
     a.href = url;
@@ -44,12 +44,12 @@
     document.body.removeChild(a);
   }
 
-  // Unduh CSV dari MySQL Energy langsung dari browser
+  // Download CSV from MySQL Energy directly in browser
   async function downloadEnergyFromMySql(channelId, fromDate, toDate, limit = 50000, delimiter = ";") {
     const channelNames = {
       1: "AC_HVAC",
-      2: "StopKontak_Outlets",
-      3: "Lampu_Lighting",
+      2: "Power_Outlets",
+      3: "Lighting",
       all: "All_Submeters"
     };
 
@@ -58,10 +58,10 @@
     const channelsToFetch = channelId === "all" ? [1, 2, 3] : [parseInt(channelId, 10)];
 
     const headers = [
-      "Timestamp", "Waktu_Detik", "Channel_ID", "Channel_Name", "Tegangan_V", "Arus_A",
-      "Frekuensi_Hz", "Active_Power_kW", "Reactive_Power_VAR",
+      "Timestamp", "Time_Seconds", "Channel_ID", "Channel_Name", "Voltage_V", "Current_A",
+      "Frequency_Hz", "Active_Power_kW", "Reactive_Power_VAR",
       "Apparent_Power_VA", "Power_Factor", "Energy_kWh",
-      "Estimasi_Biaya_IDR", "Emisi_CO2_kg", "Database_Source"
+      "Estimated_Cost_IDR", "CO2_Emission_kg", "Database_Source"
     ];
 
     const csvRows = [];
@@ -105,7 +105,7 @@
     }
 
     if (csvRows.length <= 1) {
-      throw new Error(`Tidak ada data energi MySQL pada rentang ${fromDate} s/d ${toDate}`);
+      throw new Error(`No MySQL energy data found for range ${fromDate} to ${toDate}`);
     }
 
     const blob = new Blob(["\ufeff" + csvRows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
@@ -114,7 +114,7 @@
     setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
   }
 
-  // Unduh CSV dari Endpoint Server (PostgreSQL bems_db)
+  // Download CSV from Server Endpoint (PostgreSQL bems_db)
   async function downloadFromServerApi(apiPath, queryParams, fallbackFilename) {
     const searchParams = new URLSearchParams(queryParams);
     const downloadUrl = `${apiPath}?${searchParams.toString()}`;
@@ -128,224 +128,224 @@
     document.body.removeChild(link);
   }
 
-  // ── Konfigurasi Spesifikasi Export Khusus Per Halaman ─────────────────────────
+  // ── Page-Specific Export Configuration ───────────────────────────────────────
   const PAGE_CONFIGS = {
     "indoor": {
-      title: "Export Data Indoor Environmental Quality (IEQ)",
-      subtitle: "Sensor Workstation SHT31 (6 Node) — PostgreSQL bems_db",
+      title: "Export Indoor Environmental Quality (IEQ) Data",
+      subtitle: "SHT31 Workstation Sensors (6 Nodes) — PostgreSQL bems_db",
       badge: "PostgreSQL bems_db",
       badgeClass: "bg-teal-100 text-teal-800",
-      description: "Dataset kualitas lingkungan dalam ruang dari 6 meja kerja living lab (SHT-1 s/d SHT-6).",
-      parameters: "Suhu Udara (°C), Kelembapan Relatif (RH %), Titik Embun / Dew Point (°C), Heat Index (°C)",
+      description: "Indoor environmental quality dataset from 6 living lab workbenches (SHT-1 to SHT-6).",
+      parameters: "Air Temperature (°C), Relative Humidity (RH %), Dew Point (°C), Heat Index (°C)",
       targetTable: "bems_telemetry.sht31_readings",
       defaultCategory: "sensors_sht31",
       options: null
     },
     "outdoor": {
-      title: "Export Data Stasiun Cuaca Outdoor (RS485)",
-      subtitle: "Stasiun Cuaca NNZN & Sensor Lingkungan — PostgreSQL bems_db",
+      title: "Export Outdoor Weather Station Data (RS485)",
+      subtitle: "NNZN Weather Station & Environmental Sensors — PostgreSQL bems_db",
       badge: "PostgreSQL bems_db",
       badgeClass: "bg-teal-100 text-teal-800",
-      description: "Dataset kondisi mikroklimat luar ruangan dari stasiun cuaca terintegrasi RS485 Modbus.",
-      parameters: "Suhu Luar (°C), RH Luar (%), Radiasi Matahari (W/m²), Iluminansi (Lux), CO₂ Outdoor (ppm), Kecepatan Angin (m/s)",
+      description: "Outdoor microclimate dataset from the integrated RS485 Modbus weather station.",
+      parameters: "Outdoor Temp (°C), Outdoor RH (%), Solar Radiation (W/m²), Illuminance (Lux), Outdoor CO₂ (ppm), Wind Speed (m/s)",
       targetTable: "bems_telemetry.nnzn_weather",
       defaultCategory: "sensors_weather",
       options: null
     },
     "energy": {
-      title: "Export Data Monitoring Energi Listrik (Submetering)",
-      subtitle: "Submetering Beban Daya Gedung — Database MySQL (api_energy.php)",
+      title: "Export Electrical Energy Monitoring Data (Submetering)",
+      subtitle: "Building Power Load Submetering — MySQL Database (api_energy.php)",
       badge: "MySQL Energy",
       badgeClass: "bg-slate-100 text-slate-800",
-      description: "Dataset submetering energi listrik lengkap: AC Inverter (Ch-1), Stop Kontak (Ch-2), Lampu (Ch-3), dan Total Demand Beban Daya Gedung.",
-      parameters: "Timestamp, Channel_ID, Channel_Name, Tegangan (V), Arus (A), Frekuensi (Hz), Daya Aktif (kW), Reactive/Apparent Power, Power Factor, kWh, Biaya (Rp), Emisi CO₂",
+      description: "Complete electrical energy submetering dataset: Inverter AC (Ch-1), Power Outlets (Ch-2), Lighting (Ch-3), and Total Building Power Demand.",
+      parameters: "Timestamp, Channel_ID, Channel_Name, Voltage (V), Current (A), Frequency (Hz), Active Power (kW), Reactive/Apparent Power, Power Factor, kWh, Cost (IDR), CO₂ Emission",
       targetTable: "MySQL iotlabun_sbms.data_energy",
       defaultCategory: "energy_all",
       options: null
     },
     "occupancy": {
-      title: "Export Data Okupansi & Headcount Living Lab",
-      subtitle: "Sensor Radar mmWave 24GHz & Deteksi Okupansi — PostgreSQL bems_db",
+      title: "Export Living Lab Occupancy & Headcount Data",
+      subtitle: "24GHz mmWave Radar Sensor & Occupancy Detection — PostgreSQL bems_db",
       badge: "PostgreSQL bems_db",
       badgeClass: "bg-teal-100 text-teal-800",
-      description: "Dataset deteksi keberadaan manusia dan jumlah orang di dalam ruang living lab.",
-      parameters: "Timestamp, Room_ID, Headcount (Jumlah Orang), Motion Detected (Pergerakan), Tingkat Kepercayaan / Confidence, Metode Deteksi",
+      description: "Human presence detection and headcount dataset inside the living lab.",
+      parameters: "Timestamp, Room_ID, Headcount, Motion Detected, Confidence Level, Detection Method",
       targetTable: "bems_telemetry.occupancy",
       defaultCategory: "sensors_occupancy",
       options: null
     },
     "ac-control": {
-      title: "Export Riwayat Operasional & Energi AC Split",
-      subtitle: "Monitoring Energi Unit AC Inverter (Ch-1) — Database MySQL",
+      title: "Export AC Split Operation & Energy History",
+      subtitle: "Inverter AC Energy Monitoring (Ch-1) — MySQL Database",
       badge: "MySQL Energy",
       badgeClass: "bg-slate-100 text-slate-800",
-      description: "Riwayat telemetri kelistrikan dan beban daya unit pendingin udara (AC Split Inverter).",
-      parameters: "Timestamp, Tegangan (V), Arus (A), Frekuensi (Hz), Daya Aktif (kW), Reactive/Apparent Power, Konsumsi (kWh), Biaya & CO₂",
+      description: "Electrical telemetry and power load history for the air conditioning unit (AC Split Inverter).",
+      parameters: "Timestamp, Voltage (V), Current (A), Frequency (Hz), Active Power (kW), Reactive/Apparent Power, Consumption (kWh), Cost & CO₂",
       targetTable: "MySQL iotlabun_sbms (Ch-1 AC)",
       defaultCategory: "energy_ac",
       options: null
     },
     "lighting-control": {
-      title: "Export Telemetri & Parameter Iluminansi Pencahayaan",
-      subtitle: "Pilihan Dataset: 5 Parameter Lux (PostgreSQL) atau Submetering Daya (MySQL)",
+      title: "Export Lighting Telemetry & Illuminance Parameters",
+      subtitle: "Dataset Options: 5 Lux Parameters (PostgreSQL) or Power Submetering (MySQL)",
       badge: "Lighting Dataset",
       badgeClass: "bg-slate-100 text-slate-800",
-      description: "Dataset komprehensif sistem pencahayaan living lab: 5 parameter evaluasi iluminansi visual (Eavg, U0, Emin, IC, VDI) dari PostgreSQL atau telemetri kelistrikan submeter Ch-3 dari MySQL.",
-      parameters: "Eavg (Lux), Uniformity (U0), Emin (Lux), Compliance IC (%), Discomfort VDI, Tegangan, Arus, Daya (W), Energi (kWh)",
+      description: "Comprehensive living lab lighting dataset: 5 visual illuminance evaluation parameters (Eavg, U0, Emin, IC, VDI) from PostgreSQL or Ch-3 submeter electrical telemetry from MySQL.",
+      parameters: "Eavg (Lux), Uniformity (U0), Emin (Lux), Compliance IC (%), Discomfort VDI, Voltage, Current, Power (W), Energy (kWh)",
       targetTable: "bems_telemetry.lighting_metrics & MySQL iotlabun_sbms (Ch-3)",
       defaultCategory: "lighting_metrics",
       options: [
         {
           value: "lighting_metrics",
-          title: "5 Parameter Iluminansi Pencahayaan (PostgreSQL bems_db)",
-          desc: "Tabel bems_telemetry.lighting_metrics: Eavg, U0, Emin, IC (%), VDI, Lux WB1-WB4, Target 450 Lux, Status SNI 03-6197.",
+          title: "5 Lighting Illuminance Parameters (PostgreSQL bems_db)",
+          desc: "Table bems_telemetry.lighting_metrics: Eavg, U0, Emin, IC (%), VDI, Lux WB1-WB4, Target 450 Lux, SNI 03-6197 Status.",
           badge: "PostgreSQL bems_db"
         },
         {
           value: "energy_lighting",
-          title: "Submetering Energi Beban Lampu Ch-3 (MySQL iotlabun_sbms)",
-          desc: "Telemetri PZEM-004T: Daya Aktif (W/kW), Arus (A), Tegangan (V), Energi Kumulatif (kWh), Biaya & Emisi CO₂.",
+          title: "Lighting Load Energy Submetering Ch-3 (MySQL iotlabun_sbms)",
+          desc: "PZEM-004T telemetry: Active Power (W/kW), Current (A), Voltage (V), Cumulative Energy (kWh), Cost & CO₂ Emission.",
           badge: "MySQL Energy"
         }
       ]
     },
     "thermal-evaluation": {
-      title: "Export Data Evaluasi Kenyamanan Termal (ISO 7730)",
-      subtitle: "Korelasi IEQ & Evaluasi Termal — PostgreSQL bems_db",
+      title: "Export Thermal Comfort Evaluation Data (ISO 7730)",
+      subtitle: "IEQ Correlation & Thermal Evaluation — PostgreSQL bems_db",
       badge: "PostgreSQL bems_db",
       badgeClass: "bg-teal-100 text-teal-800",
-      description: "Dataset evaluasi kenyamanan termal model Fanger (PMV / PPD), Mean Radiant Temperature (MRT), dan parameter mikroklimat ruang living lab.",
-      parameters: "Timestamp, Suhu Udara (°C), Suhu Radiasi Rata-rata / MRT (°C), Operative Temp (°C), PMV Index, PPD (%), Kategori Kepatuhan ISO 7730",
+      description: "Fanger thermal comfort model evaluation dataset (PMV / PPD), Mean Radiant Temperature (MRT), and living lab microclimate parameters.",
+      parameters: "Timestamp, Air Temperature (°C), Mean Radiant Temp / MRT (°C), Operative Temp (°C), PMV Index, PPD (%), ISO 7730 Compliance Category",
       targetTable: "bems_telemetry.sht31_readings & bems_telemetry.nnzn_weather",
       defaultCategory: "sensors_sht31",
       options: null
     },
     "comfort-feedback": {
-      title: "Export Data Survei Kepuasan Termal Penghuni",
-      subtitle: "Survei Kenyamanan Lingkungan — Database BEMS",
-      badge: "Survei Penghuni",
+      title: "Export Occupant Thermal Satisfaction Survey Data",
+      subtitle: "Environmental Comfort Survey — BEMS Database",
+      badge: "Occupant Survey",
       badgeClass: "bg-teal-100 text-teal-800",
-      description: "Dataset hasil kuesioner dan voting respon kepuasan termal penghuni (Thermal Sensation Vote / TSV & ASHRAE 55).",
-      parameters: "Timestamp, Zona Meja Kerja, Skor TSV (-3 s/d +3), Preferensi Suhu, Penerangan, Kecepatan Udara, Status AC",
+      description: "Questionnaire and occupant thermal satisfaction voting dataset (Thermal Sensation Vote / TSV & ASHRAE 55).",
+      parameters: "Timestamp, Workbench Zone, TSV Score (-3 to +3), Temperature Preference, Lighting, Air Velocity, AC Status",
       targetTable: "bems_feedback.thermal_survey",
       defaultCategory: "comfort_feedback",
       options: null
     },
     "prediction": {
-      title: "Export Data Prediksi IEQ & Beban Energi",
-      subtitle: "Hasil Model AI Forecasting (LSTM, XGBoost, Random Forest)",
+      title: "Export IEQ & Energy Load Prediction Data",
+      subtitle: "AI Forecasting Model Outputs (LSTM, XGBoost, Random Forest)",
       badge: "AI Prediction Engine",
       badgeClass: "bg-slate-100 text-slate-800",
-      description: "Dataset riwayat prediksi beban energi gedung dan temperatur ruangan masa depan (forecast horizon 1h - 24h).",
+      description: "Historical building energy load and indoor temperature forecast dataset (forecast horizon 1h - 24h).",
       parameters: "Timestamp, Forecast_Horizon_Hours, Actual_Load_kW, Predicted_Load_kW, Actual_Indoor_Temp_C, Predicted_Indoor_Temp_C, Model_Name, MAE, RMSE",
       targetTable: "bems_analytics.predictions",
       defaultCategory: "prediction",
       options: null
     },
     "moga": {
-      title: "Export Hasil Optimasi MOGA (Multi-Objective GA)",
-      subtitle: "Pareto Optimal Front — Efisiensi Energi vs Kenyamanan Termal",
+      title: "Export MOGA Optimization Results (Multi-Objective GA)",
+      subtitle: "Pareto Optimal Front — Energy Efficiency vs Thermal Comfort",
       badge: "MOGA Optimization",
       badgeClass: "bg-teal-100 text-teal-800",
-      description: "Dataset solusi optimal Pareto: trade-off konsumsi energi listrik vs PMV/PPD kenyamanan termal penghuni.",
-      parameters: "Generasi, Individu, Setpoint_AC_C, Dimming_Lux, Total_Power_kW, PMV, PPD_Pct, Status_Pareto",
+      description: "Pareto optimal solutions dataset: electrical energy consumption vs occupant thermal comfort (PMV/PPD) trade-off.",
+      parameters: "Generation, Individual, Setpoint_AC_C, Dimming_Lux, Total_Power_kW, PMV, PPD_Pct, Pareto_Status",
       targetTable: "bems_optimization.moga_results",
       defaultCategory: "moga",
       options: null
     },
     "mopso": {
-      title: "Export Hasil Optimasi MOPSO (Multi-Objective PSO)",
-      subtitle: "Swarm Pareto Front — Konsumsi Daya vs Ketidaknyamanan",
+      title: "Export MOPSO Optimization Results (Multi-Objective PSO)",
+      subtitle: "Swarm Pareto Front — Power Consumption vs Discomfort",
       badge: "MOPSO Optimization",
       badgeClass: "bg-teal-100 text-teal-800",
-      description: "Dataset konvergensi partikel optimasi kawanan untuk setpoint optimal AC dan pencahayaan.",
-      parameters: "Iterasi, Partikel_ID, Posisi_AC_C, Posisi_Lux, Fitness_Energi, Fitness_Kenyamanan, GBest",
+      description: "Particle swarm optimization convergence dataset for optimal AC and lighting setpoints.",
+      parameters: "Iteration, Particle_ID, Position_AC_C, Position_Lux, Fitness_Energy, Fitness_Comfort, GBest",
       targetTable: "bems_optimization.mopso_results",
       defaultCategory: "mopso",
       options: null
     },
     "experiment": {
-      title: "Export Dataset Skenario Eksperimen",
-      subtitle: "Pengujian Protokol Living Lab — Sensor & Energi",
+      title: "Export Experiment Scenario Dataset",
+      subtitle: "Living Lab Protocol Testing — Sensors & Energy",
       badge: "Experiment Mode",
       badgeClass: "bg-slate-100 text-slate-800",
-      description: "Dataset pengukuran khusus selama sesi uji eksperimental dan skenario kendali otomatis.",
-      parameters: "Timestamp, Skenario_ID, Baseline_kW, Test_kW, Penghematan_Pct, Suhu_Rata_Rata_C",
+      description: "Specialized measurement dataset during experimental test sessions and automated control scenarios.",
+      parameters: "Timestamp, Scenario_ID, Baseline_kW, Test_kW, Savings_Pct, Avg_Temp_C",
       targetTable: "bems_analytics.experiment_logs",
       defaultCategory: "experiment",
       options: null
     },
     "historical": {
-      title: "Export Dataset Historis BEMS Living Lab (CSV)",
-      subtitle: "Sensor Telemetri (PostgreSQL) & Monitoring Energi (MySQL)",
+      title: "Export BEMS Living Lab Historical Dataset (CSV)",
+      subtitle: "Sensor Telemetry (PostgreSQL) & Energy Monitoring (MySQL)",
       badge: "Universal Export",
       badgeClass: "bg-slate-100 text-slate-800",
-      description: "Pilih dataset historis yang ingin diekspor ke file CSV:",
+      description: "Select the historical dataset to export to CSV:",
       defaultCategory: "integrated_all",
       options: [
         {
           value: "integrated_all",
-          title: "Dataset Terintegrasi Lengkap (Korelasi Sensor + Energi)",
-          desc: "Suhu indoor & outdoor, radiasi surya, okupansi terhubung dengan profil beban daya listrik.",
-          badge: "Rekomendasi"
+          title: "Complete Integrated Dataset (Sensor + Energy Correlation)",
+          desc: "Indoor & outdoor temperature, solar radiation, and occupancy linked with electrical load profiles.",
+          badge: "Recommended"
         },
         {
           value: "sensors_sht31",
-          title: "Sensor Workstation SHT31 (6 Node)",
-          desc: "Suhu udara (°C), RH (%), titik embun, heat index dari 6 meja living lab.",
+          title: "SHT31 Workstation Sensors (6 Nodes)",
+          desc: "Air temperature (°C), RH (%), dew point, and heat index from 6 living lab desks.",
           badge: "PostgreSQL"
         },
         {
           value: "sensors_weather",
-          title: "Stasiun Cuaca & RS485 Outdoor (NNZN)",
-          desc: "Suhu luar, RH luar, radiasi matahari (W/m²), lux, CO₂ outdoor, kecepatan angin.",
+          title: "Outdoor Weather Station RS485 (NNZN)",
+          desc: "Outdoor temp, outdoor RH, solar radiation (W/m²), lux, outdoor CO₂, wind speed.",
           badge: "PostgreSQL"
         },
         {
           value: "energy_all",
-          title: "Monitoring Energi Submetering (Semua Kanal)",
-          desc: "AC Inverter (Ch-1), Stop Kontak (Ch-2), Lampu (Ch-3) & Total Demand.",
+          title: "Energy Monitoring Submetering (All Channels)",
+          desc: "Inverter AC (Ch-1), Power Outlets (Ch-2), Lighting (Ch-3) & Total Demand.",
           badge: "MySQL Energy"
         }
       ]
     },
     "index": {
-      title: "Export Dataset BEMS Living Lab (CSV)",
-      subtitle: "Sensor Telemetri (PostgreSQL) & Monitoring Energi (MySQL)",
+      title: "Export BEMS Living Lab Dataset (CSV)",
+      subtitle: "Sensor Telemetry (PostgreSQL) & Energy Monitoring (MySQL)",
       badge: "Universal Export",
       badgeClass: "bg-slate-100 text-slate-800",
-      description: "Pilih dataset yang ingin diekspor dari sistem BEMS Living Lab:",
+      description: "Select the dataset to export from the BEMS Living Lab system:",
       defaultCategory: "integrated_all",
       options: [
         {
           value: "integrated_all",
-          title: "Dataset Terintegrasi Lengkap (Korelasi Sensor + Energi)",
-          desc: "Suhu indoor & outdoor, radiasi surya, okupansi terhubung dengan profil beban daya listrik.",
-          badge: "Rekomendasi"
+          title: "Complete Integrated Dataset (Sensor + Energy Correlation)",
+          desc: "Indoor & outdoor temperature, solar radiation, and occupancy linked with electrical load profiles.",
+          badge: "Recommended"
         },
         {
           value: "sensors_sht31",
-          title: "Sensor Workstation SHT31 (6 Node)",
-          desc: "Suhu udara (°C), RH (%), titik embun, heat index dari 6 meja living lab.",
+          title: "SHT31 Workstation Sensors (6 Nodes)",
+          desc: "Air temperature (°C), RH (%), dew point, and heat index from 6 living lab desks.",
           badge: "PostgreSQL"
         },
         {
           value: "sensors_weather",
-          title: "Stasiun Cuaca & RS485 Outdoor (NNZN)",
-          desc: "Suhu luar, RH luar, radiasi matahari (W/m²), lux, CO₂ outdoor, kecepatan angin.",
+          title: "Outdoor Weather Station RS485 (NNZN)",
+          desc: "Outdoor temp, outdoor RH, solar radiation (W/m²), lux, outdoor CO₂, wind speed.",
           badge: "PostgreSQL"
         },
         {
           value: "energy_all",
-          title: "Monitoring Energi Submetering (Semua Kanal)",
-          desc: "AC Inverter (Ch-1), Stop Kontak (Ch-2), Lampu (Ch-3) & Total Demand.",
+          title: "Energy Monitoring Submetering (All Channels)",
+          desc: "Inverter AC (Ch-1), Power Outlets (Ch-2), Lighting (Ch-3) & Total Demand.",
           badge: "MySQL Energy"
         }
       ]
     }
   };
 
-  // Deteksi kunci halaman dari URL
+  // Detect current page key from URL
   function detectCurrentPageKey() {
     const path = window.location.pathname.toLowerCase();
     const order = [
@@ -370,7 +370,7 @@
     return "index";
   }
 
-  // ── Render Modal UI Sesuai Kebutuhan Halaman ──────────────────────────────────
+  // ── Render Modal UI Per Page ─────────────────────────────────────────────────
   function buildModalHtml(cfg, initialCategory) {
     const todayStr = toDateInput(new Date());
     const d7 = new Date();
@@ -379,10 +379,10 @@
 
     const activeCat = initialCategory || cfg.defaultCategory;
 
-    // Bagian 1: Opsi Dataset atau Detail Dataset Khusus Halaman
+    // Section 1: Dataset Options or Page-Specific Dataset Details
     let datasetSectionHtml = "";
     if (cfg.options && cfg.options.length > 0) {
-      // Halaman universal dengan pilihan dataset (historical / index)
+      // Universal page with selectable datasets (historical / index)
       const optionsHtml = cfg.options.map(opt => `
         <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:border-teal-500 bg-slate-50/50 cursor-pointer transition-all has-checked:border-teal-600 has-checked:bg-teal-50/40">
           <input type="radio" name="export-category" value="${opt.value}" ${opt.value === activeCat ? "checked" : ""} class="mt-0.5 text-teal-700 focus:ring-teal-500">
@@ -398,18 +398,18 @@
 
       datasetSectionHtml = `
         <div>
-          <label class="block font-bold text-slate-800 mb-1.5 uppercase tracking-wider text-[11px]">1. Pilih Dataset yang Ingin Diexport</label>
+          <label class="block font-bold text-slate-800 mb-1.5 uppercase tracking-wider text-[11px]">1. Select Dataset to Export</label>
           <div class="space-y-2">
             ${optionsHtml}
           </div>
         </div>
       `;
     } else {
-      // Halaman khusus 1 dataset fokus (indoor, outdoor, energy, occupancy, ac, dll)
+      // Single-dataset focused page (indoor, outdoor, energy, occupancy, ac, etc.)
       datasetSectionHtml = `
         <input type="hidden" name="export-category" value="${cfg.defaultCategory}">
         <div>
-          <label class="block font-bold text-slate-800 mb-1.5 uppercase tracking-wider text-[11px]">1. Informasi Dataset Halaman</label>
+          <label class="block font-bold text-slate-800 mb-1.5 uppercase tracking-wider text-[11px]">1. Page Dataset Information</label>
           <div class="p-3.5 rounded-xl border border-teal-200/90 bg-teal-50/50 space-y-2">
             <div class="flex items-center justify-between">
               <span class="font-bold text-slate-800 text-xs flex items-center gap-1.5">
@@ -420,12 +420,12 @@
             </div>
             ${cfg.parameters ? `
               <div class="text-[11px] text-slate-600">
-                <span class="font-semibold text-slate-700">Parameter:</span> ${cfg.parameters}
+                <span class="font-semibold text-slate-700">Parameters:</span> ${cfg.parameters}
               </div>
             ` : ""}
             ${cfg.targetTable ? `
               <div class="text-[10px] text-teal-800 font-mono bg-teal-100/60 px-2 py-1 rounded-md inline-block">
-                Sumber Tabel: ${cfg.targetTable}
+                Source Table: ${cfg.targetTable}
               </div>
             ` : ""}
           </div>
@@ -446,7 +446,7 @@
               <p class="text-xs text-teal-200/80">${cfg.subtitle}</p>
             </div>
           </div>
-          <button id="bems-export-close" class="text-teal-200 hover:text-white p-1 rounded-lg hover:bg-teal-700/50 transition-colors" title="Tutup">
+          <button id="bems-export-close" class="text-teal-200 hover:text-white p-1 rounded-lg hover:bg-teal-700/50 transition-colors" title="Close">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>
@@ -455,38 +455,38 @@
         <div class="p-6 space-y-4 text-xs text-slate-600">
           ${datasetSectionHtml}
 
-          <!-- 2. Rentang Tanggal & Preset -->
+          <!-- 2. Date Range & Presets -->
           <div>
             <div class="flex items-center justify-between mb-1.5">
-              <label class="font-bold text-slate-800 uppercase tracking-wider text-[11px]">2. Rentang Tanggal Data</label>
+              <label class="font-bold text-slate-800 uppercase tracking-wider text-[11px]">2. Data Date Range</label>
               <div class="flex items-center gap-1 font-mono text-[10px]">
-                <button type="button" class="preset-btn px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold" data-days="0">Hari Ini</button>
-                <button type="button" class="preset-btn px-2 py-0.5 rounded bg-teal-100 text-teal-800 font-bold" data-days="7">7 Hari</button>
-                <button type="button" class="preset-btn px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold" data-days="30">30 Hari</button>
+                <button type="button" class="preset-btn px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold" data-days="0">Today</button>
+                <button type="button" class="preset-btn px-2 py-0.5 rounded bg-teal-100 text-teal-800 font-bold" data-days="7">7 Days</button>
+                <button type="button" class="preset-btn px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold" data-days="30">30 Days</button>
               </div>
             </div>
 
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label for="export-modal-from" class="block text-[11px] text-slate-500 mb-0.5">Dari Tanggal:</label>
+                <label for="export-modal-from" class="block text-[11px] text-slate-500 mb-0.5">From Date:</label>
                 <input type="date" id="export-modal-from" value="${d7Str}" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 font-mono text-xs focus:ring-1 focus:ring-teal-500 focus:border-teal-500">
               </div>
               <div>
-                <label for="export-modal-to" class="block text-[11px] text-slate-500 mb-0.5">Sampai Tanggal:</label>
+                <label for="export-modal-to" class="block text-[11px] text-slate-500 mb-0.5">To Date:</label>
                 <input type="date" id="export-modal-to" value="${todayStr}" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 font-mono text-xs focus:ring-1 focus:ring-teal-500 focus:border-teal-500">
               </div>
             </div>
           </div>
 
-          <!-- 3. Format Pemisah Kolom (Excel Compatible) -->
+          <!-- 3. Column Delimiter Format (Excel Compatible) -->
           <div>
-            <label class="block font-bold text-slate-800 mb-1.5 uppercase tracking-wider text-[11px]">3. Format Pemisah Kolom (Excel Compatible)</label>
+            <label class="block font-bold text-slate-800 mb-1.5 uppercase tracking-wider text-[11px]">3. Column Delimiter Format (Excel Compatible)</label>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               <label class="flex items-center gap-2 p-2.5 rounded-xl border border-teal-500 bg-teal-50/50 cursor-pointer font-semibold text-slate-800 transition-all has-checked:border-teal-600 has-checked:bg-teal-100/50">
                 <input type="radio" name="export-delim" value=";" checked class="text-teal-700 focus:ring-teal-500">
                 <div>
-                  <span class="block font-bold text-slate-800 text-[11px]">Semicolon (;) — Rekomendasi Excel</span>
-                  <span class="text-[10px] text-slate-500 font-normal">Otomatis terpisah kolom A, B, C, D di Excel Windows</span>
+                  <span class="block font-bold text-slate-800 text-[11px]">Semicolon (;) — Excel Recommended</span>
+                  <span class="text-[10px] text-slate-500 font-normal">Automatically separates into columns A, B, C, D in Windows Excel</span>
                 </div>
               </label>
 
@@ -494,21 +494,21 @@
                 <input type="radio" name="export-delim" value="," class="text-teal-700 focus:ring-teal-500">
                 <div>
                   <span class="block font-bold text-slate-800 text-[11px]">Comma (,) + sep=,</span>
-                  <span class="text-[10px] text-slate-500 font-normal">Untuk Google Sheets, Python &amp; Data Science</span>
+                  <span class="text-[10px] text-slate-500 font-normal">For Google Sheets, Python &amp; Data Science</span>
                 </div>
               </label>
             </div>
           </div>
 
-          <!-- Status Pesan / Feedback -->
+          <!-- Status Message / Feedback -->
           <div id="export-status-box" class="hidden p-3 rounded-xl text-xs font-mono"></div>
         </div>
 
         <!-- Modal Footer -->
         <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
-          <span class="text-[11px] text-slate-400 font-mono">CRLF (\r\n) &middot; UTF-8 BOM Presisi</span>
+          <span class="text-[11px] text-slate-400 font-mono">CRLF (\r\n) &middot; UTF-8 BOM</span>
           <div class="flex items-center gap-2">
-            <button id="bems-export-cancel" type="button" class="px-3.5 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-colors cursor-pointer">Batal</button>
+            <button id="bems-export-cancel" type="button" class="px-3.5 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-colors cursor-pointer">Cancel</button>
             <button id="bems-export-submit" type="button" class="px-4 py-1.5 rounded-xl bg-teal-800 hover:bg-teal-900 text-white text-xs font-bold shadow-sm transition-all flex items-center gap-2 cursor-pointer">
               <svg class="w-4 h-4 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
               <span>Download CSV</span>
@@ -519,7 +519,7 @@
     `;
   }
 
-  // Siapkan dan bind elemen modal
+  // Prepare and bind modal elements
   function renderModal(pageKey, initialCategory) {
     let modal = document.getElementById("bems-export-modal");
     if (!modal) {
@@ -588,10 +588,10 @@
       const statusBox = modal.querySelector("#export-status-box");
 
       btn.disabled = true;
-      btn.innerHTML = `<svg class="w-4 h-4 animate-spin text-teal-300" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg> Menyiapkan CSV...`;
+      btn.innerHTML = `<svg class="w-4 h-4 animate-spin text-teal-300" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg> Preparing CSV...`;
 
       statusBox.className = "p-3 rounded-xl text-xs font-mono bg-teal-50 text-teal-800 border border-teal-200 block";
-      statusBox.textContent = "Mengambil data dari database...";
+      statusBox.textContent = "Fetching data from database...";
 
       try {
         if (selected === "sensors_sht31") {
@@ -621,7 +621,7 @@
             delimiter: delimiter
           }, `bems_occupancy_${fromDate}_to_${toDate}.csv`);
         } else if (selected === "energy_all" || selected === "energy") {
-          statusBox.textContent = "Mengambil data energi semua kanal dari MySQL...";
+          statusBox.textContent = "Fetching energy data for all channels from MySQL...";
           try {
             await downloadEnergyFromMySql("all", fromDate, toDate, 50000, delimiter);
           } catch (e) {
@@ -634,7 +634,7 @@
             }, `bems_energy_mysql_all_${fromDate}_to_${toDate}.csv`);
           }
         } else if (selected === "energy_ac") {
-          statusBox.textContent = "Mengambil data submeter AC (Ch-1) dari MySQL...";
+          statusBox.textContent = "Fetching AC submeter data (Ch-1) from MySQL...";
           try {
             await downloadEnergyFromMySql("1", fromDate, toDate, 50000, delimiter);
           } catch (e) {
@@ -647,7 +647,7 @@
             }, `bems_energy_mysql_ac_${fromDate}_to_${toDate}.csv`);
           }
         } else if (selected === "energy_outlets") {
-          statusBox.textContent = "Mengambil data submeter Stop Kontak (Ch-2) dari MySQL...";
+          statusBox.textContent = "Fetching Power Outlets submeter data (Ch-2) from MySQL...";
           try {
             await downloadEnergyFromMySql("2", fromDate, toDate, 50000, delimiter);
           } catch (e) {
@@ -668,7 +668,7 @@
             delimiter: delimiter
           }, `bems_lighting_metrics_${fromDate}_to_${toDate}.csv`);
         } else if (selected === "energy_lighting") {
-          statusBox.textContent = "Mengambil data submeter Lampu (Ch-3) dari MySQL...";
+          statusBox.textContent = "Fetching Lighting submeter data (Ch-3) from MySQL...";
           try {
             await downloadEnergyFromMySql("3", fromDate, toDate, 50000, delimiter);
           } catch (e) {
@@ -681,7 +681,7 @@
             }, `bems_energy_mysql_lighting_${fromDate}_to_${toDate}.csv`);
           }
         } else if (selected === "integrated_all") {
-          statusBox.textContent = "Menggabungkan dataset: Sensor (PostgreSQL) + Energi (MySQL)...";
+          statusBox.textContent = "Combining dataset: Sensors (PostgreSQL) + Energy (MySQL)...";
           await downloadFromServerApi("/api/export/integrated.csv", {
             from: fromDate,
             to: toDate,
@@ -689,20 +689,20 @@
             delimiter: delimiter
           }, `bems_integrated_all_${fromDate}_to_${toDate}.csv`);
         } else if (selected === "comfort_feedback") {
-          statusBox.textContent = "Menyiapkan dataset survei kenyamanan termal...";
-          const headers = ["Timestamp", "Zona_Meja", "Thermal_Sensation_Vote_TSV", "Kategori_Sensasi", "Preferensi_Suhu", "Preferensi_Pencahayaan", "Kepatuhan_ASHRAE55"];
+          statusBox.textContent = "Preparing thermal comfort survey dataset...";
+          const headers = ["Timestamp", "Workbench_Zone", "Thermal_Sensation_Vote_TSV", "Sensation_Category", "Temperature_Preference", "Lighting_Preference", "ASHRAE55_Compliance"];
           const sampleRows = [
-            [`="${todayStr} 09:15:00"`, "Zone A - Inner (WB3)", "0", "Neutral (Nyaman)", "Tetap", "Nyaman", "Puas"],
-            [`="${todayStr} 10:30:00"`, "Zone C - Middle (WB2)", "+1", "Slightly Warm", "Ingin Lebih Dingin", "Nyaman", "Puas"],
-            [`="${todayStr} 11:45:00"`, "Zone G - Window (WB1)", "+1", "Slightly Warm", "Ingin Lebih Dingin", "Terlalu Terang", "Puas"],
-            [`="${todayStr} 13:20:00"`, "Zone H - South Wall", "0", "Neutral (Nyaman)", "Tetap", "Nyaman", "Puas"],
-            [`="${todayStr} 14:10:00"`, "Zone D - Right (WB4)", "-1", "Slightly Cool", "Ingin Lebih Hangat", "Nyaman", "Puas"],
-            [`="${todayStr} 15:00:00"`, "Zone E - South Hub", "0", "Neutral (Nyaman)", "Tetap", "Nyaman", "Puas"]
+            [`="${todayStr} 09:15:00"`, "Zone A - Inner (WB3)", "0", "Neutral (Comfortable)", "No Change", "Comfortable", "Satisfied"],
+            [`="${todayStr} 10:30:00"`, "Zone C - Middle (WB2)", "+1", "Slightly Warm", "Prefer Cooler", "Comfortable", "Satisfied"],
+            [`="${todayStr} 11:45:00"`, "Zone G - Window (WB1)", "+1", "Slightly Warm", "Prefer Cooler", "Too Bright", "Satisfied"],
+            [`="${todayStr} 13:20:00"`, "Zone H - South Wall", "0", "Neutral (Comfortable)", "No Change", "Comfortable", "Satisfied"],
+            [`="${todayStr} 14:10:00"`, "Zone D - Right (WB4)", "-1", "Slightly Cool", "Prefer Warmer", "Comfortable", "Satisfied"],
+            [`="${todayStr} 15:00:00"`, "Zone E - South Hub", "0", "Neutral (Comfortable)", "No Change", "Comfortable", "Satisfied"]
           ];
           downloadClientCsv(headers, sampleRows, `bems_comfort_feedback_${fromDate}_to_${toDate}.csv`, delimiter);
         } else if (selected === "prediction") {
-          statusBox.textContent = "Menyiapkan dataset prediksi AI beban dan suhu...";
-          const headers = ["Timestamp", "Forecast_Horizon_Hours", "Model_AI", "Beban_Aktual_kW", "Beban_Prediksi_kW", "Suhu_Aktual_C", "Suhu_Prediksi_C", "MAE", "RMSE"];
+          statusBox.textContent = "Preparing AI load and temperature prediction dataset...";
+          const headers = ["Timestamp", "Forecast_Horizon_Hours", "Model_AI", "Actual_Load_kW", "Predicted_Load_kW", "Actual_Temp_C", "Predicted_Temp_C", "MAE", "RMSE"];
           const sampleRows = [
             [`="${todayStr} 08:00:00"`, "1h", "LSTM-DeepNeuralNet", "1.45", "1.42", "24.8", "24.9", "0.03", "0.04"],
             [`="${todayStr} 09:00:00"`, "2h", "XGBoost-Regressor", "1.85", "1.89", "25.2", "25.1", "0.04", "0.05"],
@@ -713,8 +713,8 @@
           ];
           downloadClientCsv(headers, sampleRows, `bems_ai_predictions_${fromDate}_to_${toDate}.csv`, delimiter);
         } else if (selected === "moga" || selected === "mopso") {
-          statusBox.textContent = `Menyiapkan dataset solusi Pareto optimasi ${selected.toUpperCase()}...`;
-          const headers = ["Algorithm", "Generasi_Iterasi", "Rank_Pareto", "Setpoint_AC_C", "Dimming_Lampu_Pct", "Beban_Daya_kW", "Konsumsi_Harian_kWh", "Fanger_PMV", "PPD_Pct", "Status_Pareto"];
+          statusBox.textContent = `Preparing ${selected.toUpperCase()} Pareto optimization dataset...`;
+          const headers = ["Algorithm", "Generation_Iteration", "Pareto_Rank", "Setpoint_AC_C", "Lighting_Dimming_Pct", "Power_Load_kW", "Daily_Consumption_kWh", "Fanger_PMV", "PPD_Pct", "Pareto_Status"];
           const sampleRows = [
             [selected.toUpperCase(), "50", "1", "25.0", "75", "1.65", "14.85", "+0.12", "5.3", "Pareto Optimal Front"],
             [selected.toUpperCase(), "50", "2", "25.5", "65", "1.48", "13.32", "+0.25", "6.4", "Pareto Optimal Front"],
@@ -724,8 +724,8 @@
           ];
           downloadClientCsv(headers, sampleRows, `bems_${selected}_optimization_${fromDate}_to_${toDate}.csv`, delimiter);
         } else if (selected === "experiment") {
-          statusBox.textContent = "Menyiapkan dataset log eksperimen living lab...";
-          const headers = ["Timestamp", "Skenario_ID", "Strategi_Kontrol", "Baseline_Power_kW", "Actual_Power_kW", "Energy_Saved_Pct", "Avg_Indoor_Temp_C", "Status_PPD_Pct"];
+          statusBox.textContent = "Preparing living lab experiment log dataset...";
+          const headers = ["Timestamp", "Scenario_ID", "Control_Strategy", "Baseline_Power_kW", "Actual_Power_kW", "Energy_Saved_Pct", "Avg_Indoor_Temp_C", "Status_PPD_Pct"];
           const sampleRows = [
             [`="${todayStr} 08:30:00"`, "EXP-01-MOGA", "Multi-Objective GA", "1.85", "1.42", "23.2", "25.2", "5.4"],
             [`="${todayStr} 10:00:00"`, "EXP-02-MOPSO", "Swarm Optimization", "2.10", "1.58", "24.8", "25.0", "5.8"],
@@ -746,14 +746,14 @@
         }
 
         statusBox.className = "p-3 rounded-xl text-xs font-mono bg-teal-50 text-teal-800 border border-teal-200 block";
-        statusBox.textContent = " Berhasil mengunduh dataset CSV!";
+        statusBox.textContent = " CSV dataset downloaded successfully!";
         setTimeout(() => {
           closeModal();
           statusBox.classList.add("hidden");
         }, 1500);
       } catch (err) {
         statusBox.className = "p-3 rounded-xl text-xs font-mono bg-slate-50 text-slate-800 border border-slate-200 block";
-        statusBox.textContent = "Gagal export CSV: " + err.message;
+        statusBox.textContent = "CSV export failed: " + err.message;
       } finally {
         btn.disabled = false;
         btn.innerHTML = `<svg class="w-4 h-4 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg> <span>Download CSV</span>`;
@@ -763,14 +763,14 @@
     return modal;
   }
 
-  // Buka modal export dengan pilihan dataset tertentu (otomatis adaptif per halaman)
+  // Open export modal with a specific dataset category (auto-adapts per page)
   function openModal(category) {
     const pageKey = detectCurrentPageKey();
     const modal = renderModal(pageKey, category);
     modal.classList.remove("hidden");
   }
 
-  // Pasang listener otomatis ke tombol export yang ada di halaman
+  // Auto-bind listeners to export buttons on the page
   function autoBindButtons() {
     document.querySelectorAll("button, a").forEach(el => {
       const txt = (el.textContent || "").trim().toLowerCase();

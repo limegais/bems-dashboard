@@ -22,10 +22,10 @@
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 class="page-title text-2xl font-bold text-slate-900 tracking-tight">Lighting Monitoring</h1>
-            <p class="page-subtitle text-sm text-slate-500 mt-1">Monitoring 4 lampu LED 70W (2 zona), sensor iluminansi meja (LX1–LX4), dan kenyamanan visual.</p>
+            <p class="page-subtitle text-sm text-slate-500 mt-1">Monitoring for four 70W LED lights (2 zones), desk illuminance sensors (LX1–LX4), and visual comfort.</p>
           </div>
 
-          <!-- Status Koneksi & Tombol Refresh -->
+          <!-- Connection Status & Refresh Button -->
           <div class="flex flex-wrap items-center gap-2">
             <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-slate-200/90 shadow-2xs text-xs">
               <span class="w-2 h-2 rounded-full bg-teal-500"></span>
@@ -39,13 +39,13 @@
               <span class="w-2 h-2 rounded-full bg-slate-500"></span>
               <span class="text-slate-600 font-medium">MySQL DB: <strong class="font-mono text-slate-800">iotlabun_sbms (Ch-3)</strong></span>
             </div>
-            <button id="btn-export-lighting-metrics" onclick="window.BemsExport ? window.BemsExport.openModal('lighting_metrics') : null" class="px-3.5 py-1.5 rounded-lg bg-[#0f6b64] hover:bg-[#0b544e] text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 hover:shadow cursor-pointer" title="Export 5 Parameter Iluminansi (PostgreSQL)">
+            <button id="btn-export-lighting-metrics" onclick="window.BemsExport ? window.BemsExport.openModal('lighting_metrics') : null" class="px-3.5 py-1.5 rounded-lg bg-[#0f6b64] hover:bg-[#0b544e] text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 hover:shadow cursor-pointer" title="Export 5 Illuminance Parameters (PostgreSQL)">
               <svg class="w-3.5 h-3.5 text-teal-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-              <span>Export 5 Parameter Lux (CSV)</span>
+              <span>Export 5 Lux Parameters (CSV)</span>
             </button>
-            <button id="btn-lighting-export" onclick="window.BemsExport ? window.BemsExport.openModal('energy_lighting') : null" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer" title="Export Submeter Listrik (MySQL)">
+            <button id="btn-lighting-export" onclick="window.BemsExport ? window.BemsExport.openModal('energy_lighting') : null" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer" title="Export Electrical Submeter (MySQL)">
               <svg class="w-3.5 h-3.5 text-slate-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-              <span>Export Listrik (MySQL)</span>
+              <span>Export Power (MySQL)</span>
             </button>
             <button onclick="window.LightingService.refresh()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold shadow-2xs flex items-center gap-1.5 transition-all">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
@@ -54,39 +54,39 @@
           </div>
         </div>
 
-        <!-- Filter Periode & Info Ringkas -->
+        <!-- Period Filter & Summary Info -->
         <div class="flex flex-wrap items-center justify-between gap-3 mt-4 pt-3 border-t border-slate-200/60">
           <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-lg border border-slate-200">
-            <button onclick="window.LightingService.setPeriod('24h')" data-period="24h" class="light-period-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#0f6b64] text-white shadow-sm">24 Jam Terakhir</button>
-            <button onclick="window.LightingService.setPeriod('7d')" data-period="7d" class="light-period-btn px-3 py-1.5 text-xs font-medium rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">7 Hari</button>
-            <button onclick="window.LightingService.setPeriod('30d')" data-period="30d" class="light-period-btn px-3 py-1.5 text-xs font-medium rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">30 Hari</button>
+            <button onclick="window.LightingService.setPeriod('24h')" data-period="24h" class="light-period-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#0f6b64] text-white shadow-sm">Last 24 Hours</button>
+            <button onclick="window.LightingService.setPeriod('7d')" data-period="7d" class="light-period-btn px-3 py-1.5 text-xs font-medium rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">7 Days</button>
+            <button onclick="window.LightingService.setPeriod('30d')" data-period="30d" class="light-period-btn px-3 py-1.5 text-xs font-medium rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">30 Days</button>
           </div>
           <div class="flex items-center gap-3 text-xs text-slate-500 font-mono">
-            <span>Interval Telemetri: <strong class="text-slate-800">3.5 detik (Real-Time)</strong></span>
+            <span>Telemetry Interval: <strong class="text-slate-800">3.5 seconds (Real-Time)</strong></span>
             <span>·</span>
             <span>PostgreSQL: <strong class="text-teal-800">bems_telemetry.lighting_metrics</strong></span>
             <span>·</span>
-            <span>Fixture: <strong class="text-slate-800">4x LED 70W (2 Zona PWM)</strong></span>
+            <span>Fixtures: <strong class="text-slate-800">4x 70W LED (2 PWM Zones)</strong></span>
           </div>
         </div>
       </section>
 
-      <!-- ── 5 Parameter Iluminansi (Lux Monitoring Indicators) ── -->
-      <section aria-label="5 Parameter Iluminansi Pencahayaan Living Lab" class="space-y-3">
+      <!-- ── 5 Illuminance Parameters (Lux Monitoring Indicators) ── -->
+      <section aria-label="5 Living Lab Lighting Illuminance Parameters" class="space-y-3">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
             <div class="w-2.5 h-2.5 rounded-full bg-[#0f6b64]"></div>
-            <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider">5 Parameter Iluminansi Pencahayaan (SNI 03-6197 &amp; Living Lab)</h2>
+            <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider">5 Lighting Illuminance Parameters (SNI 03-6197 &amp; Living Lab)</h2>
           </div>
           <div class="flex items-center gap-2 text-xs font-mono text-slate-500">
-            <span>Tersimpan Otomatis di Database PostgreSQL</span>
+            <span>Automatically Saved in PostgreSQL Database</span>
             <button onclick="window.BemsExport ? window.BemsExport.openModal('lighting_metrics') : null" class="text-teal-700 hover:text-teal-900 font-bold underline cursor-pointer">Export CSV &rarr;</button>
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
           
-          <!-- Indikator 1: Average Illuminance (E_avg) -->
+          <!-- Indicator 1: Average Illuminance (E_avg) -->
           <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-4 hover:border-teal-400 hover:shadow transition-all flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between mb-2">
@@ -94,15 +94,15 @@
                 <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-teal-50 text-teal-800 border border-teal-200">∑E<sub>i</sub> / n</span>
               </div>
               <strong id="light-eavg" class="text-2xl font-bold text-teal-800 font-mono tracking-tight block">-- Lux</strong>
-              <p class="text-xs text-slate-400 mt-1">Rata-rata pencahayaan meja kerja (lux)</p>
+              <p class="text-xs text-slate-400 mt-1">Average workbench illuminance (lux)</p>
             </div>
             <div class="pt-3 border-t border-slate-100 mt-3 flex items-center justify-between text-xs text-slate-500 font-mono">
-              <span>Status SNI:</span>
+              <span>SNI Status:</span>
               <span id="light-eavg-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono">Optimal (350–550 Lux)</span>
             </div>
           </div>
 
-          <!-- Indikator 2: Illuminance Uniformity (U_0) -->
+          <!-- Indicator 2: Illuminance Uniformity (U_0) -->
           <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-4 hover:border-teal-400 hover:shadow transition-all flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between mb-2">
@@ -110,15 +110,15 @@
                 <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-teal-50 text-teal-800 border border-teal-200">E<sub>min</sub> / E<sub>avg</sub></span>
               </div>
               <strong id="light-u0" class="text-2xl font-bold text-teal-800 font-mono tracking-tight block">--</strong>
-              <p class="text-xs text-slate-400 mt-1">Keseragaman pencahayaan meja kerja</p>
+              <p class="text-xs text-slate-400 mt-1">Workbench lighting uniformity</p>
             </div>
             <div class="pt-3 border-t border-slate-100 mt-3 flex items-center justify-between text-xs text-slate-500 font-mono">
-              <span>Standar:</span>
-              <span id="light-u0-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono">Merata (SNI ≥ 0.60)</span>
+              <span>Standard:</span>
+              <span id="light-u0-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono">Uniform (SNI ≥ 0.60)</span>
             </div>
           </div>
 
-          <!-- Indikator 3: Minimum Illuminance (E_min) -->
+          <!-- Indicator 3: Minimum Illuminance (E_min) -->
           <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-4 hover:border-teal-400 hover:shadow transition-all flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between mb-2">
@@ -126,15 +126,15 @@
                 <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-teal-50 text-teal-800 border border-teal-200">min(E<sub>1</sub>..E<sub>4</sub>)</span>
               </div>
               <strong id="light-emin" class="text-2xl font-bold text-teal-900 font-mono tracking-tight block">-- Lux</strong>
-              <p class="text-xs text-slate-400 mt-1">Mendeteksi workstation paling gelap</p>
+              <p class="text-xs text-slate-400 mt-1">Detects the darkest workstation</p>
             </div>
             <div class="pt-3 border-t border-slate-100 mt-3 flex items-center justify-between text-xs text-slate-500 font-mono">
               <span>Workstation:</span>
-              <span id="light-emin-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono">Tergelap: WB3</span>
+              <span id="light-emin-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono">Darkest: WB3</span>
             </div>
           </div>
 
-          <!-- Indikator 4: Illuminance Compliance (IC) -->
+          <!-- Indicator 4: Illuminance Compliance (IC) -->
           <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-4 hover:border-slate-400 hover:shadow transition-all flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between mb-2">
@@ -142,15 +142,15 @@
                 <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-50 text-slate-800 border border-slate-200">N<sub>comp</sub> / N<sub>valid</sub></span>
               </div>
               <strong id="light-ic" class="text-2xl font-bold text-slate-900 font-mono tracking-tight block">--%</strong>
-              <p class="text-xs text-slate-400 mt-1">% sensor sesuai target (350–550 Lux)</p>
+              <p class="text-xs text-slate-400 mt-1">% sensors within target (350–550 Lux)</p>
             </div>
             <div class="pt-3 border-t border-slate-100 mt-3 flex items-center justify-between text-xs text-slate-500 font-mono">
-              <span>Kepatuhan:</span>
-              <span id="light-ic-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono">4/4 Meja Sesuai</span>
+              <span>Compliance:</span>
+              <span id="light-ic-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono">4/4 Desks Compliant</span>
             </div>
           </div>
 
-          <!-- Indikator 5: Visual Discomfort Index (VDI) -->
+          <!-- Indicator 5: Visual Discomfort Index (VDI) -->
           <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-4 hover:border-teal-400 hover:shadow transition-all flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between mb-2">
@@ -158,43 +158,43 @@
                 <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-teal-50 text-teal-800 border border-teal-200">¼ ∑ |E<sub>i</sub>-E<sub>t</sub>|/E<sub>t</sub></span>
               </div>
               <strong id="light-vdi" class="text-2xl font-bold text-teal-900 font-mono tracking-tight block">--</strong>
-              <p class="text-xs text-slate-400 mt-1">Deviasi relatif thd target 450 Lux</p>
+              <p class="text-xs text-slate-400 mt-1">Relative deviation vs 450 Lux target</p>
             </div>
             <div class="pt-3 border-t border-slate-100 mt-3 flex items-center justify-between text-xs text-slate-500 font-mono">
-              <span>Kenyamanan:</span>
-              <span id="light-vdi-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono">Sangat Nyaman (≤0.10)</span>
+              <span>Comfort:</span>
+              <span id="light-vdi-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono">Very Comfortable (≤0.10)</span>
             </div>
           </div>
 
         </div>
 
-        <!-- Submeter Listrik (PZEM-004T Ch-3) & Daylight Harvesting Status Strip -->
+        <!-- Electrical Submeter (PZEM-004T Ch-3) & Daylight Harvesting Status Strip -->
         <div class="bg-slate-50/80 rounded-xl border border-slate-200/90 p-3.5 flex flex-wrap items-center justify-between gap-4 text-xs font-mono">
           <div class="flex flex-wrap items-center gap-4">
             <div class="flex items-center gap-2">
-              <span class="text-slate-500 font-semibold uppercase">Status Submeter 3:</span>
+              <span class="text-slate-500 font-semibold uppercase">Submeter 3 Status:</span>
               <span id="light-operational-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-50 text-slate-800 border border-slate-200 inline-flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-slate-500"></span> 4 Fixture Aktif
+                <span class="w-2 h-2 rounded-full bg-slate-500"></span> 4 Fixtures Active
               </span>
             </div>
             <div class="flex items-center gap-1.5">
-              <span class="text-slate-500">Daya Aktif:</span>
+              <span class="text-slate-500">Active Power:</span>
               <strong id="light-live-power" class="text-slate-900 font-bold">-- W</strong>
             </div>
             <div class="flex items-center gap-1.5">
-              <span class="text-slate-500">Arus:</span>
+              <span class="text-slate-500">Current:</span>
               <strong id="light-live-current" class="text-slate-800 font-semibold">-- A</strong>
             </div>
             <div class="flex items-center gap-1.5">
-              <span class="text-slate-500">Tegangan:</span>
+              <span class="text-slate-500">Voltage:</span>
               <strong id="light-live-volt" class="text-slate-800 font-semibold">-- V</strong>
             </div>
             <div class="flex items-center gap-1.5">
-              <span class="text-slate-500">Total Energi:</span>
+              <span class="text-slate-500">Total Energy:</span>
               <strong id="light-total-kwh" class="text-teal-900 font-bold">--</strong> <span class="text-slate-500">kWh</span>
             </div>
             <div class="flex items-center gap-1.5">
-              <span class="text-slate-500">Biaya:</span>
+              <span class="text-slate-500">Cost:</span>
               <strong id="light-est-cost" class="text-slate-800 font-bold">Rp --</strong>
             </div>
           </div>
@@ -204,7 +204,7 @@
               <strong id="light-daylight-saving" class="font-bold text-slate-900">38.5%</strong>
             </div>
             <div class="flex items-center gap-1.5">
-              <span class="text-slate-500">Lux Outdoor:</span>
+              <span class="text-slate-500">Outdoor Lux:</span>
               <strong id="light-outdoor-lux" class="text-slate-800 font-semibold">-- Lux</strong>
             </div>
           </div>
@@ -212,20 +212,20 @@
       </section>
 
       <!-- ── Manual Lighting Control Panel (Smartroom MQTT) ── -->
-      <section aria-label="Kontrol Manual Pencahayaan Smartroom" class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5">
+      <section aria-label="Smartroom Manual Lighting Control" class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b border-slate-100">
           <div class="flex items-center gap-3">
             <div class="w-9 h-9 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-700">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
             </div>
             <div>
-              <h2 class="text-base font-bold text-slate-900">Kontrol Lampu Manual (Smartroom MQTT)</h2>
-              <p class="text-xs text-slate-500">Atur kecerahan 2 zona lampu Living Lab secara manual via <code class="font-mono text-[11px] bg-slate-100 px-1 py-0.5 rounded">smartroom/lamp/control</code></p>
+              <h2 class="text-base font-bold text-slate-900">Manual Lighting Control (Smartroom MQTT)</h2>
+              <p class="text-xs text-slate-500">Manually adjust brightness of 2 Living Lab lighting zones via <code class="font-mono text-[11px] bg-slate-100 px-1 py-0.5 rounded">smartroom/lamp/control</code></p>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <span id="light-ctrl-hw-badge" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-100 text-slate-600 border border-slate-200">Status Lampu: Menunggu MQTT...</span>
-            <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" title="Mode Kontrol Smartroom Lampu">
+            <span id="light-ctrl-hw-badge" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-100 text-slate-600 border border-slate-200">Lamp Status: Waiting for MQTT...</span>
+            <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" title="Smartroom Lighting Control Mode">
               <button id="light-ctrl-op-manual" onclick="window.LightingService.setControlMode('MANUAL')" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-slate-700 text-white shadow-xs transition-all cursor-pointer">MANUAL</button>
               <button id="light-ctrl-op-adaptive" onclick="window.LightingService.setControlMode('ADAPTIVE')" class="px-2.5 py-1 text-[11px] font-medium rounded-lg text-slate-500 hover:bg-slate-200 transition-all cursor-pointer">ADAPTIVE</button>
             </div>
@@ -259,14 +259,14 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="bg-slate-50/40 p-3.5 rounded-xl border border-slate-200/80 space-y-2">
             <div class="flex items-center justify-between text-xs font-mono">
-              <strong class="text-slate-950 font-sans">Zona 1 (Area Jendela)</strong>
+              <strong class="text-slate-950 font-sans">Zone 1 (Window Area)</strong>
               <span id="light-ctrl-z1-val" class="px-2 py-0.5 rounded font-bold bg-slate-100 text-slate-900">0%</span>
             </div>
             <input type="range" id="light-ctrl-z1-slider" min="0" max="100" step="1" value="0" oninput="window.LightingService.previewZone(1, this.value)" onchange="window.LightingService.setZone(1, this.value)" class="w-full accent-slate-600 cursor-pointer h-2 bg-slate-200 rounded-lg" />
           </div>
           <div class="bg-teal-50/40 p-3.5 rounded-xl border border-teal-200/80 space-y-2">
             <div class="flex items-center justify-between text-xs font-mono">
-              <strong class="text-teal-950 font-sans">Zona 2 (Area Dalam)</strong>
+              <strong class="text-teal-950 font-sans">Zone 2 (Inner Area)</strong>
               <span id="light-ctrl-z2-val" class="px-2 py-0.5 rounded font-bold bg-teal-100 text-teal-900">0%</span>
             </div>
             <input type="range" id="light-ctrl-z2-slider" min="0" max="100" step="1" value="0" oninput="window.LightingService.previewZone(2, this.value)" onchange="window.LightingService.setZone(2, this.value)" class="w-full accent-teal-600 cursor-pointer h-2 bg-slate-200 rounded-lg" />
@@ -276,26 +276,26 @@
         <div class="flex flex-wrap items-center justify-between gap-3 mt-3 pt-3 border-t border-slate-100">
           <div class="flex flex-wrap items-center gap-1.5">
             <span class="text-[11px] font-bold text-slate-400 uppercase font-mono mr-1">Preset:</span>
-            <button onclick="window.LightingService.applyPreset(0, 0)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Padam (0/0)</button>
+            <button onclick="window.LightingService.applyPreset(0, 0)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Off (0/0)</button>
             <button onclick="window.LightingService.applyPreset(40, 40)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Eco (40/40)</button>
             <button onclick="window.LightingService.applyPreset(30, 75)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Daylight (30/75)</button>
-            <button onclick="window.LightingService.applyPreset(70, 75)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Kuliah (70/75)</button>
+            <button onclick="window.LightingService.applyPreset(70, 75)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Lecture (70/75)</button>
             <button onclick="window.LightingService.applyPreset(100, 100)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Max (100/100)</button>
-            <button onclick="window.LightingService.syncZone2ToZone1()" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-200 cursor-pointer" title="Samakan kecerahan Zona 2 mengikuti Zona 1">Sync Z2 = Z1</button>
+            <button onclick="window.LightingService.syncZone2ToZone1()" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-200 cursor-pointer" title="Match Zone 2 brightness to Zone 1">Sync Z2 = Z1</button>
           </div>
-          <span id="light-ctrl-feedback" class="text-xs font-mono text-slate-500">Siap mengirim perintah manual ke Smartroom Lampu.</span>
+          <span id="light-ctrl-feedback" class="text-xs font-mono text-slate-500">Ready to send manual commands to Smartroom Lighting.</span>
         </div>
       </section>
 
-      <!-- ── Tabel Referensi & Matriks 5 Parameter Iluminansi (BEMS Standards) ── -->
-      <section aria-label="Tabel Referensi 5 Parameter Iluminansi" class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5 space-y-4">
+      <!-- ── Reference Table & Matrix for 5 Illuminance Parameters (BEMS Standards) ── -->
+      <section aria-label="5 Illuminance Parameters Reference Table" class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
           <div>
             <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
               <svg class="w-5 h-5 text-teal-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-              Matriks &amp; Rumus 5 Parameter Iluminansi Pencahayaan
+              Matrix &amp; Formulas: 5 Lighting Illuminance Parameters
             </h3>
-            <p class="text-xs text-slate-500 mt-0.5">Dihitung otomatis oleh daemon collector dari 4 sensor lux meja kerja (E<sub>1</sub>..E<sub>4</sub>), disimpan di database PostgreSQL, dan siap diexport ke CSV.</p>
+            <p class="text-xs text-slate-500 mt-0.5">Automatically calculated by the collector daemon from 4 workbench lux sensors (E<sub>1</sub>..E<sub>4</sub>), stored in PostgreSQL, and ready to export to CSV.</p>
           </div>
           <div class="flex items-center gap-2">
             <span class="px-2.5 py-1 rounded-full text-xs font-bold font-mono bg-teal-50 text-teal-800 border border-teal-200">
@@ -313,12 +313,12 @@
             <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200 uppercase tracking-wider text-[11px]">
               <tr>
                 <th class="py-2.5 px-3">No</th>
-                <th class="py-2.5 px-3">Indikator</th>
-                <th class="py-2.5 px-3">Rumus Matematis</th>
-                <th class="py-2.5 px-3">Fungsi &amp; Penjelasan</th>
-                <th class="py-2.5 px-3">Nilai Real-Time</th>
-                <th class="py-2.5 px-3">Standar / Rekomendasi</th>
-                <th class="py-2.5 px-3">Database Target</th>
+                <th class="py-2.5 px-3">Indicator</th>
+                <th class="py-2.5 px-3">Mathematical Formula</th>
+                <th class="py-2.5 px-3">Function &amp; Description</th>
+                <th class="py-2.5 px-3">Real-Time Value</th>
+                <th class="py-2.5 px-3">Standard / Recommendation</th>
+                <th class="py-2.5 px-3">Target Column</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 font-medium text-slate-600">
@@ -326,7 +326,7 @@
                 <td class="py-2.5 px-3 font-bold text-slate-800">1</td>
                 <td class="py-2.5 px-3 font-semibold text-teal-900">Average Illuminance (E<sub>avg</sub>)</td>
                 <td class="py-2.5 px-3 font-mono font-bold text-slate-900">∑E<sub>i</sub> / n</td>
-                <td class="py-2.5 px-3">Rata-rata pencahayaan meja kerja (lux) dari 4 sensor workbench</td>
+                <td class="py-2.5 px-3">Average workbench illuminance (lux) across 4 workbench sensors</td>
                 <td class="py-2.5 px-3 font-mono font-bold text-teal-700" id="light-avg-lux-metric">468 Lux</td>
                 <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200 font-mono text-[11px] font-bold">SNI 03-6197: 350 – 550 Lux</span></td>
                 <td class="py-2.5 px-3 font-mono text-[11px] text-slate-500">avg_illuminance</td>
@@ -335,7 +335,7 @@
                 <td class="py-2.5 px-3 font-bold text-slate-800">2</td>
                 <td class="py-2.5 px-3 font-semibold text-teal-900">Illuminance Uniformity (U<sub>0</sub>)</td>
                 <td class="py-2.5 px-3 font-mono font-bold text-slate-900">E<sub>min</sub> / E<sub>avg</sub></td>
-                <td class="py-2.5 px-3">Keseragaman pencahayaan untuk mencegah kelelahan mata akibat kontras tajam</td>
+                <td class="py-2.5 px-3">Lighting uniformity to prevent eye strain from sharp contrast</td>
                 <td class="py-2.5 px-3 font-mono font-bold text-teal-700" id="light-uniformity-val">0.96</td>
                 <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200 font-mono text-[11px] font-bold">SNI 03-6197: ≥ 0.60 (CIE 0.70)</span></td>
                 <td class="py-2.5 px-3 font-mono text-[11px] text-slate-500">illuminance_uniformity</td>
@@ -344,27 +344,27 @@
                 <td class="py-2.5 px-3 font-bold text-slate-800">3</td>
                 <td class="py-2.5 px-3 font-semibold text-teal-900">Minimum Illuminance (E<sub>min</sub>)</td>
                 <td class="py-2.5 px-3 font-mono font-bold text-slate-900">min(E<sub>1</sub>, ..., E<sub>4</sub>)</td>
-                <td class="py-2.5 px-3">Mendeteksi workstation paling gelap untuk identifikasi zona remang/kurang cahaya</td>
+                <td class="py-2.5 px-3">Detects the darkest workstation to identify dim/underlit zones</td>
                 <td class="py-2.5 px-3 font-mono font-bold text-teal-700" id="light-min-lux">448 Lux</td>
-                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200 font-mono text-[11px] font-bold">Batas Bawah ≥ 350 Lux</span></td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200 font-mono text-[11px] font-bold">Lower Limit ≥ 350 Lux</span></td>
                 <td class="py-2.5 px-3 font-mono text-[11px] text-slate-500">min_illuminance</td>
               </tr>
               <tr class="hover:bg-slate-50/70 transition-colors">
                 <td class="py-2.5 px-3 font-bold text-slate-800">4</td>
                 <td class="py-2.5 px-3 font-semibold text-slate-900">Illuminance Compliance (IC)</td>
                 <td class="py-2.5 px-3 font-mono font-bold text-slate-900">(N<sub>compliant</sub> / N<sub>valid</sub>) × 100%</td>
-                <td class="py-2.5 px-3">Persentase pengukuran yang memenuhi target pencahayaan (350–550 Lux)</td>
+                <td class="py-2.5 px-3">Percentage of measurements meeting the target range (350–550 Lux)</td>
                 <td class="py-2.5 px-3 font-mono font-bold text-slate-700">100.0%</td>
-                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200 font-mono text-[11px] font-bold">Target Ideal: ≥ 80.0%</span></td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200 font-mono text-[11px] font-bold">Ideal Target: ≥ 80.0%</span></td>
                 <td class="py-2.5 px-3 font-mono text-[11px] text-slate-500">compliance_pct</td>
               </tr>
               <tr class="hover:bg-slate-50/70 transition-colors">
                 <td class="py-2.5 px-3 font-bold text-slate-800">5</td>
                 <td class="py-2.5 px-3 font-semibold text-teal-900">Visual Discomfort Index (VDI)</td>
                 <td class="py-2.5 px-3 font-mono font-bold text-slate-900">¼ ∑ |E<sub>i</sub> − E<sub>target,i</sub>| / E<sub>target,i</sub></td>
-                <td class="py-2.5 px-3">Mengukur penyimpangan relatif terhadap target lux (E<sub>target</sub> = 450 Lux)</td>
+                <td class="py-2.5 px-3">Measures relative deviation from the lux target (E<sub>target</sub> = 450 Lux)</td>
                 <td class="py-2.5 px-3 font-mono font-bold text-teal-700">0.0406</td>
-                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200 font-mono text-[11px] font-bold">VDI ≤ 0.10 (Sangat Nyaman)</span></td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200 font-mono text-[11px] font-bold">VDI ≤ 0.10 (Very Comfortable)</span></td>
                 <td class="py-2.5 px-3 font-mono text-[11px] text-slate-500">visual_discomfort_idx</td>
               </tr>
             </tbody>
@@ -381,11 +381,11 @@
             </div>
             <div>
               <h2 class="text-base font-bold text-slate-900">2-Zone Lighting Distribution (Living Lab Workstations)</h2>
-              <p class="text-xs text-slate-500">Pemetaan sensor lux 4 meja kerja (LX1–LX4) terhadap 4 fixture lampu LED 70W dan penetrasi jendela</p>
+              <p class="text-xs text-slate-500">Mapping of 4 workbench lux sensors (LX1–LX4) relative to 4 × 70W LED fixtures and window penetration</p>
             </div>
           </div>
           <div class="flex items-center gap-2">
-            <span class="text-xs font-mono text-slate-500">Target Meja Kerja:</span>
+            <span class="text-xs font-mono text-slate-500">Workbench Target:</span>
             <span class="px-2.5 py-0.5 rounded-full text-xs font-bold font-mono bg-teal-50 text-teal-700 border border-teal-200">
               SNI 03-6197: 350 – 500 Lux (480 Lux Ideal)
             </span>
@@ -396,27 +396,27 @@
           
           <!-- Visual Floor Plan Layout (Col 8) -->
           <div class="lg:col-span-8 bg-slate-50/70 p-5 rounded-xl border border-slate-200/80 relative overflow-hidden">
-            <!-- Header Legend Denah -->
+            <!-- Floor Plan Legend Header -->
             <div class="flex items-center justify-between text-xs text-slate-500 mb-4 pb-2 border-b border-slate-200/60">
-              <span class="font-semibold text-slate-700">Zona Fixture &amp; Sensor Lux Meja Kerja</span>
+              <span class="font-semibold text-slate-700">Fixture Zones &amp; Workbench Lux Sensors</span>
               <div class="flex items-center gap-4 text-[11px]">
-                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>Zona 1 (Lampu 1-2)</span>
-                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>Zona 2 (Lampu 3-4)</span>
-                <span class="inline-flex items-center gap-1.5 text-slate-700"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>Cahaya Jendela Barat</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>Zone 1 (Lights 1–2)</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>Zone 2 (Lights 3–4)</span>
+                <span class="inline-flex items-center gap-1.5 text-slate-700"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>West Window Daylight</span>
               </div>
             </div>
 
             <!-- Floor Grid Representation: 2 Zones, 4 Desks -->
             <div class="grid grid-cols-2 md:grid-cols-2 gap-4 relative z-10">
               
-              <!-- Zone 1 (Window Side): Lampu 1 & 2 -->
+              <!-- Zone 1 (Window Side): Lights 1 & 2 -->
               <div class="bg-white to-white p-4 rounded-xl border border-slate-200/90 shadow-2xs space-y-3">
                 <div class="flex items-center justify-between pb-2 border-b border-slate-100">
                   <div class="flex items-center gap-2">
                     <span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
-                    <strong class="text-xs font-bold text-slate-900 uppercase">Zona 1: Area Jendela (Daylight Zone)</strong>
+                    <strong class="text-xs font-bold text-slate-900 uppercase">Zone 1: Window Area (Daylight Zone)</strong>
                   </div>
-                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-bold">2x Fixture LED 70W</span>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-bold">2x 70W LED Fixtures</span>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -434,18 +434,18 @@
                   </div>
                 </div>
                 <p class="text-[11px] text-slate-800/90 leading-relaxed">
-                  Zona 1 mendapat dukungan penetrasi cahaya matahari alami dari fasad jendela barat, memungkinkan reduksi daya lampu secara signifikan.
+                  Zone 1 receives natural daylight penetration from the west window facade, allowing significant lighting power reduction.
                 </p>
               </div>
 
-              <!-- Zone 2 (Inner Side): Lampu 3 & 4 -->
+              <!-- Zone 2 (Inner Side): Lights 3 & 4 -->
               <div class="bg-white to-white p-4 rounded-xl border border-teal-200/90 shadow-2xs space-y-3">
                 <div class="flex items-center justify-between pb-2 border-b border-teal-100">
                   <div class="flex items-center gap-2">
                     <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
-                    <strong class="text-xs font-bold text-teal-900 uppercase">Zona 2: Area Dalam (Core Zone)</strong>
+                    <strong class="text-xs font-bold text-teal-900 uppercase">Zone 2: Inner Area (Core Zone)</strong>
                   </div>
-                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-teal-100 text-teal-800 font-bold">2x Fixture LED 70W</span>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-teal-100 text-teal-800 font-bold">2x 70W LED Fixtures</span>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -463,62 +463,62 @@
                   </div>
                 </div>
                 <p class="text-[11px] text-teal-800/90 leading-relaxed">
-                  Zona 2 berjarak lebih jauh dari jendela, membutuhkan intensitas fluks pencahayaan stabil untuk memastikan kenyamanan membaca dan komputer.
+                  Zone 2 is farther from the window and requires stable artificial illumination to ensure comfortable reading and computer work.
                 </p>
               </div>
 
             </div>
 
-            <!-- Sensor Luar Ruang Banner di Bawah Denah -->
+            <!-- Outdoor Sensor Banner Below Floor Plan -->
             <div class="mt-4 p-3 rounded-lg bg-slate-50/80 border border-slate-200/80 flex flex-wrap items-center justify-between text-xs text-slate-950 gap-2">
               <div class="flex items-center gap-2">
                 <span class="w-3 h-3 rounded-full bg-slate-500"></span>
-                <strong class="font-semibold text-slate-900">Sensor Cahaya Alami Luar (FS74-485 Slave 12):</strong>
+                <strong class="font-semibold text-slate-900">Outdoor Daylight Sensor (FS74-485 Slave 12):</strong>
                 <span class="text-slate-800 font-mono font-bold" id="map-lx-out">-- Lux</span>
               </div>
               <div class="flex items-center gap-2 font-mono text-[11px] text-slate-900">
-                <span>Radiasi Matahari (HLS-SI Slave 11):</span>
+                <span>Solar Irradiance (HLS-SI Slave 11):</span>
                 <strong id="map-irradiance">-- W/m²</strong>
               </div>
             </div>
           </div>
 
-          <!-- Matriks Analisis Kenyamanan Visual SNI (Col 4) -->
+          <!-- SNI Visual Comfort Analysis Matrix (Col 4) -->
           <div class="lg:col-span-4 space-y-3.5">
             <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
-              <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">Evaluasi Standar SNI 03-6197</h3>
+              <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">SNI 03-6197 Standard Evaluation</h3>
               <p class="text-xs text-slate-500 leading-relaxed mb-3">
-                National building standards specify a minimum task illuminance of 350–500 lux for computer workstations and laboratory benches.<strong class="text-slate-800">350 Lux</strong> dan rasio kerataan <strong class="text-slate-800">&ge; 0.60</strong>.
+                National building standards specify a minimum task illuminance of <strong class="text-slate-800">350 Lux</strong> and a uniformity ratio of <strong class="text-slate-800">&ge; 0.60</strong> for computer workstations and laboratory benches.
               </p>
               
               <div class="space-y-2 font-mono text-xs">
                 <div class="flex justify-between py-1 border-b border-slate-200/60">
-                  <span class="text-slate-500">Target Desain SNI:</span>
+                  <span class="text-slate-500">SNI Design Target:</span>
                   <strong class="text-teal-700">480 Lux (Ideal)</strong>
                 </div>
                 <div class="flex justify-between py-1 border-b border-slate-200/60">
-                  <span class="text-slate-500">Rerata Meja Kerja (Eavg):</span>
+                  <span class="text-slate-500">Workbench Avg (Eavg):</span>
                   <strong id="light-avg-lux-metric" class="text-slate-800">468 Lux</strong>
                 </div>
                 <div class="flex justify-between py-1 border-b border-slate-200/60">
-                  <span class="text-slate-500">Iluminansi Min (Emin):</span>
+                  <span class="text-slate-500">Min Illuminance (Emin):</span>
                   <strong id="light-min-lux" class="text-teal-800">448 Lux</strong>
                 </div>
                 <div class="flex justify-between py-1 border-b border-slate-200/60">
-                  <span class="text-slate-500">Iluminansi Maks (Emax):</span>
+                  <span class="text-slate-500">Max Illuminance (Emax):</span>
                   <strong id="light-max-lux" class="text-slate-800">492 Lux</strong>
                 </div>
                 <div class="flex justify-between py-1">
-                  <span class="text-slate-500">Tingkat Silau (Glare Risk):</span>
-                  <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-100 text-teal-800">Rendah / Aman</span>
+                  <span class="text-slate-500">Glare Risk Level:</span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-100 text-teal-800">Low / Safe</span>
                 </div>
               </div>
             </div>
 
             <div class="bg-slate-50/70 p-3.5 rounded-xl border border-slate-200/80 text-xs text-slate-950">
-              <strong class="font-semibold block mb-1 text-slate-900">Prinsip Daylight Harvesting:</strong>
+              <strong class="font-semibold block mb-1 text-slate-900">Daylight Harvesting Principle:</strong>
               <p class="text-[11px] leading-relaxed text-slate-800">
-                Pencahayaan buatan di Zona 1 secara otomatis dapat dimmable seiring meningkatnya fluks cahaya matahari dari jendela luar, menghemat listrik hingga 38.5% tanpa mengorbankan ketajaman penglihatan penghuni.
+                Artificial lighting in Zone 1 can be dimmed automatically as natural sunlight increases through the exterior window, saving up to 38.5% electricity without compromising occupant visual acuity.
               </p>
             </div>
           </div>
@@ -527,18 +527,18 @@
       </section>
 
       <!-- ── Dedicated High-Resolution Charts Section ── -->
-      <section aria-label="Grafik Analisis Iluminansi dan Korelasi Daylight" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <section aria-label="Illuminance Analysis and Daylight Correlation Charts" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         
-        <!-- Chart 1: Iluminansi 4 Meja Kerja vs Target Standar SNI 480 Lux -->
+        <!-- Chart 1: 4-Workbench Illuminance vs SNI 480 Lux Target -->
         <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5 hover:border-slate-300 transition-all flex flex-col justify-between">
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2.5 border-b border-slate-100">
               <div>
                 <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
                   <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                  Iluminansi 4 Meja Kerja vs Target SNI (Lux)
+                  4-Workbench Illuminance vs SNI Target (Lux)
                 </h3>
-                <p class="text-xs text-slate-400 mt-0.5">Pemantauan tingkat cahaya per workbench terhadap target ideal 480 Lux</p>
+                <p class="text-xs text-slate-400 mt-0.5">Per-workbench light level monitoring against the 480 Lux ideal target</p>
               </div>
               <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-50 text-slate-800 border border-slate-200 font-mono">Target: 480 Lux</span>
             </div>
@@ -549,7 +549,7 @@
               <span class="inline-flex items-center gap-1.5 text-teal-800 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>LX2 (WB2 Middle)</span>
               <span class="inline-flex items-center gap-1.5 text-teal-800 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>LX3 (WB3 Inner)</span>
               <span class="inline-flex items-center gap-1.5 text-slate-800 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>LX4 (WB4 Right)</span>
-              <span class="inline-flex items-center gap-1.5 text-slate-700 font-semibold"><span class="w-3 h-0.5 border-t-2 border-dashed border-slate-600"></span>Target SNI (480 Lux)</span>
+              <span class="inline-flex items-center gap-1.5 text-slate-700 font-semibold"><span class="w-3 h-0.5 border-t-2 border-dashed border-slate-600"></span>SNI Target (480 Lux)</span>
             </div>
 
             <!-- Spacious Canvas (h-[380px]) -->
@@ -559,29 +559,29 @@
           </div>
 
           <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs text-slate-500 font-mono mt-2 gap-2">
-            <span>Rerata Iluminansi: <strong class="text-slate-800 font-semibold">468 Lux</strong></span>
-            <span>Kesesuaian SNI: <strong class="text-teal-700 font-semibold">100% Memenuhi</strong></span>
+            <span>Average Illuminance: <strong class="text-slate-800 font-semibold">468 Lux</strong></span>
+            <span>SNI Compliance: <strong class="text-teal-700 font-semibold">100% Compliant</strong></span>
           </div>
         </div>
 
-        <!-- Chart 2: Korelasi Daylight Harvesting (Outdoor vs Indoor) -->
+        <!-- Chart 2: Daylight Harvesting Correlation (Outdoor vs Indoor) -->
         <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5 hover:border-teal-300 transition-all flex flex-col justify-between">
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2.5 border-b border-slate-100">
               <div>
                 <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
                   <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-                  Korelasi Kontribusi Cahaya Alami Outdoor
+                  Outdoor Daylight Contribution Correlation
                 </h3>
-                <p class="text-xs text-slate-400 mt-0.5">Pengaruh intensitas matahari luar terhadap tingkat cahaya meja kerja WB1</p>
+                <p class="text-xs text-slate-400 mt-0.5">Influence of outdoor solar intensity on Workbench 1 light levels</p>
               </div>
               <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono">Daylight Harvest</span>
             </div>
 
             <!-- Legend Channels -->
             <div class="flex flex-wrap items-center gap-3.5 text-xs font-medium text-slate-500 mb-3 bg-slate-50/70 p-2.5 rounded-lg border border-slate-100">
-              <span class="inline-flex items-center gap-1.5 text-teal-800 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>Indoor WB1 Jendela (Lux) - Kiri</span>
-              <span class="inline-flex items-center gap-1.5 text-slate-800 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>Cahaya Alami Outdoor (Lux) - Kanan</span>
+              <span class="inline-flex items-center gap-1.5 text-teal-800 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>Indoor WB1 Window (Lux) - Left</span>
+              <span class="inline-flex items-center gap-1.5 text-slate-800 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>Outdoor Daylight (Lux) - Right</span>
             </div>
 
             <!-- Spacious Canvas (h-[380px]) -->
@@ -591,14 +591,14 @@
           </div>
 
           <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs text-slate-500 font-mono mt-2 gap-2">
-            <span>Puncak Matahari: <strong class="text-slate-800 font-semibold">12:00 – 14:30 WIB</strong></span>
-            <span>Efisiensi Daylight: <strong class="text-slate-700 font-semibold">Tinggi</strong></span>
+            <span>Solar Peak: <strong class="text-slate-800 font-semibold">12:00 – 14:30 WIB</strong></span>
+            <span>Daylight Efficiency: <strong class="text-slate-700 font-semibold">High</strong></span>
           </div>
         </div>
 
       </section>
 
-      <!-- ── Chart 3: Profil Daya Listrik Lampu (Watt) & Arus Beban ── -->
+      <!-- ── Chart 3: Lighting Electrical Power (Watts) & Load Current Profile ── -->
       <section aria-label="Lighting Electrical Demand Profile" class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-3 pb-2.5 border-b border-slate-100">
           <div>
@@ -609,7 +609,7 @@
             <p class="text-xs text-slate-400 mt-0.5">Actual electrical demand telemetry for 4 LED 70W fixtures via PZEM-004T.</p>
           </div>
           <div class="flex items-center gap-2">
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold font-mono bg-slate-50 text-slate-800 border border-slate-200">Max Daya Terpasang: 280 W</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold font-mono bg-slate-50 text-slate-800 border border-slate-200">Max Installed Power: 280 W</span>
           </div>
         </div>
 
@@ -618,17 +618,17 @@
         </div>
 
         <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs text-slate-500 font-mono mt-2">
-          <span>Kapasitas: 4 Fixture LED @ 70W (2 Zona Kontrol PWM)</span>
-          <span class="text-slate-800 font-semibold">Integrasi Submeter PZEM-004T Channel 3</span>
+          <span>Capacity: 4 LED Fixtures @ 70W (2 PWM Control Zones)</span>
+          <span class="text-slate-800 font-semibold">PZEM-004T Channel 3 Submeter Integration</span>
         </div>
       </section>
 
-      <!-- ── Tabel Parameter Telemetri Kelistrikan Submeter Lampu (PZEM-004T Ch-3) ── -->
-      <section aria-label="Tabel Telemetri Kelistrikan Lampu" class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5">
+      <!-- ── Lighting Submeter Electrical Telemetry Table (PZEM-004T Ch-3) ── -->
+      <section aria-label="Lighting Electrical Telemetry Table" class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-2.5 border-b border-slate-100">
           <div>
-            <h2 class="text-sm font-bold text-slate-900">Parameter Telemetri Listrik Submeter Lampu (PZEM-004T Ch-3)</h2>
-            <p class="text-xs text-slate-500">Nilai riil dari database MySQL <code class="font-mono text-teal-700 bg-teal-50 px-1 py-0.5 rounded">iotlabun_sbms</code> diperbarui setiap 3.5 detik</p>
+            <h2 class="text-sm font-bold text-slate-900">Lighting Submeter Electrical Telemetry Parameters (PZEM-004T Ch-3)</h2>
+            <p class="text-xs text-slate-500">Live values from MySQL database <code class="font-mono text-teal-700 bg-teal-50 px-1 py-0.5 rounded">iotlabun_sbms</code> updated every 3.5 seconds</p>
           </div>
           <span class="text-xs font-mono text-slate-500">Last Updated: <strong id="tbl-light-ts" class="text-slate-800">-- WIB</strong></span>
         </div>
@@ -637,11 +637,11 @@
           <table class="w-full text-xs text-left border-collapse">
             <thead>
               <tr class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
-                <th class="py-2.5 px-3">Parameter Kelistrikan</th>
-                <th class="py-2.5 px-3">Nilai Real-Time</th>
-                <th class="py-2.5 px-3">Satuan</th>
-                <th class="py-2.5 px-3">Rentang Nominal</th>
-                <th class="py-2.5 px-3">Kondisi / Evaluasi</th>
+                <th class="py-2.5 px-3">Electrical Parameter</th>
+                <th class="py-2.5 px-3">Real-Time Value</th>
+                <th class="py-2.5 px-3">Unit</th>
+                <th class="py-2.5 px-3">Nominal Range</th>
+                <th class="py-2.5 px-3">Condition / Evaluation</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 font-mono text-slate-700">
@@ -657,48 +657,48 @@
                 <td id="tbl-light-pwr-kw" class="py-2.5 px-3 font-bold text-slate-900">--</td>
                 <td class="py-2.5 px-3 text-slate-500">kW</td>
                 <td class="py-2.5 px-3 text-slate-500">0.000 – 0.280 kW</td>
-                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">Beban Ringan</span></td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">Light Load</span></td>
               </tr>
               <tr>
-                <td class="py-2.5 px-3 font-medium text-slate-900">Tegangan Listrik (Voltage)</td>
+                <td class="py-2.5 px-3 font-medium text-slate-900">Voltage</td>
                 <td id="tbl-light-volt" class="py-2.5 px-3 font-bold text-slate-900">--</td>
                 <td class="py-2.5 px-3 text-slate-500">V</td>
                 <td class="py-2.5 px-3 text-slate-500">220 – 240 V (PLN)</td>
-                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">Stabil (&plusmn;5%)</span></td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">Stable (&plusmn;5%)</span></td>
               </tr>
               <tr>
                 <td class="py-2.5 px-3 font-medium text-slate-900">Load Current</td>
                 <td id="tbl-light-curr" class="py-2.5 px-3 font-bold text-slate-900">--</td>
                 <td class="py-2.5 px-3 text-slate-500">A</td>
                 <td class="py-2.5 px-3 text-slate-500">0.00 – 1.50 A</td>
-                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">Aman</span></td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">Safe</span></td>
               </tr>
               <tr>
-                <td class="py-2.5 px-3 font-medium text-slate-900">Frekuensi Jaringan (Frequency)</td>
+                <td class="py-2.5 px-3 font-medium text-slate-900">Grid Frequency</td>
                 <td id="tbl-light-freq" class="py-2.5 px-3 font-bold text-slate-900">--</td>
                 <td class="py-2.5 px-3 text-slate-500">Hz</td>
                 <td class="py-2.5 px-3 text-slate-500">49.8 – 50.2 Hz</td>
-                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">Sinkron Grid PLN</span></td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">PLN Grid Synced</span></td>
               </tr>
               <tr>
                 <td class="py-2.5 px-3 font-medium text-slate-900">Reactive Power</td>
                 <td id="tbl-light-react" class="py-2.5 px-3 font-bold text-slate-900">--</td>
                 <td class="py-2.5 px-3 text-slate-500">kVAR</td>
                 <td class="py-2.5 px-3 text-slate-500">&lt; 0.05 kVAR</td>
-                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">Sangat Kecil</span></td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">Very Low</span></td>
               </tr>
               <tr>
                 <td class="py-2.5 px-3 font-medium text-slate-900">Apparent Power</td>
                 <td id="tbl-light-app" class="py-2.5 px-3 font-bold text-slate-900">--</td>
                 <td class="py-2.5 px-3 text-slate-500">kVA</td>
                 <td class="py-2.5 px-3 text-slate-500">0.00 – 0.30 kVA</td>
-                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">Sesuai Kapasitas</span></td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">Within Capacity</span></td>
               </tr>
               <tr>
                 <td class="py-2.5 px-3 font-medium text-slate-900">Power Factor (PF)</td>
                 <td id="tbl-light-pf" class="py-2.5 px-3 font-bold text-teal-700">--</td>
                 <td class="py-2.5 px-3 text-slate-500">cos &phi;</td>
-                <td class="py-2.5 px-3 text-slate-500">&gt; 0.90 (Driver LED)</td>
+                <td class="py-2.5 px-3 text-slate-500">&gt; 0.90 (LED Driver)</td>
                 <td class="py-2.5 px-3"><span id="tbl-light-pf-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">Standby (Driver Idle)</span></td>
               </tr>
               <tr>
@@ -706,7 +706,7 @@
                 <td id="tbl-light-kwh" class="py-2.5 px-3 font-bold text-teal-900 text-sm">--</td>
                 <td class="py-2.5 px-3 text-slate-500">kWh</td>
                 <td class="py-2.5 px-3 text-slate-500">PZEM Cumulative Wh / 1000</td>
-                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">Tercatat Akurat</span></td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">Accurately Logged</span></td>
               </tr>
             </tbody>
           </table>
@@ -723,16 +723,16 @@
             </h2>
             <p class="text-xs text-slate-500">Download voltage, current, active power, and kWh telemetry from Submeter 3 (Lighting).</p>
           </div>
-          <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-900 border border-slate-200">Tabel: iotlabun_sbms.data_energy (id_kwh=3)</span>
+          <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-900 border border-slate-200">Table: iotlabun_sbms.data_energy (id_kwh=3)</span>
         </div>
 
         <div class="flex flex-wrap items-end gap-3 pt-2">
           <div>
-            <label for="export-light-from" class="text-xs text-slate-500 block mb-1">Dari Tanggal:</label>
+            <label for="export-light-from" class="text-xs text-slate-500 block mb-1">From Date:</label>
             <input type="date" id="export-light-from" class="text-xs px-3 py-2 rounded-lg border border-slate-200 font-mono bg-white focus:outline-none focus:ring-2 focus:ring-slate-600" />
           </div>
           <div>
-            <label for="export-light-to" class="text-xs text-slate-500 block mb-1">Sampai Tanggal:</label>
+            <label for="export-light-to" class="text-xs text-slate-500 block mb-1">To Date:</label>
             <input type="date" id="export-light-to" class="text-xs px-3 py-2 rounded-lg border border-slate-200 font-mono bg-white focus:outline-none focus:ring-2 focus:ring-slate-600" />
           </div>
           <button id="btn-export-light" onclick="window.BemsExport ? window.BemsExport.openModal('energy_lighting') : window.LightingService.exportCSV()" class="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-900 text-white shadow-sm flex items-center transition-all cursor-pointer">
@@ -745,10 +745,10 @@
       <!-- ── Footer ── -->
       <footer class="flex flex-wrap items-center justify-between text-xs text-slate-400 pt-4 border-t border-slate-200/70 px-1 mt-6">
         <div>
-          <p class="font-medium text-slate-600">BEMS Living Lab · Departemen Teknik Elektro FT UNS</p>
+          <p class="font-medium text-slate-600">BEMS Living Lab · Department of Electrical Engineering, FT UNS</p>
           <p class="text-[11px] text-slate-400 mt-0.5">Dedicated Lighting Monitoring System for 4 LED Fixtures — BEMS Living Lab</p>
         </div>
-        <p class="font-mono text-right text-[11px]">Broker MQTT: <span class="font-semibold text-slate-600">128.199.206.166:1883</span> · MySQL: <span class="font-semibold text-slate-600">iotlabun_sbms (Ch-3)</span></p>
+        <p class="font-mono text-right text-[11px]">MQTT Broker: <span class="font-semibold text-slate-600">128.199.206.166:1883</span> · MySQL: <span class="font-semibold text-slate-600">iotlabun_sbms (Ch-3)</span></p>
       </footer>
 
     </main>
@@ -771,7 +771,7 @@
   renderSidebar("lighting-control");
   renderTopbar("Lighting Monitoring", "Lighting Monitoring & Environmental Control");
 
-  // Inisialisasi tanggal ekspor ke hari ini
+  // Initialize export dates to today
   document.addEventListener("DOMContentLoaded", () => {
     const today = new Date().toISOString().split("T")[0];
     const from = document.getElementById("export-light-from");
@@ -779,7 +779,7 @@
     if (from) from.value = today;
     if (to) to.value = today;
 
-    // Start MQTT jika fungsi ada
+    // Start MQTT if available
     if (window.MqttClient && typeof window.MqttClient.connect === "function") {
       window.MqttClient.connect();
     }

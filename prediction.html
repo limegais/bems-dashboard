@@ -55,18 +55,18 @@
       <section class="page-head">
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h1 class="page-title text-2xl font-bold text-slate-900 tracking-tight">Prediksi Beban &amp; Cuaca</h1>
-            <p class="page-subtitle text-sm text-slate-500 mt-1">Perbandingan 6 model peramalan beban listrik dan kondisi lingkungan.</p>
+            <h1 class="page-title text-2xl font-bold text-slate-900 tracking-tight">Load &amp; Weather Prediction</h1>
+            <p class="page-subtitle text-sm text-slate-500 mt-1">Comparison of 6 forecasting models for electrical load and environmental conditions.</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2.5">
             <div id="active-algo-badge" class="bg-white px-3 py-1.5 rounded-lg border border-slate-200 text-xs flex items-center gap-2">
-              <!-- diisi JS -->
+              <!-- populated by JS -->
             </div>
             <button id="btn-rerun-inference" onclick="window.PredictionService.reRunInference()" class="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer">
               Re-run
             </button>
-            <button id="btn-prediction-export" onclick="window.BemsExport ? window.BemsExport.openModal('prediction') : null" class="px-4 py-2 rounded-lg bg-[#0f6b64] hover:bg-[#0b544e] text-white text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer" title="Export Data Prediksi">
+            <button id="btn-prediction-export" onclick="window.BemsExport ? window.BemsExport.openModal('prediction') : null" class="px-4 py-2 rounded-lg bg-[#0f6b64] hover:bg-[#0b544e] text-white text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer" title="Export Prediction Data">
               Export Data
             </button>
           </div>
@@ -75,29 +75,29 @@
         <!-- Horizon Filter -->
         <div class="mt-4 pt-3 border-t border-slate-200/60 flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-xl border border-slate-200 shadow-2xs">
-            <button onclick="window.PredictionService.setHorizon('24h')" data-horizon="24h" class="pred-horizon-btn px-3.5 py-1.5 text-xs font-bold rounded-lg bg-teal-800 text-white shadow-2xs">24 Jam ke Depan (Hourly)</button>
-            <button onclick="window.PredictionService.setHorizon('7d')" data-horizon="7d" class="pred-horizon-btn px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-600 hover:bg-slate-200 transition-colors">7 Hari ke Depan (Daily)</button>
+            <button onclick="window.PredictionService.setHorizon('24h')" data-horizon="24h" class="pred-horizon-btn px-3.5 py-1.5 text-xs font-bold rounded-lg bg-teal-800 text-white shadow-2xs">Next 24 Hours (Hourly)</button>
+            <button onclick="window.PredictionService.setHorizon('7d')" data-horizon="7d" class="pred-horizon-btn px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-600 hover:bg-slate-200 transition-colors">Next 7 Days (Daily)</button>
           </div>
           <div class="flex items-center gap-3 text-xs text-slate-500 font-mono">
-            <span>Data Training: <strong class="text-slate-800">90 Hari Riil IoT Lab</strong></span>
+            <span>Training Data: <strong class="text-slate-800">90 Days Real IoT Lab</strong></span>
             <span>·</span>
             <span>Input Features: <strong class="text-slate-800">14 Parameters (Weather, Power, Occupancy, Calendar)</strong></span>
           </div>
         </div>
       </section>
 
-      <!-- ── SELECTOR 6 ALGORITMA ── -->
-      <section class="algo-selector-wrap" aria-label="Pilihan Algoritma Prediksi">
+      <!-- ── 6 ALGORITHM SELECTOR ── -->
+      <section class="algo-selector-wrap" aria-label="Prediction Algorithm Selector">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
           <div>
-            <h2 class="text-sm font-bold text-slate-900">Pilih Model Prediksi</h2>
+            <h2 class="text-sm font-bold text-slate-900">Select Prediction Model</h2>
           </div>
           <div id="algo-description" class="algo-description-box text-xs text-slate-500 max-w-md text-right hidden lg:block">
-            <!-- diisi JS -->
+            <!-- populated by JS -->
           </div>
         </div>
 
-        <!-- Tombol 6 Algoritma -->
+        <!-- 6 Algorithm Buttons -->
         <div class="flex flex-wrap gap-2" id="algo-btn-group">
           <button class="algo-btn" data-algo="sarima" onclick="window.PredictionService.selectAlgorithm('sarima')">
             <span class="algo-tag bg-slate-100 text-slate-600 mr-1.5">STAT</span>SARIMA
@@ -119,26 +119,26 @@
           </button>
         </div>
 
-        <!-- Description bawah mobile -->
+        <!-- Mobile description below -->
         <div id="algo-description-mobile" class="algo-description-box text-xs text-slate-500 mt-3 lg:hidden">
-          <!-- diisi JS -->
+          <!-- populated by JS -->
         </div>
       </section>
 
       <!-- ── 5 KPI Cards ── -->
-      <section aria-label="KPI Ringkasan Prediksi AI" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+      <section aria-label="AI Prediction Summary KPIs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
 
         <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 hover:border-teal-300 transition-all flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">24-Hour Energy Forecast Jam</span>
+              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">24-Hour Energy Forecast</span>
               <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 font-mono">Total kWh</span>
             </div>
             <strong id="pred-kwh-val" class="text-2xl font-bold text-teal-900 font-mono tracking-tight block">-- kWh</strong>
-            <p class="text-xs text-teal-700 font-medium mt-1">Estimasi hemat vs hari kemarin</p>
+            <p class="text-xs text-teal-700 font-medium mt-1">Estimated savings vs yesterday</p>
           </div>
           <div class="pt-3 border-t border-slate-100 mt-3 flex items-center justify-between text-xs text-slate-500 font-mono">
-            <span>Estimasi Biaya:</span>
+            <span>Estimated Cost:</span>
             <strong id="pred-cost-val" class="text-slate-800 font-bold">--</strong>
           </div>
         </div>
@@ -154,51 +154,51 @@
           </div>
           <div class="pt-3 border-t border-slate-100 mt-3 flex items-center justify-between text-xs text-slate-500 font-mono">
             <span>Demand Status:</span>
-            <span class="text-slate-700 font-bold">Aman (&lt; 3.2 kW)</span>
+            <span class="text-slate-700 font-bold">Safe (&lt; 3.2 kW)</span>
           </div>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 hover:border-slate-300 transition-all flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Forecasted Peak Tempak</span>
+              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Forecasted Peak Temp</span>
               <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-50 text-slate-700 border border-slate-200 font-mono">Outdoor Ta</span>
             </div>
             <strong id="pred-weather-temp" class="text-2xl font-bold text-slate-900 font-mono tracking-tight block">-- °C</strong>
-            <p class="text-xs text-slate-400 mt-1">Kondisi: Terik Siang (Cerah Berawan)</p>
+            <p class="text-xs text-slate-400 mt-1">Condition: Hot Midday (Partly Cloudy)</p>
           </div>
           <div class="pt-3 border-t border-slate-100 mt-3 flex items-center justify-between text-xs text-slate-500 font-mono">
             <span>Cooling Demand:</span>
-            <strong class="text-slate-700 font-bold">Tinggi (12:00–14:30)</strong>
+            <strong class="text-slate-700 font-bold">High (12:00–14:30)</strong>
           </div>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 hover:border-slate-300 transition-all flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Radiasi Surya Maksimum</span>
+              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Maximum Solar Irradiance</span>
               <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-50 text-slate-800 border border-slate-200 font-mono">Solar G</span>
             </div>
             <strong id="pred-weather-solar" class="text-2xl font-bold text-slate-900 font-mono tracking-tight block">-- W/m²</strong>
-            <p class="text-xs text-slate-400 mt-1">Potensi Penetrasi Cahaya Fasad</p>
+            <p class="text-xs text-slate-400 mt-1">Facade Daylight Penetration Potential</p>
           </div>
           <div class="pt-3 border-t border-slate-100 mt-3 flex items-center justify-between text-xs text-slate-500 font-mono">
             <span>Daylight Harvest:</span>
-            <strong class="text-teal-700 font-bold">Sangat Menguntungkan</strong>
+            <strong class="text-teal-700 font-bold">Highly Favorable</strong>
           </div>
         </div>
 
         <div class="bg-white via-white rounded-2xl border border-teal-200/80 shadow-sm p-4 hover:border-teal-300 transition-all flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-semibold text-teal-800 uppercase tracking-wider">Akurasi Model Aktif</span>
+              <span class="text-xs font-semibold text-teal-800 uppercase tracking-wider">Active Model Accuracy</span>
               <span id="pred-confidence-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-100 text-teal-900 font-mono">Confidence</span>
             </div>
             <div class="flex items-baseline gap-1.5">
               <span class="text-xs font-bold text-slate-400 font-mono">R² =</span>
               <strong id="pred-model-r2" class="text-2xl font-bold text-teal-900 font-mono tracking-tight">--</strong>
             </div>
-            <p class="text-xs text-slate-500 mt-1">Hasil evaluasi holdout test</p>
+            <p class="text-xs text-slate-500 mt-1">Holdout test evaluation result</p>
           </div>
           <div class="pt-3 border-t border-teal-100 mt-3 flex items-center justify-between text-xs text-slate-600 font-mono">
             <span>MAPE: <strong id="pred-model-mape" class="text-teal-800 font-bold">--%</strong></span>
@@ -208,25 +208,25 @@
 
       </section>
 
-      <!-- ── GRAFIK PREDIKSI BEBAN LISTRIK ── -->
+      <!-- ── ELECTRICAL LOAD FORECAST CHART ── -->
       <section aria-label="BEMS Electrical Load Forecast" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
           <div>
             <div class="flex items-center gap-2 mb-0.5">
               <span class="w-3 h-3 rounded-full bg-teal-600"></span>
-              <h2 class="text-base font-bold text-slate-900">Electrical Load Forecast Profile (Forecasting 24 Jam)</h2>
+              <h2 class="text-base font-bold text-slate-900">Electrical Load Forecast Profile (24-Hour Forecasting)</h2>
             </div>
             <p class="text-xs text-slate-500">Total building power forecast (kW) with 95% confidence intervals.</p>
           </div>
-          <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-slate-50 text-slate-800 border border-slate-200">Zona Jam Puncak Beban: 11:30 – 14:30 WIB</span>
+          <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-slate-50 text-slate-800 border border-slate-200">Peak Load Window: 11:30 – 14:30 WIB</span>
         </div>
 
         <div class="flex flex-wrap items-center gap-3.5 text-xs font-medium text-slate-500 bg-slate-50/70 p-2.5 rounded-xl border border-slate-100">
-          <span class="inline-flex items-center gap-1.5 text-teal-900 font-bold"><span class="w-3 h-3 rounded-full bg-teal-700"></span>Beban Aktual Historis (kW)</span>
-          <span class="inline-flex items-center gap-1.5 font-bold" id="legend-pred-color"><span class="w-3.5 h-0.5 border-t-2 border-dashed border-teal-600"></span>Prediksi Algoritma (kW)</span>
-          <span class="inline-flex items-center gap-1.5 text-slate-800 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>Prediksi AC Ch-1 (kW)</span>
-          <span class="inline-flex items-center gap-1.5 text-slate-800 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>Prediksi Lampu Ch-3 (kW)</span>
-          <span class="inline-flex items-center gap-1.5 text-slate-400 font-mono text-[11px]"><span class="w-3 h-2 rounded bg-slate-200"></span>Pita CI</span>
+          <span class="inline-flex items-center gap-1.5 text-teal-900 font-bold"><span class="w-3 h-3 rounded-full bg-teal-700"></span>Historical Actual Load (kW)</span>
+          <span class="inline-flex items-center gap-1.5 font-bold" id="legend-pred-color"><span class="w-3.5 h-0.5 border-t-2 border-dashed border-teal-600"></span>Algorithm Forecast (kW)</span>
+          <span class="inline-flex items-center gap-1.5 text-slate-800 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>AC Ch-1 Forecast (kW)</span>
+          <span class="inline-flex items-center gap-1.5 text-slate-800 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>Lamp Ch-3 Forecast (kW)</span>
+          <span class="inline-flex items-center gap-1.5 text-slate-400 font-mono text-[11px]"><span class="w-3 h-2 rounded bg-slate-200"></span>CI Band</span>
         </div>
 
         <div class="h-[340px] sm:h-[360px] w-full pt-1">
@@ -246,8 +246,8 @@
           </div>
           <div class="p-3 rounded-xl bg-teal-50/50 border border-teal-200/80 flex items-center justify-between text-xs font-mono">
             <div>
-              <span class="text-teal-900 font-sans font-bold block">Stop Kontak (Ch-2)</span>
-              <span class="text-slate-500 text-[11px]">PC, Server, &amp; Instrumen</span>
+              <span class="text-teal-900 font-sans font-bold block">Power Outlets (Ch-2)</span>
+              <span class="text-slate-500 text-[11px]">PC, Server, &amp; Instruments</span>
             </div>
             <div class="text-right">
               <strong id="pred-ch2-kwh" class="text-teal-900 font-bold text-sm block">-- kWh</strong>
@@ -257,7 +257,7 @@
           <div class="p-3 rounded-xl bg-slate-50/50 border border-slate-200/80 flex items-center justify-between text-xs font-mono">
             <div>
               <span class="text-slate-900 font-sans font-bold block">Lighting (Ch-3)</span>
-              <span class="text-slate-500 text-[11px]">4 Fixture LED 70W (2-Zona)</span>
+              <span class="text-slate-500 text-[11px]">4 LED Fixtures 70W (2-Zone)</span>
             </div>
             <div class="text-right">
               <strong id="pred-ch3-kwh" class="text-slate-900 font-bold text-sm block">-- kWh</strong>
@@ -267,49 +267,49 @@
         </div>
       </section>
 
-      <!-- ── GRAFIK CUACA ── -->
-      <section aria-label="Prediksi Cuaca Mikroklimat Outdoor" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 space-y-4">
+      <!-- ── WEATHER CHART ── -->
+      <section aria-label="Outdoor Microclimate Weather Forecast" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
           <div>
             <div class="flex items-center gap-2 mb-0.5">
               <span class="w-3 h-3 rounded-full bg-slate-600"></span>
-              <h2 class="text-base font-bold text-slate-900">Prakiraan Cuaca Mikroklimat Outdoor (Stasiun Cuaca NNZN &amp; Model AI)</h2>
+              <h2 class="text-base font-bold text-slate-900">Outdoor Microclimate Weather Forecast (NNZN Weather Station &amp; AI Model)</h2>
             </div>
             <p class="text-xs text-slate-500">24-hour forecast of outdoor ambient temp (°C), solar irradiance (W/m²), and humidity.</p>
           </div>
-          <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-slate-50 text-slate-700 border border-slate-200">Sumber: NNZN Weather Station</span>
+          <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-slate-50 text-slate-700 border border-slate-200">Source: NNZN Weather Station</span>
         </div>
         <div class="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-500 bg-slate-50/70 p-2.5 rounded-xl border border-slate-100">
-          <span class="inline-flex items-center gap-1.5 text-slate-800 font-bold"><span class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>Suhu Luar (°C) — Sumbu Kiri</span>
-          <span class="inline-flex items-center gap-1.5 text-slate-800 font-bold"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>Radiasi Matahari (W/m²) — Sumbu Kanan</span>
-          <span class="inline-flex items-center gap-1.5 text-teal-800 font-semibold"><span class="w-3.5 h-0.5 border-t-2 border-dashed border-teal-600"></span>Kelembapan Relatif (% RH)</span>
+          <span class="inline-flex items-center gap-1.5 text-slate-800 font-bold"><span class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>Outdoor Temp (°C) — Left Axis</span>
+          <span class="inline-flex items-center gap-1.5 text-slate-800 font-bold"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>Solar Irradiance (W/m²) — Right Axis</span>
+          <span class="inline-flex items-center gap-1.5 text-teal-800 font-semibold"><span class="w-3.5 h-0.5 border-t-2 border-dashed border-teal-600"></span>Relative Humidity (% RH)</span>
         </div>
         <div class="h-[320px] w-full pt-1">
           <canvas id="weatherForecastChart"></canvas>
         </div>
       </section>
 
-      <!-- ── TABEL PREDIKSI ── -->
-      <section aria-label="Tabel Prakiraan Jam demi Jam" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 space-y-4">
+      <!-- ── FORECAST TABLE ── -->
+      <section aria-label="Hour-by-Hour Forecast Table" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
           <div>
-            <h2 class="text-sm font-bold text-slate-900">Rangkuman Horison Prediksi Jam-demi-Jam &amp; Panduan Tindakan Otomasi</h2>
+            <h2 class="text-sm font-bold text-slate-900">Hour-by-Hour Forecast Horizon Summary &amp; Automation Action Guide</h2>
             <p class="text-xs text-slate-500">Direct correlation between outdoor weather forecast and cooling load demand.</p>
           </div>
-          <span class="text-xs font-mono text-slate-500">Interval Sampel: <strong class="text-slate-800">Per 3 Jam</strong></span>
+          <span class="text-xs font-mono text-slate-500">Sample Interval: <strong class="text-slate-800">Every 3 Hours</strong></span>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-left border-collapse">
             <thead>
               <tr class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
-                <th class="py-2.5 px-3">Waktu Horison</th>
+                <th class="py-2.5 px-3">Horizon Time</th>
                 <th class="py-2.5 px-3">Forecasted Total Load</th>
                 <th class="py-2.5 px-3">HVAC Load</th>
                 <th class="py-2.5 px-3">Lighting Load</th>
-                <th class="py-2.5 px-3">Prakiraan Cuaca</th>
-                <th class="py-2.5 px-3">Radiasi Surya</th>
-                <th class="py-2.5 px-3">RH Luar</th>
-                <th class="py-2.5 px-3">Rekomendasi Tindakan BEMS</th>
+                <th class="py-2.5 px-3">Weather Forecast</th>
+                <th class="py-2.5 px-3">Solar Irradiance</th>
+                <th class="py-2.5 px-3">Outdoor RH</th>
+                <th class="py-2.5 px-3">Recommended BEMS Action</th>
               </tr>
             </thead>
             <tbody id="forecast-table-tbody" class="divide-y divide-slate-100">
@@ -319,43 +319,43 @@
         </div>
       </section>
 
-      <!-- ── BENCHMARK 6 ALGORITMA ── -->
-      <section aria-label="Benchmark dan Insight" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- ── 6 ALGORITHM BENCHMARK ── -->
+      <section aria-label="Benchmark and Insights" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-        <!-- Insight Prescriptive -->
+        <!-- Prescriptive Insights -->
         <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 space-y-3.5">
           <div class="flex items-center gap-2 pb-2.5 border-b border-slate-100">
             <svg class="w-4 h-4 text-teal-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <h3 class="text-sm font-bold text-slate-900">Rekomendasi Preventif BEMS</h3>
+            <h3 class="text-sm font-bold text-slate-900">BEMS Preventive Recommendations</h3>
           </div>
           <div class="space-y-3 text-xs">
             <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
               <strong class="text-slate-900 font-bold block">Peak Shaving (12:45 – 13:45 WIB)</strong>
-              <p class="text-slate-600 leading-relaxed">Beban puncak diprediksi <strong class="font-mono text-slate-900">2,68 kW</strong> pada 13:15 WIB; naikkan setpoint AC <strong class="font-mono">+0,5 °C</strong> pukul 12:45 WIB.</p>
+              <p class="text-slate-600 leading-relaxed">Peak load is forecasted at <strong class="font-mono text-slate-900">2,68 kW</strong> at 13:15 WIB; raise the AC setpoint by <strong class="font-mono">+0,5 °C</strong> at 12:45 WIB.</p>
             </div>
             <div class="p-3.5 rounded-xl bg-teal-50/60 border border-teal-200 space-y-1">
               <strong class="text-slate-900 font-bold block">Daylight Harvesting (11:00 – 14:00 WIB)</strong>
-              <p class="text-slate-600 leading-relaxed">Cahaya alami jendela barat mencukupi untuk peredupan lampu Zona 1.</p>
+              <p class="text-slate-600 leading-relaxed">Natural light from the west window is sufficient to dim Zone 1 lighting.</p>
             </div>
             <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-              <strong class="text-slate-900 font-bold block">Pre-Cooling Pagi (07:15 – 07:45 WIB)</strong>
-              <p class="text-slate-600 leading-relaxed">Suhu luar rendah di pagi hari dapat dimanfaatkan sebelum beban siang.</p>
+              <strong class="text-slate-900 font-bold block">Morning Pre-Cooling (07:15 – 07:45 WIB)</strong>
+              <p class="text-slate-600 leading-relaxed">Cool outdoor morning temperatures can be utilized before the midday load.</p>
             </div>
           </div>
         </div>
 
-        <!-- Benchmark Tabel 6 Algoritma -->
+        <!-- 6 Algorithm Benchmark Table -->
         <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 space-y-3.5">
           <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
-            <h3 class="text-sm font-bold text-slate-900">Perbandingan Kinerja 6 Algoritma (Holdout Test)</h3>
+            <h3 class="text-sm font-bold text-slate-900">6-Algorithm Performance Comparison (Holdout Test)</h3>
             <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-100 text-teal-800 font-mono">Benchmark</span>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-xs text-left border-collapse font-mono">
               <thead>
                 <tr class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
-                  <th class="py-2 px-2.5">Algoritma</th>
-                  <th class="py-2 px-2.5">Tipe</th>
+                  <th class="py-2 px-2.5">Algorithm</th>
+                  <th class="py-2 px-2.5">Type</th>
                   <th class="py-2 px-2.5">R²</th>
                   <th class="py-2 px-2.5">MAPE</th>
                   <th class="py-2 px-2.5">RMSE</th>
@@ -367,7 +367,7 @@
             </table>
           </div>
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-500 leading-relaxed">
-            Klik tombol algoritma di atas untuk mengganti model yang aktif dan melihat perubahan grafik secara langsung.
+            Click any algorithm button above to switch the active model and view the updated forecast chart in real time.
           </div>
         </div>
 
@@ -375,10 +375,10 @@
 
       <footer class="flex flex-wrap items-center justify-between text-xs text-slate-400 pt-4 border-t border-slate-200/70 px-1 mt-6">
         <div>
-          <p class="font-medium text-slate-600">BEMS Living Lab · Departemen Teknik Elektro FT UNS</p>
+          <p class="font-medium text-slate-600">BEMS Living Lab · Department of Electrical Engineering, FT UNS</p>
           <p class="text-[11px] text-slate-400 mt-0.5">Intelligent Electrical Load & Weather Forecasting System — BEMS Living Lab</p>
         </div>
-        <p class="font-mono text-right text-[11px]">Stasiun Cuaca: <span class="font-semibold text-slate-600">NNZN RS485</span> · Data: <span class="font-semibold text-slate-600">90 Hari IoT Lab</span></p>
+        <p class="font-mono text-right text-[11px]">Weather Station: <span class="font-semibold text-slate-600">NNZN RS485</span> · Data: <span class="font-semibold text-slate-600">90 Days IoT Lab</span></p>
       </footer>
 
     </main>
@@ -401,7 +401,7 @@
   renderSidebar("prediction");
   renderTopbar("Prediction", "AI Weather & Electrical Load Forecasting");
 
-  // Render tabel benchmark dari definisi algoritma setelah service dimuat
+  // Render benchmark table from algorithm definitions after the service loads
   function renderBenchmarkTable() {
     const algos = window.PredictionService.getAlgorithms();
     const tbody = document.getElementById("benchmark-table-body");

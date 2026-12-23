@@ -28,17 +28,17 @@
     // Calculated outputs
     pmv: 0.14,
     ppd: 5.4,
-    category: "Kategori I (Kelas A)",
+    category: "Category I (Class A)",
     categoryClass: "bg-teal-50 text-teal-800 border-teal-200",
 
-    // Multi-zone SHT31 sensor network (SHT-1 s.d SHT-6)
+    // Multi-zone SHT31 sensor network (SHT-1 to SHT-6)
     zones: [
-      { id: "node-1", name: "SHT-1 (WB1 - Dekat Jendela)", code: "SHT-1", ta: 25.2, rh: 55.4, tg: 25.8, vel: 0.11, lux: 350, desc: "Dipengaruhi radiasi jendela kaca timur" },
-      { id: "node-2", name: "SHT-2 (WB2 - NW Komputer)", code: "SHT-2", ta: 23.9, rh: 58.5, tg: 24.2, vel: 0.10, lux: 470, desc: "Zona kerja komputer tengah lab" },
-      { id: "node-3", name: "SHT-3 (WB3 - Inner Lab)", code: "SHT-3", ta: 24.5, rh: 57.2, tg: 25.4, vel: 0.14, lux: 510, desc: "Area meja kerja dalam" },
-      { id: "node-4", name: "SHT-4 (WB4 - Area Kanan)", code: "SHT-4", ta: 24.8, rh: 59.1, tg: 25.1, vel: 0.18, lux: 390, desc: "Area meja kerja kanan" },
-      { id: "node-5", name: "SHT-5 (South Wall)", code: "SHT-5", ta: 23.6, rh: 60.1, tg: 24.0, vel: 0.22, lux: 420, desc: "Dinding selatan living lab" },
-      { id: "node-6", name: "SHT-6 (Central / South Hub)", code: "SHT-6", ta: 24.1, rh: 57.8, tg: 24.5, vel: 0.12, lux: 490, desc: "Pusat aktivitas living lab" }
+      { id: "node-1", name: "SHT-1 (WB1 - Near Window)", code: "SHT-1", ta: 25.2, rh: 55.4, tg: 25.8, vel: 0.11, lux: 350, desc: "Affected by east glass window radiation" },
+      { id: "node-2", name: "SHT-2 (WB2 - NW Computer)", code: "SHT-2", ta: 23.9, rh: 58.5, tg: 24.2, vel: 0.10, lux: 470, desc: "Center lab computer work zone" },
+      { id: "node-3", name: "SHT-3 (WB3 - Inner Lab)", code: "SHT-3", ta: 24.5, rh: 57.2, tg: 25.4, vel: 0.14, lux: 510, desc: "Inner workbench area" },
+      { id: "node-4", name: "SHT-4 (WB4 - Right Area)", code: "SHT-4", ta: 24.8, rh: 59.1, tg: 25.1, vel: 0.18, lux: 390, desc: "Right-side workbench area" },
+      { id: "node-5", name: "SHT-5 (South Wall)", code: "SHT-5", ta: 23.6, rh: 60.1, tg: 24.0, vel: 0.22, lux: 420, desc: "Living lab south wall" },
+      { id: "node-6", name: "SHT-6 (Central / South Hub)", code: "SHT-6", ta: 24.1, rh: 57.8, tg: 24.5, vel: 0.12, lux: 490, desc: "Central living lab activity hub" }
     ]
   };
 
@@ -123,26 +123,26 @@
     const absPmv = Math.abs(pmv);
     if (absPmv <= 0.2 && ppd < 6.0) {
       return {
-        label: "Kategori I (Kelas A)",
+        label: "Category I (Class A)",
         desc: "Category I: High Standard (Special Spaces)",
         badgeClass: "bg-teal-50 text-teal-800 border-teal-200"
       };
     } else if (absPmv <= 0.5 && ppd <= 10.0) {
       return {
-        label: "Kategori II (Kelas B)",
-        desc: "Standar Bangunan Baru & Kantor Modern",
+        label: "Category II (Class B)",
+        desc: "New Buildings & Modern Offices Standard",
         badgeClass: "bg-teal-50 text-teal-800 border-teal-200"
       };
     } else if (absPmv <= 0.7 && ppd <= 15.0) {
       return {
-        label: "Kategori III (Kelas C)",
+        label: "Category III (Class C)",
         desc: "Category II: Normal Standard (New/Existing Buildings)",
         badgeClass: "bg-slate-50 text-slate-800 border-slate-200"
       };
     } else {
       return {
-        label: "Kategori IV (Di Luar Standar)",
-        desc: "Perlu Penyesuaian Setpoint AC / Ventilasi",
+        label: "Category IV (Out of Range)",
+        desc: "AC Setpoint / Ventilation Adjustment Required",
         badgeClass: "bg-slate-50 text-slate-800 border-slate-200"
       };
     }
@@ -199,15 +199,15 @@
     }
 
     // Update Sensation text
-    let sensasi = "Netral";
+    let sensasi = "Neutral";
     let sensasiColor = "text-teal-700";
     if (state.pmv > 1.5) { sensasi = "Hot (+2/+3)"; sensasiColor = "text-slate-700"; }
     else if (state.pmv > 0.5) { sensasi = "Warm (+1)"; sensasiColor = "text-slate-700"; }
-    else if (state.pmv > -0.5) { sensasi = "Netral Nyaman (0)"; sensasiColor = "text-teal-700"; }
+    else if (state.pmv > -0.5) { sensasi = "Neutral Comfortable (0)"; sensasiColor = "text-teal-700"; }
     else if (state.pmv > -1.5) { sensasi = "Cool (-1)"; sensasiColor = "text-teal-700"; }
     else { sensasi = "Cold (-2/-3)"; sensasiColor = "text-teal-700"; }
 
-    setEl("thermal-sensation-label", `Sensasi: ${sensasi}`);
+    setEl("thermal-sensation-label", `Sensation: ${sensasi}`);
     const sensSpan = document.getElementById("thermal-sensation-label");
     if (sensSpan) sensSpan.className = `text-sm font-bold ${sensasiColor}`;
 
@@ -241,7 +241,7 @@
 
       let statusBadge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-teal-50 text-teal-700 border border-teal-200">Optimal</span>`;
       if (Math.abs(fangerZone.pmv) > 0.5) {
-        statusBadge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-50 text-slate-700 border border-slate-200">Perhatian</span>`;
+        statusBadge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-50 text-slate-700 border border-slate-200">Attention</span>`;
       }
 
       return `
@@ -285,7 +285,7 @@
       data: {
         datasets: [
           {
-            label: "Kurva Teoritis Fanger (ISO 7730)",
+            label: "Fanger Theoretical Curve (ISO 7730)",
             data: curvePoints,
             showLine: true,
             borderColor: "#0d9488",
@@ -320,7 +320,7 @@
             max: 3,
             title: {
               display: true,
-              text: "Predicted Mean Vote (PMV) — Skala Sensasi Termal",
+              text: "Predicted Mean Vote (PMV) — Thermal Sensation Scale",
               color: "#64748b",
               font: { family: "Source Sans 3", size: 11, weight: "bold" }
             },
@@ -330,9 +330,9 @@
               callback: function (val) {
                 if (val === -3) return "-3 (Cold)";
                 if (val === -2) return "-2 (Cool)";
-                if (val === -1) return "-1 (Agak Sejuk)";
+                if (val === -1) return "-1 (Slightly Cool)";
                 if (val === 0) return "0 (Neutral)";
-                if (val === 1) return "+1 (Agak Hangat)";
+                if (val === 1) return "+1 (Slightly Warm)";
                 if (val === 2) return "+2 (Warm)";
                 if (val === 3) return "+3 (Hot)";
                 return val;
@@ -373,7 +373,7 @@
             callbacks: {
               label: function (ctx) {
                 if (ctx.datasetIndex === 1) {
-                  return `Titik Operasi: PMV ${ctx.parsed.x > 0 ? '+' : ''}${ctx.parsed.x} | PPD ${ctx.parsed.y}%`;
+                  return `Operating Point: PMV ${ctx.parsed.x > 0 ? '+' : ''}${ctx.parsed.x} | PPD ${ctx.parsed.y}%`;
                 }
                 return `PMV: ${ctx.parsed.x > 0 ? '+' : ''}${ctx.parsed.x} -> PPD: ${ctx.parsed.y}%`;
               }
@@ -409,7 +409,7 @@
         labels: labels,
         datasets: [
           {
-            label: "Suhu Udara Ta (°C)",
+            label: "Air Temp Ta (°C)",
             data: taData,
             backgroundColor: "rgba(14, 165, 233, 0.8)",
             borderRadius: 6,
@@ -431,7 +431,7 @@
           },
           {
             type: "line",
-            label: "PMV Indeks (-3 s/d +3)",
+            label: "PMV Index (-3 to +3)",
             data: pmvData,
             borderColor: "#0f172a",
             backgroundColor: "#0f172a",
@@ -455,7 +455,7 @@
             max: 28,
             title: {
               display: true,
-              text: "Suhu (°C)",
+              text: "Temperature (°C)",
               color: "#64748b",
               font: { family: "Source Sans 3", size: 11, weight: "bold" }
             },
@@ -473,7 +473,7 @@
             max: 1.0,
             title: {
               display: true,
-              text: "Indeks PMV",
+              text: "PMV Index",
               color: "#0f172a",
               font: { family: "Source Sans 3", size: 11, weight: "bold" }
             },
@@ -585,7 +585,7 @@
   function exportReport() {
     const reportData = {
       timestamp: new Date().toLocaleString("id-ID"),
-      location: "BEMS Living Lab — Ruang Smart Lab & Workspace",
+      location: "BEMS Living Lab — Smart Lab & Workspace",
       parameters: {
         ta: `${state.ta} °C`,
         tg: `${state.tg} °C`,

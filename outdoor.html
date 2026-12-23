@@ -40,29 +40,29 @@
       <section class="page-head">
         <div class="flex flex-wrap items-center justify-between gap-4 pb-1">
           <div>
-            <h1 class="text-2xl lg:text-[1.75rem] font-bold text-slate-900 tracking-tight">Stasiun Cuaca Luar</h1>
+            <h1 class="text-2xl lg:text-[1.75rem] font-bold text-slate-900 tracking-tight">Outdoor Weather Station</h1>
             <p class="text-xs text-slate-500 mt-1">
-              Pemantauan mikroklimat dan radiasi luar gedung Living Lab.
+              Microclimate and solar radiation monitoring outside the Living Lab building.
             </p>
           </div>
           <div class="flex items-center gap-4">
             <div class="text-right flex flex-col items-end">
               <div class="flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-teal-500" title="Sistem Aktif (Live)"></span>
-                <span class="text-[10px] font-bold tracking-wider text-slate-400 uppercase font-mono">WAKTU SISTEM (UTC+7)</span>
+                <span class="w-2 h-2 rounded-full bg-teal-500" title="System Active (Live)"></span>
+                <span class="text-[10px] font-bold tracking-wider text-slate-400 uppercase font-mono">SYSTEM TIME (UTC+7)</span>
               </div>
               <span id="mqtt-last-update-big" class="font-mono text-lg font-bold text-slate-800 leading-tight">--.--.-- (UTC+7)</span>
               <div class="flex items-center gap-1 mt-0.5 text-[11px] font-mono text-slate-500">
                 <span class="text-slate-400">Refresh data:</span>
-                <button type="button" id="telemetry-countdown-badge" onclick="window.BemsClock ? window.BemsClock.refreshNow() : null" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200/80 font-bold transition-all cursor-pointer shadow-2xs" title="Klik untuk refresh data sekarang">
+                <button type="button" id="telemetry-countdown-badge" onclick="window.BemsClock ? window.BemsClock.refreshNow() : null" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200/80 font-bold transition-all cursor-pointer shadow-2xs" title="Click to refresh data now">
                   <svg class="w-3 h-3 text-teal-600" style="animation-duration: 3s;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                  <span id="telemetry-countdown-val">5 detik</span>
+                  <span id="telemetry-countdown-val">5 sec</span>
                 </button>
               </div>
             </div>
-            <button id="btn-outdoor-export" onclick="window.BemsExport ? window.BemsExport.openModal('sensors_weather') : null" class="px-4 py-2 rounded-lg bg-[#0f6b64] hover:bg-[#0b544e] text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 hover:shadow cursor-pointer" title="Export Data Stasiun Cuaca RS485 (PostgreSQL bems_db)">
+            <button id="btn-outdoor-export" onclick="window.BemsExport ? window.BemsExport.openModal('sensors_weather') : null" class="px-4 py-2 rounded-lg bg-[#0f6b64] hover:bg-[#0b544e] text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 hover:shadow cursor-pointer" title="Export RS485 Weather Station Data (PostgreSQL bems_db)">
               <svg class="w-3.5 h-3.5 text-teal-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-              Export Cuaca (PostgreSQL)
+              Export Weather (PostgreSQL)
             </button>
           </div>
         </div>
@@ -80,7 +80,7 @@
       <section aria-label="Outdoor Weather Summary">
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
 
-          <!-- 1. Suhu Outdoor -->
+          <!-- 1. Outdoor Temperature -->
           <div class="kpi-card bg-white rounded-xl border border-slate-200/90 shadow-sm p-4 flex flex-col justify-between">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Outdoor Temperature</span>
@@ -110,7 +110,7 @@
             <p class="text-[11px] text-slate-400 mt-2 font-medium">FS74-485 · Slave 10</p>
           </div>
 
-          <!-- 3. Radiasi Matahari -->
+          <!-- 3. Solar Irradiance -->
           <div class="kpi-card bg-white rounded-xl border border-slate-200/90 shadow-sm p-4 flex flex-col justify-between">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Solar Irradiance</span>
@@ -119,22 +119,22 @@
             <div class="mt-2">
               <div class="text-3xl font-bold tracking-tight text-slate-900 font-mono whitespace-nowrap" id="nnzn-irradiance">20.0 W/m²</div>
               <div class="mt-3">
-                <span class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-slate-50 text-slate-800 border border-slate-200">Intensitas Rendah</span>
+                <span class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-slate-50 text-slate-800 border border-slate-200">Low Intensity</span>
               </div>
             </div>
             <p class="text-[11px] text-slate-400 mt-2 font-medium">HLS-SI · Slave 11</p>
           </div>
 
-          <!-- 4. Kecepatan Udara -->
+          <!-- 4. Air Velocity -->
           <div class="kpi-card bg-white rounded-xl border border-slate-200/90 shadow-sm p-4 flex flex-col justify-between">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Kecepatan Udara</span>
+              <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Air Velocity</span>
               <svg class="w-4 h-4 text-teal-600 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             </div>
             <div class="mt-2">
               <div class="text-3xl font-bold tracking-tight text-slate-900 font-mono whitespace-nowrap" id="nnzn-airflow-out">0.0 m/s</div>
               <div class="mt-3">
-                <span class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-teal-50 text-teal-700 border border-teal-200">Aliran Tenang</span>
+                <span class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-teal-50 text-teal-700 border border-teal-200">Calm Flow</span>
               </div>
             </div>
             <p class="text-[11px] text-slate-400 mt-2 font-medium">HLS-DTAS · Slave 18</p>
@@ -163,29 +163,29 @@
 
             <div class="flex items-center justify-between w-48 text-[11px] font-mono text-slate-400 mt-1">
               <span>0 W/m²</span>
-              <span>Puncak ~1100</span>
+              <span>Peak ~1100</span>
             </div>
 
             <div class="mt-3">
               <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-50 text-slate-800 border border-slate-200">
                 <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
-                Sensor Halisense HLS-SI
+                Halisense HLS-SI Sensor
               </span>
             </div>
           </div>
 
-          <p class="text-[11px] text-slate-400 mt-2 font-medium">Pengukuran intensitas radiasi surya global permukaan atap Lab</p>
+          <p class="text-[11px] text-slate-400 mt-2 font-medium">Global solar radiation intensity measured on the Lab roof surface</p>
         </section>
 
         <!-- Sensor Detail Grid (8 Columns Span) -->
-        <section aria-label="Detail Telemetri Sensor Fisik" class="xl:col-span-8 bg-white rounded-xl border border-slate-200/90 shadow-sm p-5">
+        <section aria-label="Physical Sensor Telemetry Details" class="xl:col-span-8 bg-white rounded-xl border border-slate-200/90 shadow-sm p-5">
           <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
             <div>
-              <h2 class="text-base font-bold text-slate-900 tracking-tight">Detail Parameter Sensor Outdoor (RS485)</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Komunikasi Modbus RTU 4800 8N1 via NNZN-TCP232 Gateway</p>
+              <h2 class="text-base font-bold text-slate-900 tracking-tight">Outdoor Sensor Parameter Details (RS485)</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Modbus RTU 4800 8N1 communication via NNZN-TCP232 Gateway</p>
             </div>
             <div class="flex items-center gap-1.5 text-xs">
-              <span class="text-slate-500 font-medium">Gateway NNZN</span>
+              <span class="text-slate-500 font-medium">NNZN Gateway</span>
               <span id="nnzn-bridge-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200">
                 <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span> Online
               </span>
@@ -200,17 +200,17 @@
                 <span class="text-[10px] font-mono text-slate-400">Slave 12</span>
               </div>
               <div class="text-2xl font-bold font-mono text-slate-900 tracking-tight" id="nnzn-lx-out">5 lx</div>
-              <p class="text-[11px] text-slate-400 mt-1">Sensor Illuminansi Eksterior</p>
+              <p class="text-[11px] text-slate-400 mt-1">Exterior Illuminance Sensor</p>
             </div>
 
-            <!-- 2. Suhu Outdoor Detail -->
+            <!-- 2. Outdoor Temp Detail -->
             <div class="p-3.5 rounded-xl border border-slate-100 bg-slate-50/60 hover:bg-slate-50 transition-colors">
               <div class="flex items-center justify-between text-slate-500 mb-1">
                 <span class="text-[10px] font-bold uppercase tracking-wider">OUTDOOR TEMP</span>
                 <span class="text-[10px] font-mono text-slate-400">Slave 10</span>
               </div>
               <div class="text-2xl font-bold font-mono text-slate-900 tracking-tight" id="out-th-temp-2">30.5 °C</div>
-              <p class="text-[11px] text-slate-400 mt-1">Probe FS74-485 Termal</p>
+              <p class="text-[11px] text-slate-400 mt-1">FS74-485 Thermal Probe</p>
             </div>
 
             <!-- 3. RH Outdoor Detail -->
@@ -226,27 +226,27 @@
             <!-- 4. Irradiance Detail -->
             <div class="p-3.5 rounded-xl border border-slate-100 bg-slate-50/60 hover:bg-slate-50 transition-colors">
               <div class="flex items-center justify-between text-slate-500 mb-1">
-                <span class="text-[10px] font-bold uppercase tracking-wider">RADIASI SURYA</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider">SOLAR IRRADIANCE</span>
                 <span class="text-[10px] font-mono text-slate-400">Slave 11</span>
               </div>
               <div class="text-2xl font-bold font-mono text-slate-900 tracking-tight" id="out-irr-2">20.0 W/m²</div>
-              <p class="text-[11px] text-slate-400 mt-1">Total Solar Flux Eksterior</p>
+              <p class="text-[11px] text-slate-400 mt-1">Total Exterior Solar Flux</p>
             </div>
 
             <!-- 5. Airflow Detail -->
             <div class="p-3.5 rounded-xl border border-slate-100 bg-slate-50/60 hover:bg-slate-50 transition-colors">
               <div class="flex items-center justify-between text-slate-500 mb-1">
-                <span class="text-[10px] font-bold uppercase tracking-wider">KEC. UDARA</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider">AIR VELOCITY</span>
                 <span class="text-[10px] font-mono text-slate-400">Slave 18</span>
               </div>
               <div class="text-2xl font-bold font-mono text-slate-900 tracking-tight" id="out-airflow-2">0.0 m/s</div>
-              <p class="text-[11px] text-slate-400 mt-1">Kecepatan Aliran Udara</p>
+              <p class="text-[11px] text-slate-400 mt-1">Airflow Velocity</p>
             </div>
 
             <!-- 6. NNZN Bridge Connection -->
             <div class="p-3.5 rounded-xl border border-slate-100 bg-slate-50/60 hover:bg-slate-50 transition-colors">
               <div class="flex items-center justify-between text-slate-500 mb-1">
-                <span class="text-[10px] font-bold uppercase tracking-wider">STATUS BRIDGE</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider">BRIDGE STATUS</span>
                 <span class="text-[10px] font-mono text-slate-400">TCP:502</span>
               </div>
               <div class="text-2xl font-bold font-mono text-teal-700 tracking-tight" id="nnzn-bridge-status-2">Online</div>
@@ -257,12 +257,12 @@
 
       </div>
 
-      <!-- ── Data Table Section: Status Sensor Outdoor — Real-Time ── -->
-      <section aria-label="Tabel Telemetri Sensor Outdoor" class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5">
+      <!-- ── Data Table Section: Outdoor Sensor Status — Real-Time ── -->
+      <section aria-label="Outdoor Sensor Telemetry Table" class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-2 border-b border-slate-100">
           <div>
-            <h2 class="text-base font-bold text-slate-900 tracking-tight">Status Sensor Fisik Outdoor — Real-Time</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Integrasi RS485 Modbus RTU via NNZN-TCP232 Gateway · Polling 10 Detik</p>
+            <h2 class="text-base font-bold text-slate-900 tracking-tight">Outdoor Physical Sensor Status — Real-Time</h2>
+            <p class="text-xs text-slate-500 mt-0.5">RS485 Modbus RTU Integration via NNZN-TCP232 Gateway · 10s Polling</p>
           </div>
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-700 border border-teal-200">
             <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
@@ -274,12 +274,12 @@
           <table class="w-full text-xs text-left">
             <thead>
               <tr class="bg-slate-50/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200/90">
-                <th class="py-3 px-4 font-mono">Kode Tag Sensor</th>
-                <th class="py-3 px-4">Deskripsi Fisik Sensor</th>
+                <th class="py-3 px-4 font-mono">Sensor Tag Code</th>
+                <th class="py-3 px-4">Physical Sensor Description</th>
                 <th class="py-3 px-4 font-mono">Slave ID</th>
-                <th class="py-3 px-4 font-mono">Pembacaan Aktual</th>
+                <th class="py-3 px-4 font-mono">Current Reading</th>
                 <th class="py-3 px-4 font-mono">MQTT State Topic</th>
-                <th class="py-3 px-4">Status Telemetri</th>
+                <th class="py-3 px-4">Telemetry Status</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 font-mono text-slate-700">
@@ -309,7 +309,7 @@
               </tr>
               <tr class="hover:bg-slate-50/60 transition-colors">
                 <td class="py-3 px-4 font-bold text-slate-900">LX_OUT</td>
-                <td class="py-3 px-4 font-sans font-medium text-slate-600">Sensor Illuminansi Cahaya Luar</td>
+                <td class="py-3 px-4 font-sans font-medium text-slate-600">Outdoor Light Illuminance Sensor</td>
                 <td class="py-3 px-4 font-bold text-slate-700">Slave 12</td>
                 <td id="tbl-lxout-val" class="py-3 px-4 font-bold text-slate-700">5.0 lx</td>
                 <td class="py-3 px-4 text-slate-400 text-[11px]">nnzn-weather/sensor/lx_out_lux/state</td>
@@ -321,7 +321,7 @@
               </tr>
               <tr class="hover:bg-slate-50/60 transition-colors">
                 <td class="py-3 px-4 font-bold text-slate-900">AIRFLOW</td>
-                <td class="py-3 px-4 font-sans font-medium text-slate-600">Kecepatan Aliran Udara / Angin (HLS-DTAS)</td>
+                <td class="py-3 px-4 font-sans font-medium text-slate-600">Airflow / Wind Velocity (HLS-DTAS)</td>
                 <td class="py-3 px-4 font-bold text-slate-700">Slave 18</td>
                 <td id="tbl-af-val" class="py-3 px-4 font-bold text-slate-900">0.0 m/s</td>
                 <td class="py-3 px-4 text-slate-400 text-[11px]">nnzn-weather/sensor/airflow_speed/state</td>
@@ -364,7 +364,7 @@
   renderSidebar("outdoor");
   initPageData("outdoor");
 
-  const IRR_MAX = 1100; // W/m² (estimasi puncak radiasi harian)
+  const IRR_MAX = 1100; // W/m² (estimated daily peak irradiance)
 
   function mirrorOutdoor() {
     const ld = window.liveData;
@@ -378,7 +378,7 @@
     ["nnzn-bridge-status","nnzn-bridge-status-2"].forEach(id => {
       const el = document.getElementById(id);
       if (el) {
-        el.textContent = ns === "online" ? "Online" : ns === "offline" ? "Offline" : "Menghubungkan";
+        el.textContent = ns === "online" ? "Online" : ns === "offline" ? "Offline" : "Connecting";
         el.className = ns === "online" ? "text-2xl font-bold font-mono text-teal-700 tracking-tight" : "text-2xl font-bold font-mono text-slate-500 tracking-tight";
       }
     });
@@ -419,7 +419,7 @@
     }
     if (gval) gval.textContent = irr !== null && irr !== undefined ? Math.round(irr) : "—";
 
-    /* ── Tabel status ── */
+    /* ── Status table ── */
     function pillHtml(val) {
       const isOnline = val !== null && val !== undefined;
       return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${ isOnline ?"bg-teal-50 text-teal-700 border border-teal-200" : "bg-slate-100 text-slate-500 border border-slate-200"

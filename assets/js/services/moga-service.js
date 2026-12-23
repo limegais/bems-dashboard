@@ -1,19 +1,19 @@
 /**
  * BEMS Dashboard — MOGA (NSGA-II) Optimization Service
  * ============================================================
- * Mengintegrasikan BEMS Optimization Engine (NSGA-II + MOPSO)
- * dengan dashboard Living Lab.
+ * Integrates the BEMS Optimization Engine (NSGA-II + MOPSO)
+ * with the Living Lab dashboard.
  *
- * Mendukung fleksibilitas pemilihan metode optimasi per subsistem:
- *   1. Semua MOGA (NSGA-II)
- *   2. Semua MOPSO
- *   3. AC: MOGA (NSGA-II) + Lampu: MOPSO
- *   4. AC: MOPSO + Lampu: MOGA (NSGA-II)
- *   5. Kustomisasi bebas via dropdown AC & Lampu
+ * Supports flexible optimization method selection per subsystem:
+ *   1. All MOGA (NSGA-II)
+ *   2. All MOPSO
+ *   3. AC: MOGA (NSGA-II) + Lamp: MOPSO
+ *   4. AC: MOPSO + Lamp: MOGA (NSGA-II)
+ *   5. Custom selection via AC & Lamp dropdowns
  *
- * Menghitung trade-off Pareto Front secara dinamis berdasarkan data
- * sensor live (SHT31, NNZN Outdoor, Lux, Headcount) dan memungkinkan
- * deployment langsung ke aktuator hardware via MQTT.
+ * Dynamically computes Pareto Front trade-offs from live sensor data
+ * (SHT31, NNZN Outdoor, Lux, Headcount) and enables direct deployment
+ * to hardware actuators via MQTT.
  */
 
 (function () {
@@ -70,23 +70,23 @@
 
     // Card 1: Energy Efficiency
     setEl("moga-kpi-savings", `${fmt(knee.savingsPct, 1)}%`);
-    setEl("moga-kpi-daily-kwh", `Konsumsi Harian: ${fmt(knee.dailyKwh, 1)} kWh/hari`);
+    setEl("moga-kpi-daily-kwh", `Daily Consumption: ${fmt(knee.dailyKwh, 1)} kWh/day`);
     setEl("moga-kpi-demand", `${fmt(knee.totalPowerKw, 2)} kW (vs ${fmt(res.baselineEnergy, 2)} kW)`);
 
     // Card 2: PPD Fanger
     setEl("moga-kpi-ppd", `${fmt(knee.ppd, 1)}%`);
-    setEl("moga-kpi-pmv", `PMV Prediksi: ${knee.pmv} (${Math.abs(parseFloat(knee.pmv)) <= 0.2 ? "Netral" : "Nyaman"})`);
-    setEl("moga-kpi-comfort-class", knee.comfortClass.split(" ")[0] + " (" + (Math.abs(parseFloat(knee.pmv)) <= 0.2 ? "Ideal" : "Standar") + ")");
+    setEl("moga-kpi-pmv", `Predicted PMV: ${knee.pmv} (${Math.abs(parseFloat(knee.pmv)) <= 0.2 ? "Neutral" : "Comfortable"})`);
+    setEl("moga-kpi-comfort-class", knee.comfortClass.split(" ")[0] + " (" + (Math.abs(parseFloat(knee.pmv)) <= 0.2 ? "Ideal" : "Standard") + ")");
 
-    // Card 3: Rekomendasi AC Setpoint
+    // Card 3: Recommended AC Setpoint
     setEl("moga-kpi-tset", `${fmt(knee.acSetpoint, 1)} °C`);
-    setEl("moga-kpi-fan", `Kecepatan Blower: ${knee.acFan}`);
-    setEl("moga-kpi-ac-demand", `${fmt(knee.acPowerKw, 2)} kW (Hemat ${fmt(knee.savingsPct * 0.9, 0)}%)`);
+    setEl("moga-kpi-fan", `Blower Speed: ${knee.acFan}`);
+    setEl("moga-kpi-ac-demand", `${fmt(knee.acPowerKw, 2)} kW (Save ${fmt(knee.savingsPct * 0.9, 0)}%)`);
 
-    // Card 4: Dimming Lampu
+    // Card 4: Lamp Dimming
     setEl("moga-kpi-lamp", `Z1: ${knee.lampZ1Pct}% · Z2: ${knee.lampZ2Pct}%`);
-    setEl("moga-kpi-lux", `Iluminansi Meja: ${knee.deskLux} Lux`);
-    setEl("moga-kpi-lamp-demand", `${knee.lampPowerW} W (dari 280 W)`);
+    setEl("moga-kpi-lux", `Desk Illuminance: ${knee.deskLux} Lux`);
+    setEl("moga-kpi-lamp-demand", `${knee.lampPowerW} W (of 280 W)`);
 
     // Card 5: Hypervolume & Spacing
     const finalHv = res.finalHV ? (res.finalHV > 1 ? res.finalHV / (res.finalHV * 1.05) : res.finalHV) : 0.935;
@@ -94,7 +94,7 @@
       ? res.spacingHistory[res.spacingHistory.length - 1]
       : 0.015;
     setEl("moga-kpi-hv", `${fmt(finalHv, 3)} / 1.0`);
-    setEl("moga-kpi-spacing", `Spacing Metric: ${fmt(spacingVal, 3)} (Rata)`);
+    setEl("moga-kpi-spacing", `Spacing Metric: ${fmt(spacingVal, 3)} (Uniform)`);
     setEl("moga-kpi-gens", `${state.generations} Completed Generations`);
 
     // Update Live Environment badges if available
@@ -124,7 +124,7 @@
     setEl("moga-sol-fan", sol.acFan);
     setEl("moga-sol-z1", `${sol.lampZ1Pct}% PWM`);
     setEl("moga-sol-z2", `${sol.lampZ2Pct}% PWM`);
-    setEl("moga-sol-cost", `Rp ${sol.dailyCost.toLocaleString("id-ID")} / hari`);
+    setEl("moga-sol-cost", `Rp ${sol.dailyCost.toLocaleString("id-ID")} / day`);
     setEl("moga-sol-desc", sol.explanation);
 
     const typeBadge = document.getElementById("moga-sol-type");
@@ -148,7 +148,7 @@
     // Update highlight dot on Pareto Chart
     if (charts.pareto && charts.pareto.data.datasets[2]) {
       charts.pareto.data.datasets[2].data = [{ x: sol.savingsPct, y: sol.ppd }];
-      charts.pareto.data.datasets[2].label = `Solusi Terpilih: ${sol.type}`;
+      charts.pareto.data.datasets[2].label = `Selected Solution: ${sol.type}`;
       charts.pareto.update();
     }
 
@@ -197,14 +197,14 @@
         data: {
           datasets: [
             {
-              label: "Individu Terdominasi",
+              label: "Dominated Individuals",
               data: [],
               backgroundColor: "rgba(148, 163, 184, 0.65)",
               pointRadius: 4.5,
               pointHoverRadius: 6,
             },
             {
-              label: "Pareto Front Optimal",
+              label: "Optimal Pareto Front",
               data: [],
               showLine: true,
               borderColor: "#0f766e",
@@ -215,7 +215,7 @@
               tension: 0.25,
             },
             {
-              label: "Solusi Terpilih",
+              label: "Selected Solution",
               data: [],
               backgroundColor: "#475569",
               borderColor: "#475569",
@@ -233,7 +233,7 @@
             tooltip: {
               ...darkTooltip,
               callbacks: {
-                label: ctx => `Penghematan: ${ctx.raw.x.toFixed(1)}% kWh · PPD Discomfort: ${ctx.raw.y.toFixed(1)}%`
+                label: ctx => `Savings: ${ctx.raw.x.toFixed(1)}% kWh · PPD Discomfort: ${ctx.raw.y.toFixed(1)}%`
               }
             }
           },
@@ -241,7 +241,7 @@
             x: {
               title: {
                 display: true,
-                text: "Objective 1: Energy Savings (%) — Makin Tinggi Makin Hemat",
+                text: "Objective 1: Energy Savings (%) — Higher is Better",
                 font: { size: 11, weight: "bold" }
               },
               ticks: { callback: v => `${v}%` },
@@ -249,7 +249,7 @@
             y: {
               title: {
                 display: true,
-                text: "Objective 2: PPD Discomfort (%) — Makin Rendah Makin Nyaman",
+                text: "Objective 2: PPD Discomfort (%) — Lower is Better",
                 font: { size: 11, weight: "bold" }
               },
               ticks: { callback: v => `${v}%` },
@@ -259,7 +259,7 @@
       });
     }
 
-    // 2. Chart Evolusi Hypervolume & Spacing
+    // 2. Hypervolume & Spacing Evolution Chart
     const ctxEvol = document.getElementById("mogaEvolutionChart");
     if (ctxEvol && !charts.evolution) {
       charts.evolution = new Chart(ctxEvol, {
@@ -319,16 +319,16 @@
       });
     }
 
-    // 3. Chart Breakdown Konsumsi Energi
+    // 3. Energy Consumption Breakdown Chart
     const ctxBreak = document.getElementById("mogaBreakdownChart");
     if (ctxBreak && !charts.breakdown) {
       charts.breakdown = new Chart(ctxBreak, {
         type: "bar",
         data: {
-          labels: ["AC Kompresor (kWh)", "Pencahayaan LED (kWh)", "Stop Kontak Lab (kWh)", "Total Energi (kWh/hari)"],
+          labels: ["AC Compressor (kWh)", "LED Lighting (kWh)", "Lab Outlets (kWh)", "Total Energy (kWh/day)"],
           datasets: [
             {
-              label: "Baseline (Sebelum Optimasi)",
+              label: "Baseline (Before Optimization)",
               data: [38.5, 7.2, 12.7, 58.4],
               backgroundColor: "#94a3b8",
               borderRadius: 6
@@ -504,7 +504,7 @@
     const btn = document.getElementById("btn-moga-rerun");
     if (btn) {
       btn.disabled = true;
-      btn.innerHTML = `<svg class="w-4 h-4 animate-spin mr-1.5" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg> Menjalankan Optimasi...`;
+      btn.innerHTML = `<svg class="w-4 h-4 animate-spin mr-1.5" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg> Running Optimization...`;
     }
 
     const toast = document.createElement("div");
@@ -519,11 +519,11 @@
 
       if (btn) {
         btn.disabled = false;
-        btn.innerHTML = `<svg class="w-3.5 h-3.5 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg> Re-Run Optimasi`;
+        btn.innerHTML = `<svg class="w-3.5 h-3.5 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg> Re-Run Optimization`;
       }
 
       toast.className = "fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl shadow-lg text-xs font-semibold text-white bg-teal-800 border border-teal-600 transition-all flex items-center gap-2";
-      toast.innerHTML = `<svg class="w-4 h-4 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Optimasi Selesai: ${state.result?.paretoFront?.length || 0} Solusi Pareto Konvergen!`;
+      toast.innerHTML = `<svg class="w-4 h-4 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Optimization Complete: ${state.result?.paretoFront?.length || 0} Converged Pareto Solutions!`;
       setTimeout(() => toast.remove(), 2500);
     }, 450);
   }
@@ -547,8 +547,8 @@
       ok ? "bg-teal-800 border border-teal-600" : "bg-slate-800 border border-slate-700"
     }`;
     toast.innerHTML = ok
-      ? `<svg class="w-4 h-4 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Berhasil: Solusi ${sol.type} dikirim ke Smartroom via MQTT (AC ${tInt}°C, Z1 ${z1}%, Z2 ${z2}%)!`
-      : `Gagal mengirim: koneksi MQTT WebSocket belum aktif.`;
+      ? `<svg class="w-4 h-4 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Success: ${sol.type} solution sent to Smartroom via MQTT (AC ${tInt}°C, Z1 ${z1}%, Z2 ${z2}%)!`
+      : `Failed to send: MQTT WebSocket connection is not active.`;
     document.body.appendChild(toast);
     setTimeout(() => toast.remove(), 3200);
   }
