@@ -123,15 +123,16 @@
       const rawEnergy = parseFloat(ac.total_energy || 0);
       const totalKwh = rawEnergy > 1000 ? rawEnergy / 1000 : rawEnergy;
 
-      // AC Running / Standby status
-      const isRunning = powerKw > 0.08 || currentA > 0.4;
+      // AC ON / OFF status (prefer live Smartroom AC state when available)
+      const hwAcState = window.liveData?.smartroom?.ac?.ac_state;
+      const isRunning = hwAcState ? (String(hwAcState).toUpperCase() === "ON") : (powerKw > 0.08 || currentA > 0.4);
       const acStatusBadge = document.getElementById("ac-operational-badge");
       if (acStatusBadge) {
         if (isRunning) {
-          acStatusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-teal-500"></span> Compressor Running`;
+          acStatusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-teal-500"></span> AC ON`;
           acStatusBadge.className = "px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200 inline-flex items-center gap-1.5";
         } else {
-          acStatusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-400"></span> Standby / Idle Cycle`;
+          acStatusBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-400"></span> AC OFF`;
           acStatusBadge.className = "px-3 py-1 rounded-full text-xs font-semibold bg-slate-50 text-slate-700 border border-slate-200 inline-flex items-center gap-1.5";
         }
       }

@@ -1244,6 +1244,16 @@
   }
 
   // ── 8. Update Live Table ─────────────────────────────────────────────────────
+  function formatCompactLastData(rawTs) {
+    if (!rawTs) return "—";
+    const s = String(rawTs).trim();
+    if (s.length >= 16) {
+      const m = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+      if (m) return `${m[3]}${m[2]}${m[1]} ${m[4]}:${m[5]}`;
+    }
+    return "—";
+  }
+
   function updateEnergyTable(metrics) {
     const tbody = document.getElementById("energy-telemetry-tbody");
     if (!tbody) return;
@@ -1251,6 +1261,10 @@
     const rows = [
       {
         id: "M-01",
+        slaveId: "Slave 1",
+        zone: "Main Panel · HVAC",
+        topic: "neo-sbms/sensor/pzem_ac/state",
+        ch: "Ch-1",
         name: "Air Conditioner (AC)",
         kwhId: 1,
         color: "text-teal-700",
@@ -1260,10 +1274,15 @@
         freq: metrics.ac.freq,
         pf: metrics.ac.pf,
         kwh: metrics.ac.kwh,
-        ts: metrics.ac.ts ? metrics.ac.ts.substring(11, 19) : "--"
+        ts: metrics.ac.ts ? metrics.ac.ts.substring(11, 19) : "--",
+        lastData: formatCompactLastData(metrics.ac.ts)
       },
       {
         id: "M-02",
+        slaveId: "Slave 2",
+        zone: "Main Panel · Outlets",
+        topic: "neo-sbms/sensor/pzem_outlet/state",
+        ch: "Ch-2",
         name: "Power Outlets",
         kwhId: 2,
         color: "text-teal-700",
@@ -1273,10 +1292,15 @@
         freq: metrics.outlet.freq,
         pf: metrics.outlet.pf,
         kwh: metrics.outlet.kwh,
-        ts: metrics.outlet.ts ? metrics.outlet.ts.substring(11, 19) : "--"
+        ts: metrics.outlet.ts ? metrics.outlet.ts.substring(11, 19) : "--",
+        lastData: formatCompactLastData(metrics.outlet.ts)
       },
       {
         id: "M-03",
+        slaveId: "Slave 3",
+        zone: "Main Panel · Lighting",
+        topic: "neo-sbms/sensor/pzem_lamp/state",
+        ch: "Ch-3",
         name: "Lighting (Lamp)",
         kwhId: 3,
         color: "text-slate-700",
@@ -1286,7 +1310,8 @@
         freq: metrics.lamp.freq,
         pf: metrics.lamp.pf,
         kwh: metrics.lamp.kwh,
-        ts: metrics.lamp.ts ? metrics.lamp.ts.substring(11, 19) : "--"
+        ts: metrics.lamp.ts ? metrics.lamp.ts.substring(11, 19) : "--",
+        lastData: formatCompactLastData(metrics.lamp.ts)
       }
     ];
 
@@ -1294,11 +1319,15 @@
       const isOnline = r.volt > 50;
       const statusBadge = isOnline
         ? '<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200"><span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>Active</span>'
-        : '<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-50 text-slate-500 border border-slate-200">Standby</span>';
+        : '<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-50 text-slate-500 border border-slate-200">Offline</span>';
 
       return `
-        <tr class="border-b border-slate-100 hover:bg-slate-50/70 transition-colors">
-          <td class="py-3 px-3 font-mono text-xs font-bold text-slate-700">${r.id}</td>
+        <tr class="border-b border-slate-100 hover:bg-slate-50/70 transition-colors whitespace-nowrap">
+          <td class="py-3 px-3 font-mono text-xs font-bold text-slate-900">${r.id}</td>
+          <td class="py-3 px-3 font-mono text-xs text-slate-600">${r.slaveId}</td>
+          <td class="py-3 px-3 text-xs text-slate-600">${r.zone}</td>
+          <td class="py-3 px-3 font-mono text-[11px] text-slate-500">${r.topic}</td>
+          <td class="py-3 px-3 font-mono text-xs text-slate-600">${r.ch}</td>
           <td class="py-3 px-3 font-semibold ${r.color} text-xs">${r.name}</td>
           <td class="py-3 px-3">${statusBadge}</td>
           <td class="py-3 px-3 font-mono text-xs font-bold text-slate-900">${fmt(r.pwr, 2)} kW</td>
@@ -1307,7 +1336,8 @@
           <td class="py-3 px-3 font-mono text-xs text-slate-700">${fmt(r.freq, 2)} Hz</td>
           <td class="py-3 px-3 font-mono text-xs text-slate-700">${fmt(r.pf, 2)}</td>
           <td class="py-3 px-3 font-mono text-xs font-bold text-slate-900">${fmtKwh(r.kwh)} kWh</td>
-          <td class="py-3 px-3 font-mono text-[11px] text-slate-400">${r.ts} WIB</td>
+          <td class="py-3 px-3 font-mono text-[11px] text-slate-500">${r.ts} WIB</td>
+          <td class="py-3 px-3 font-mono text-[11px] text-slate-600">${r.lastData}</td>
         </tr>
       `;
     }).join("");
@@ -1335,12 +1365,17 @@
         return;
       }
 
-      const headers = ["Timestamp", "Voltage (V)", "Current (A)", "Frequency (Hz)", "Active Power (kW)", "Reactive Power (VAR)", "Apparent Power (VA)", "Power Factor", "Cumulative Energy (kWh)"];
+      const headers = ["Timestamp", "Status", "Last Data", "Voltage (V)", "Current (A)", "Frequency (Hz)", "Active Power (kW)", "Reactive Power (VAR)", "Apparent Power (VA)", "Power Factor", "Cumulative Energy (kWh)"];
       const csvLines = [headers.join(",")];
 
       rows.forEach(r => {
+        const volt = Number(r.tegangan || 0);
+        const statusStr = volt > 50 ? "Active" : "Standby";
+        const lastDataStr = formatCompactLastData(r.timestamp);
         csvLines.push([
           `"${r.timestamp || ""}"`,
+          statusStr,
+          `"${lastDataStr}"`,
           r.tegangan || 0,
           r.arus || 0,
           r.frekuensi || 0,

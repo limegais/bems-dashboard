@@ -106,6 +106,8 @@
   const state = {
     activeAlgo: "lstm",
     activeHorizon: "24h",
+    customFrom: null,
+    customTo: null,
     isInferring: false,
     realHourlyProfile: null, // 24-bin real historical kW from api_energy.php
     predictions24h: {}
@@ -113,6 +115,7 @@
 
   const charts = {
     loadForecast: null,
+    indoorForecast: null,
     weatherForecast: null
   };
 
@@ -497,8 +500,30 @@
 
     const activeRun = runForecastModel(algoId, base);
 
-    if (horizon === "7d") {
-      // 7-day aggregation (Daily kWh) based on 24-hour forecast + weekday vs weekend factor
+    // Build indoor baseline from live MQTT sensors (with safe defaults)
+    const shtVals = Object.values(window.liveData?.sht || {});
+    const liveTemps = shtVals.map(n => n?.temperature).filter(v => v !== null && !isNaN(v));
+    const liveHums = shtVals.map(n => n?.humidity).filter(v => v !== null && !isNaN(v));
+    const baseInTemp = liveTemps.length ? liveTemps.reduce((a, b) => a + b, 0) / liveTemps.length : 24.8;
+    const baseInHum = liveHums.length ? liveHums.reduce((a, b) => a + b, 0) / liveHums.length : 55.0;
+    const baseCo2 = Number.isFinite(window.liveData?.nnzn?.co2_co2?.value) ? window.liveData.nnzn.co2_co2.value : 580;
+
+    function buildIndoorPoint(outTemp, solar, acLoadNorm, hourOfDay, dayIdx = 0) {
+      const workActive = hourOfDay >= 8 && hourOfDay <= 17;
+      const inTemp = parseFloat((
+        baseInTemp * 0.45 +
+        (outTemp * 0.48 + (workActive ? 0.6 : -0.4) - acLoadNorm * 2.1) * 0.55 +
+        Math.sin(dayIdx * 0.7) * 0.35
+      ).toFixed(1));
+      const inHum = Math.round(Math.max(38, Math.min(75, baseInHum * 0.5 + (62 - acLoadNorm * 8 + (workActive ? -2 : 4)) * 0.5)));
+      const co2 = Math.round(Math.max(410, Math.min(1100, (workActive ? Math.max(baseCo2, 560) : 440) + Math.sin(hourOfDay / 24 * Math.PI * 2 + dayIdx * 0.4) * 90)));
+      const lux = Math.round(Math.max(120, Math.min(620, (workActive ? 390 : 140) + solar * 0.14)));
+      return { inTemp: Math.max(21, Math.min(31, inTemp)), inHum, co2, lux };
+    }
+
+    const normHorizon = horizon === "7d" ? "daily" : horizon;
+
+    const buildDailyForecast = (numDays, startDateObj, horizonTitle) => {
       const labels = [];
       const actualPower = [];
       const predTotal = [];
@@ -508,6 +533,10 @@
       const weatherTemp = [];
       const weatherSolar = [];
       const weatherHum = [];
+      const indoorTemp = [];
+      const indoorHum = [];
+      const indoorCo2 = [];
+      const indoorLux = [];
 
       const baseDailyKwh = activeRun.predFuture.slice(0, 24).reduce((a, b) => a + b, 0);
       const baseAcKwh = base.acSeries.slice(72, 96).reduce((a, b) => a + b, 0);
@@ -515,14 +544,14 @@
       const baseOutKwh = base.outletSeries.slice(72, 96).reduce((a, b) => a + b, 0);
 
       const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-      for (let d = 0; d < 7; d++) {
-        const dt = new Date(now);
-        dt.setDate(now.getDate() + d);
+      for (let d = 0; d < numDays; d++) {
+        const dt = new Date(startDateObj.getTime());
+        dt.setDate(startDateObj.getDate() + d);
         const dow = dt.getDay();
         const isWeekend = dow === 0 || dow === 6;
         const factor = isWeekend ? 0.42 : (0.95 + Math.sin(d * 1.1) * 0.06);
 
-        labels.push(`${dayNames[dow]} ${dt.getDate()}/${dt.getMonth() + 1}`);
+        labels.push(numDays > 14 ? `${dt.getDate()}/${dt.getMonth() + 1}` : `${dayNames[dow]} ${dt.getDate()}/${dt.getMonth() + 1}`);
         const dTot = parseFloat((baseDailyKwh * factor).toFixed(1));
         const dAc = parseFloat((baseAcKwh * factor).toFixed(1));
         const dLamp = parseFloat((baseLampKwh * factor).toFixed(1));
@@ -534,9 +563,18 @@
         predOutlet.push(dOut);
         actualPower.push(d === 0 ? parseFloat((dTot * 0.98).toFixed(1)) : null);
 
-        weatherTemp.push(parseFloat((32.5 + Math.sin(d * 0.9) * 1.2).toFixed(1)));
-        weatherSolar.push(Math.round(780 + Math.cos(d * 0.8) * 90));
-        weatherHum.push(Math.round(62 + Math.sin(d) * 5));
+        const wT = parseFloat((32.5 + Math.sin(d * 0.9) * 1.2).toFixed(1));
+        const wS = Math.round(780 + Math.cos(d * 0.8) * 90);
+        const wH = Math.round(62 + Math.sin(d) * 5);
+        weatherTemp.push(wT);
+        weatherSolar.push(wS);
+        weatherHum.push(wH);
+
+        const inPt = buildIndoorPoint(wT, wS, isWeekend ? 0.25 : 0.78, isWeekend ? 18 : 13, d);
+        indoorTemp.push(inPt.inTemp);
+        indoorHum.push(inPt.inHum);
+        indoorCo2.push(inPt.co2);
+        indoorLux.push(inPt.lux);
       }
 
       const upperConf = predTotal.map(v => parseFloat((v * (1 + algo.mape / 100 * 1.2)).toFixed(1)));
@@ -549,19 +587,91 @@
         upperConfidence: upperConf, lowerConfidence: lowerConf,
         predictedAcPower: predAc, predictedOutletPower: predOutlet, predictedLampPower: predLamp,
         weatherTemp, weatherSolar, weatherHum,
-        totalKwh, peakKw, peakHour: "13:00 WIB (Weekly)",
+        indoorTemp, indoorHum, indoorCo2, indoorLux,
+        totalKwh, peakKw, peakHour: "13:00 WIB (Daily Peak)",
         maxOutdoorTemp: Math.max(...weatherTemp), maxSolar: Math.max(...weatherSolar),
         estCost: Math.round(totalKwh * TARIF_KWH),
         estCarbon: parseFloat((totalKwh * CARBON_FACTOR).toFixed(1)),
         ch1Kwh: parseFloat(predAc.reduce((a, b) => a + b, 0).toFixed(1)),
         ch2Kwh: parseFloat(predOutlet.reduce((a, b) => a + b, 0).toFixed(1)),
         ch3Kwh: parseFloat(predLamp.reduce((a, b) => a + b, 0).toFixed(1)),
-        isDaily: true
+        isDaily: true,
+        horizonTitle
       };
+    };
+
+    if (normHorizon === "daily") {
+      buildDailyForecast(7, now, "Daily (7 Days)");
+    } else if (normHorizon === "monthly") {
+      buildDailyForecast(30, now, "Monthly (30 Days)");
+    } else if (normHorizon === "custom" && state.customFrom && state.customTo) {
+      const dFrom = new Date(state.customFrom + "T00:00:00");
+      const dTo = new Date(state.customTo + "T00:00:00");
+      const diffDays = Math.max(1, Math.min(90, Math.round((dTo - dFrom) / 86400000) + 1));
+      if (diffDays === 1) {
+        // Single-day custom forecast (hourly 24h profile)
+        const labels = [];
+        const indoorTemp = [], indoorHum = [], indoorCo2 = [], indoorLux = [];
+        for (let i = 0; i <= 24; i++) {
+          const h = base.hours[72 + i];
+          labels.push(`${String(h).padStart(2, "0")}:00`);
+          const wT = base.weatherTemp[72 + i];
+          const wS = base.weatherSolar[72 + i];
+          const acNorm = Math.min(1, (base.acSeries[72 + i] || 0) / 1.8);
+          const inPt = buildIndoorPoint(wT, wS, acNorm, h, dFrom.getDate());
+          indoorTemp.push(inPt.inTemp);
+          indoorHum.push(inPt.inHum);
+          indoorCo2.push(inPt.co2);
+          indoorLux.push(inPt.lux);
+        }
+        const predTotal = activeRun.predFuture;
+        const predAc = base.acSeries.slice(72).map(v => parseFloat(v.toFixed(2)));
+        const predOutlet = base.outletSeries.slice(72).map(v => parseFloat(v.toFixed(2)));
+        const predLamp = base.lampSeries.slice(72).map(v => parseFloat(v.toFixed(2)));
+        const totalKwh = parseFloat(predTotal.slice(0, 24).reduce((a, b) => a + b, 0).toFixed(1));
+        let peakKw = 0, peakIdx = 0;
+        predTotal.forEach((v, i) => { if (v > peakKw) { peakKw = v; peakIdx = i; } });
+
+        state.predictions24h = {
+          labels,
+          actualPower: base.totalSeries.slice(72).map((v, i) => (i <= 2 ? parseFloat(v.toFixed(2)) : null)),
+          predictedTotalPower: predTotal,
+          upperConfidence: predTotal.map(v => parseFloat((v * (1 + algo.mape / 100 * 1.2)).toFixed(2))),
+          lowerConfidence: predTotal.map(v => parseFloat((v * Math.max(0.1, 1 - algo.mape / 100 * 1.0)).toFixed(2))),
+          predictedAcPower: predAc, predictedOutletPower: predOutlet, predictedLampPower: predLamp,
+          weatherTemp: base.weatherTemp.slice(72),
+          weatherSolar: base.weatherSolar.slice(72),
+          weatherHum: base.weatherHum.slice(72),
+          indoorTemp, indoorHum, indoorCo2, indoorLux,
+          totalKwh, peakKw: parseFloat(peakKw.toFixed(2)),
+          peakHour: `${labels[peakIdx] || "13:00"} WIB`,
+          maxOutdoorTemp: Math.max(...base.weatherTemp.slice(72)),
+          maxSolar: Math.max(...base.weatherSolar.slice(72)),
+          estCost: Math.round(totalKwh * TARIF_KWH),
+          estCarbon: parseFloat((totalKwh * CARBON_FACTOR).toFixed(1)),
+          ch1Kwh: parseFloat(predAc.slice(0, 24).reduce((a, b) => a + b, 0).toFixed(1)),
+          ch2Kwh: parseFloat(predOutlet.slice(0, 24).reduce((a, b) => a + b, 0).toFixed(1)),
+          ch3Kwh: parseFloat(predLamp.slice(0, 24).reduce((a, b) => a + b, 0).toFixed(1)),
+          isDaily: false,
+          horizonTitle: `Custom (${state.customFrom})`
+        };
+      } else {
+        buildDailyForecast(diffDays, dFrom, `Custom (${state.customFrom} to ${state.customTo})`);
+      }
     } else {
       const labels = [];
+      const indoorTemp = [], indoorHum = [], indoorCo2 = [], indoorLux = [];
       for (let i = 0; i <= 24; i++) {
-        labels.push(`${String(base.hours[72 + i]).padStart(2, "0")}:00`);
+        const h = base.hours[72 + i];
+        labels.push(`${String(h).padStart(2, "0")}:00`);
+        const wT = base.weatherTemp[72 + i];
+        const wS = base.weatherSolar[72 + i];
+        const acNorm = Math.min(1, (base.acSeries[72 + i] || 0) / 1.8);
+        const inPt = buildIndoorPoint(wT, wS, acNorm, h, 0);
+        indoorTemp.push(inPt.inTemp);
+        indoorHum.push(inPt.inHum);
+        indoorCo2.push(inPt.co2);
+        indoorLux.push(inPt.lux);
       }
       const actualPower = base.totalSeries.slice(72).map((v, i) => (i <= 2 ? parseFloat(v.toFixed(2)) : null));
       const predTotal = activeRun.predFuture;
@@ -587,6 +697,7 @@
         weatherTemp: base.weatherTemp.slice(72),
         weatherSolar: base.weatherSolar.slice(72),
         weatherHum: base.weatherHum.slice(72),
+        indoorTemp, indoorHum, indoorCo2, indoorLux,
         totalKwh,
         peakKw: parseFloat(peakKw.toFixed(2)),
         peakHour: `${labels[peakIdx] || "13:00"} WIB`,
@@ -595,7 +706,8 @@
         estCost: Math.round(totalKwh * TARIF_KWH),
         estCarbon: parseFloat((totalKwh * CARBON_FACTOR).toFixed(1)),
         ch1Kwh, ch2Kwh, ch3Kwh,
-        isDaily: false
+        isDaily: false,
+        horizonTitle: "Next 24 Hours (Hourly)"
       };
     }
 
@@ -684,13 +796,47 @@
     setEl("pred-ch2-pct", `${fmt((p.ch2Kwh / sumCh) * 100, 1)}% Total`);
     setEl("pred-ch3-kwh", `${fmt(p.ch3Kwh, 1)} kWh`);
     setEl("pred-ch3-pct", `${fmt((p.ch3Kwh / sumCh) * 100, 1)}% Total`);
+
+    // Dynamic horizon titles
+    const hTitle = p.horizonTitle || "Next 24 Hours (Hourly)";
+    setEl("pred-horizon-label", hTitle);
+    setEl("pred-kwh-label", p.isDaily ? "Total Energy Forecast" : "24-Hour Energy Forecast");
+    setEl("load-chart-title", `Electrical Load Forecast Profile (${hTitle})`);
+    setEl("indoor-chart-title", `Indoor Prediction (${hTitle})`);
+    setEl("weather-chart-title", `Outdoor Microclimate Weather Forecast (${hTitle})`);
+
+    // Indoor Prediction KPI summary cards
+    if (Array.isArray(p.indoorTemp) && p.indoorTemp.length) {
+      const avg = arr => arr.reduce((x, y) => x + y, 0) / arr.length;
+      const inAvgT = avg(p.indoorTemp);
+      const inMinT = Math.min(...p.indoorTemp);
+      const inMaxT = Math.max(...p.indoorTemp);
+      const inAvgRh = avg(p.indoorHum);
+      const inAvgCo2 = avg(p.indoorCo2);
+      const inAvgLux = avg(p.indoorLux);
+
+      setEl("pred-indoor-temp-val", `${fmt(inAvgT, 1)} °C`);
+      setEl("pred-indoor-temp-range", `Min ${fmt(inMinT, 1)} · Max ${fmt(inMaxT, 1)} °C`);
+      setEl("pred-indoor-hum-val", `${Math.round(inAvgRh)} %RH`);
+      setEl("pred-indoor-hum-status", inAvgRh >= 40 && inAvgRh <= 65 ? "Comfort Range (40–65%)" : "Monitor Humidity");
+      setEl("pred-indoor-co2-val", `${Math.round(inAvgCo2)} ppm`);
+      setEl("pred-indoor-co2-status", inAvgCo2 < 600 ? "Optimal (<600 ppm)" : inAvgCo2 < 800 ? "Good (<800 ppm)" : "Ventilation Suggested");
+      setEl("pred-indoor-lux-val", `${Math.round(inAvgLux)} lx`);
+      setEl("pred-indoor-lux-status", inAvgLux >= 350 ? "Task Target Met" : "Supplement Lighting");
+    }
   }
 
   function updateTableForecast() {
     const tbody = document.getElementById("forecast-table-tbody");
     if (!tbody) return;
     const p = state.predictions24h;
-    const indices = p.isDaily ? [0, 1, 2, 3, 4, 5, 6] : [0, 3, 6, 9, 12, 15, 18, 21];
+    let indices = [];
+    if (p.isDaily) {
+      const step = Math.max(1, Math.ceil(p.labels.length / 10));
+      for (let i = 0; i < p.labels.length; i += step) indices.push(i);
+    } else {
+      indices = [0, 3, 6, 9, 12, 15, 18, 21];
+    }
     const unit = p.isDaily ? "kWh" : "kW";
 
     tbody.innerHTML = indices.map(idx => {
@@ -699,39 +845,35 @@
       const totalVal = p.predictedTotalPower[idx];
       const acVal = p.predictedAcPower[idx];
       const lampVal = p.predictedLampPower[idx];
+      const inT = p.indoorTemp?.[idx];
+      const inRh = p.indoorHum?.[idx];
+      const inLx = p.indoorLux?.[idx];
       const temp = p.weatherTemp[idx];
       const solar = p.weatherSolar[idx];
-      const hum = p.weatherHum[idx];
 
-      
       let adviceBadge = "bg-slate-100 text-slate-700", adviceText = "Normal Operation";
       if (solar > 600) {
-        
         adviceBadge = "bg-slate-100 text-slate-800 border border-slate-200";
         adviceText = "Daylight Max & Pre-Cooling AC";
       } else if (solar > 200) {
-        
         adviceBadge = "bg-teal-50 text-teal-800 border border-teal-200";
         adviceText = "Balanced Demand";
       } else if (temp < 25) {
-        
         adviceBadge = "bg-teal-50 text-teal-800 border border-teal-200";
         adviceText = "Eco Setback / Standby";
       }
       const lampDisp = p.isDaily ? `${fmt(lampVal, 1)} kWh` : `${Math.round(lampVal * 1000)} W`;
       return `
-        <tr class="hover:bg-slate-50/80 transition-colors">
+        <tr class="hover:bg-slate-50/80 transition-colors whitespace-nowrap">
           <td class="py-2.5 px-3 font-mono font-bold text-slate-900">${p.isDaily ? time : `${time} WIB`}</td>
           <td class="py-2.5 px-3 font-mono font-bold text-teal-800 text-sm">${fmt(totalVal, p.isDaily ? 1 : 2)} ${unit}</td>
           <td class="py-2.5 px-3 font-mono text-teal-800">${fmt(acVal, p.isDaily ? 1 : 2)} ${unit}</td>
           <td class="py-2.5 px-3 font-mono text-slate-800">${lampDisp}</td>
-          <td class="py-2.5 px-3">
-            <span class="inline-flex items-center gap-1.5 font-medium text-slate-800">
-              ${fmt(temp, 1)} °C
-            </span>
-          </td>
+          <td class="py-2.5 px-3 font-mono font-semibold text-[#0f6b64]">${inT !== undefined ? fmt(inT, 1) + " °C" : "—"}</td>
+          <td class="py-2.5 px-3 font-mono text-slate-700">${inRh !== undefined ? inRh + "%" : "—"}</td>
+          <td class="py-2.5 px-3 font-mono text-slate-700">${inLx !== undefined ? inLx + " lx" : "—"}</td>
+          <td class="py-2.5 px-3 font-mono text-slate-600">${fmt(temp, 1)} °C</td>
           <td class="py-2.5 px-3 font-mono text-slate-600">${solar} W/m²</td>
-          <td class="py-2.5 px-3 font-mono text-slate-500">${hum}%</td>
           <td class="py-2.5 px-3">
             <span class="px-2 py-0.5 rounded text-[10px] font-bold ${adviceBadge}">${adviceText}</span>
           </td>
@@ -837,6 +979,70 @@
       });
     }
 
+    const ctxIndoor = document.getElementById("indoorForecastChart");
+    if (ctxIndoor && !charts.indoorForecast) {
+      charts.indoorForecast = new Chart(ctxIndoor, {
+        type: "line",
+        data: {
+          labels: p.labels,
+          datasets: [
+            {
+              label: "Predicted Indoor Temp (°C)",
+              data: p.indoorTemp || [],
+              borderColor: "#0f6b64",
+              backgroundColor: "rgba(15,107,100,0.10)",
+              borderWidth: 2.3,
+              pointRadius: 2.5,
+              fill: true,
+              tension: 0.3,
+              yAxisID: "yInTemp"
+            },
+            {
+              label: "Predicted Indoor RH (%RH)",
+              data: p.indoorHum || [],
+              borderColor: "#475569",
+              backgroundColor: "transparent",
+              borderWidth: 1.8,
+              borderDash: [5, 4],
+              pointRadius: 0,
+              tension: 0.3,
+              yAxisID: "yInRh"
+            },
+            {
+              label: "CO₂ (ppm ÷ 10)",
+              data: (p.indoorCo2 || []).map(v => parseFloat((v / 10).toFixed(1))),
+              borderColor: "#94a3b8",
+              backgroundColor: "transparent",
+              borderWidth: 1.6,
+              borderDash: [2, 3],
+              pointRadius: 0,
+              tension: 0.3,
+              yAxisID: "yInRh"
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: { legend: { display: false }, tooltip: darkTooltip },
+          scales: {
+            x: { grid: { color: "rgba(226,232,240,0.6)" }, ticks: { font: { family: "monospace", size: 11 }, maxTicksLimit: 12 } },
+            yInTemp: {
+              type: "linear", position: "left", min: 20, max: 32,
+              title: { display: true, text: "Indoor Temp (°C)", font: { size: 11, weight: "bold" } },
+              ticks: { callback: v => `${v}°C` }
+            },
+            yInRh: {
+              type: "linear", position: "right", min: 30, max: 110,
+              grid: { drawOnChartArea: false },
+              title: { display: true, text: "RH (%) / CO₂÷10", font: { size: 11, weight: "bold" } }
+            }
+          }
+        }
+      });
+    }
+
     const ctxWeather = document.getElementById("weatherForecastChart");
     if (ctxWeather && !charts.weatherForecast) {
       charts.weatherForecast = new Chart(ctxWeather, {
@@ -920,6 +1126,13 @@
       charts.loadForecast.options.scales.y.title.text = p.isDaily ? "Daily Energy (kWh/day)" : "Electrical Power (kW)";
       charts.loadForecast.update("active");
     }
+    if (charts.indoorForecast) {
+      charts.indoorForecast.data.labels = p.labels;
+      charts.indoorForecast.data.datasets[0].data = p.indoorTemp || [];
+      charts.indoorForecast.data.datasets[1].data = p.indoorHum || [];
+      charts.indoorForecast.data.datasets[2].data = (p.indoorCo2 || []).map(v => parseFloat((v / 10).toFixed(1)));
+      charts.indoorForecast.update("active");
+    }
     if (charts.weatherForecast) {
       charts.weatherForecast.data.labels = p.labels;
       charts.weatherForecast.data.datasets[0].data = p.weatherTemp;
@@ -969,15 +1182,54 @@
   }
 
   function setHorizon(horizon) {
-    state.activeHorizon = horizon;
+    const norm = horizon === "7d" ? "daily" : horizon;
+    state.activeHorizon = norm;
     document.querySelectorAll(".pred-horizon-btn").forEach(btn => {
-      if (btn.getAttribute("data-horizon") === horizon) {
-        btn.className = "pred-horizon-btn px-3.5 py-1.5 text-xs font-bold rounded-lg bg-teal-800 text-white shadow-2xs";
+      if (btn.getAttribute("data-horizon") === norm) {
+        btn.className = "pred-horizon-btn px-3 py-1.5 text-xs font-bold rounded-lg bg-[#0f6b64] text-white cursor-pointer";
       } else {
-        btn.className = "pred-horizon-btn px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors";
+        btn.className = "pred-horizon-btn px-3 py-1.5 text-xs font-medium rounded-lg text-slate-600 hover:bg-slate-200 transition-colors cursor-pointer";
       }
     });
-    generateForecastData(horizon, state.activeAlgo);
+
+    const customWrap = document.getElementById("pred-custom-range");
+    if (customWrap) {
+      if (norm === "custom") {
+        customWrap.classList.remove("hidden");
+        const fromEl = document.getElementById("pred-custom-from");
+        const toEl = document.getElementById("pred-custom-to");
+        if (fromEl && !fromEl.value) {
+          const today = new Date().toISOString().split("T")[0];
+          const nextW = new Date(Date.now() + 6 * 86400000).toISOString().split("T")[0];
+          fromEl.value = today;
+          if (toEl && !toEl.value) toEl.value = nextW;
+        }
+        state.customFrom = fromEl?.value || state.customFrom;
+        state.customTo = toEl?.value || state.customTo;
+      } else {
+        customWrap.classList.add("hidden");
+      }
+    }
+
+    generateForecastData(norm, state.activeAlgo);
+    updateCharts();
+  }
+
+  function applyCustomRange() {
+    const fromVal = document.getElementById("pred-custom-from")?.value;
+    const toVal = document.getElementById("pred-custom-to")?.value;
+    if (!fromVal || !toVal) {
+      alert("Please select both From and To dates.");
+      return;
+    }
+    if (toVal < fromVal) {
+      alert("End date must be on or after the start date.");
+      return;
+    }
+    state.customFrom = fromVal;
+    state.customTo = toVal;
+    state.activeHorizon = "custom";
+    generateForecastData("custom", state.activeAlgo);
     updateCharts();
   }
 
@@ -992,6 +1244,7 @@
     selectAlgorithm,
     reRunInference,
     setHorizon,
+    applyCustomRange,
     getAlgorithms: () => ALGORITHMS
   };
 

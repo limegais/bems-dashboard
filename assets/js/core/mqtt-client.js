@@ -101,6 +101,182 @@ window.liveTelemetryHistory = {
   solar: []
 };
 
+// ─── Persistent Last-Seen Cache & Offline Detection ──────────────────────────
+const SENSOR_LAST_SEEN_KEY = "bems_sensor_last_seen_v1";
+const SENSOR_OFFLINE_AFTER_MS = 180000; // 3 minutes without packet -> considered Offline
+
+function loadLastSeenCache() {
+  try {
+    const raw = localStorage.getItem(SENSOR_LAST_SEEN_KEY);
+    if (!raw) return;
+    const cache = JSON.parse(raw);
+    if (cache.sht && typeof cache.sht === "object") {
+      Object.entries(cache.sht).forEach(([node, ms]) => {
+        if (window.liveData.sht[node] && typeof ms === "number" && !window.liveData.sht[node].lastSeen) {
+          window.liveData.sht[node].lastSeen = ms;
+        }
+      });
+    }
+    if (cache.nnzn && typeof cache.nnzn === "object") {
+      Object.entries(cache.nnzn).forEach(([tag, ms]) => {
+        if (window.liveData.nnzn[tag] && typeof ms === "number" && !window.liveData.nnzn[tag].lastSeen) {
+          window.liveData.nnzn[tag].lastSeen = ms;
+        }
+      });
+    }
+  } catch (e) {}
+}
+
+let _lastSeenSaveTimer = null;
+function scheduleLastSeenSave() {
+  if (_lastSeenSaveTimer) return;
+  _lastSeenSaveTimer = setTimeout(() => {
+    _lastSeenSaveTimer = null;
+    try {
+      const sht = {};
+      Object.keys(APP_CONFIG.MQTT.SHT_NODES).forEach(node => {
+        const ms = window.liveData.sht[node]?.lastSeen;
+        if (ms) sht[node] = ms;
+      });
+      const nnzn = {};
+      Object.keys(APP_CONFIG.MQTT.NNZN_SENSORS).forEach(tag => {
+        const ms = window.liveData.nnzn[tag]?.lastSeen;
+        if (ms) nnzn[tag] = ms;
+      });
+      localStorage.setItem(SENSOR_LAST_SEEN_KEY, JSON.stringify({ sht, nnzn }));
+    } catch (e) {}
+  }, 1500);
+}
+
+async function fetchBackendLastSeen() {
+  if (typeof window === "undefined" || !window.location || !/^https?:/.test(window.location.protocol)) return;
+  try {
+    const res = await fetch("/api/sensors/last-seen");
+    if (!res.ok) return;
+    const data = await res.json();
+    let updated = false;
+
+    if (data.sht && typeof data.sht === "object") {
+      Object.entries(data.sht).forEach(([node, info]) => {
+        if (!window.liveData.sht[node] || !info?.last_seen) return;
+        const ms = Date.parse(info.last_seen);
+        if (isNaN(ms)) return;
+        if (!window.liveData.sht[node].lastSeen || ms > window.liveData.sht[node].lastSeen) {
+          window.liveData.sht[node].lastSeen = ms;
+          updated = true;
+        }
+        if (window.liveData.sht[node].temperature === null && info.temperature !== null && info.temperature !== undefined) {
+          window.liveData.sht[node].temperature = info.temperature;
+          updated = true;
+        }
+        if (window.liveData.sht[node].humidity === null && info.humidity !== null && info.humidity !== undefined) {
+          window.liveData.sht[node].humidity = info.humidity;
+          updated = true;
+        }
+        const leg = APP_CONFIG.MQTT.SHT_NODES[node]?.legacy ? `sht-${APP_CONFIG.MQTT.SHT_NODES[node].legacy.toLowerCase()}` : null;
+        if (leg && window.liveData.sht[leg]) {
+          window.liveData.sht[leg].lastSeen = window.liveData.sht[node].lastSeen;
+        }
+      });
+    }
+
+    if (data.nnzn && typeof data.nnzn === "object") {
+      Object.entries(data.nnzn).forEach(([tag, info]) => {
+        if (!window.liveData.nnzn[tag] || !info?.last_seen) return;
+        const ms = Date.parse(info.last_seen);
+        if (isNaN(ms)) return;
+        if (!window.liveData.nnzn[tag].lastSeen || ms > window.liveData.nnzn[tag].lastSeen) {
+          window.liveData.nnzn[tag].lastSeen = ms;
+          updated = true;
+        }
+        if (window.liveData.nnzn[tag].value === null && info.value !== null && info.value !== undefined) {
+          window.liveData.nnzn[tag].value = info.value;
+          updated = true;
+        }
+      });
+    }
+
+    if (updated) {
+      scheduleLastSeenSave();
+      updateDom(null, "last-seen");
+    }
+  } catch (e) {}
+}
+
+/** Format epoch ms / ISO string as compact "DDMMYYYY HH:MM" in WIB (Asia/Jakarta) */
+function formatDateTimeCompactWib(tsVal) {
+  if (!tsVal) return "—";
+  const d = new Date(tsVal);
+  if (isNaN(d.getTime())) return "—";
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Jakarta",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(d);
+  const get = (type) => parts.find(p => p.type === type)?.value || "00";
+  return `${get("day")}${get("month")}${get("year")} ${get("hour")}:${get("minute")}`;
+}
+
+/** Format epoch ms / ISO string as "Last data: DDMMYYYY HH:MM" in WIB (Asia/Jakarta) */
+function formatLastDataWib(tsVal) {
+  const compact = formatDateTimeCompactWib(tsVal);
+  return compact === "—" ? "Last data: --" : `Last data: ${compact}`;
+}
+
+// Expose shared helpers for Monitoring pages (indoor, outdoor, occupancy, energy)
+window.BemsTelemetry = {
+  formatDateTimeCompactWib,
+  formatLastDataWib,
+  getShtEffectiveStatus: (node) => getShtEffectiveStatus(node),
+  getNnznSensorOnline: (tag) => getNnznSensorOnline(tag),
+  fetchBackendLastSeen,
+  OFFLINE_AFTER_MS: SENSOR_OFFLINE_AFTER_MS,
+};
+
+function getShtEffectiveStatus(node) {
+  const raw = window.liveData.status.nodes[node];
+  const lastSeen = window.liveData.sht[node]?.lastSeen;
+  if (raw === "offline") return "offline";
+  if (lastSeen && (Date.now() - lastSeen) > SENSOR_OFFLINE_AFTER_MS) return "offline";
+  if (raw === "online") return "online";
+  return lastSeen ? "offline" : "unknown";
+}
+
+function getNnznSensorOnline(tag) {
+  if (window.liveData.status.nnzn === "offline") return false;
+  const lastSeen = window.liveData.nnzn[tag]?.lastSeen;
+  if (!lastSeen) return false;
+  return (Date.now() - lastSeen) <= SENSOR_OFFLINE_AFTER_MS;
+}
+
+function updateOfflineLastDataEl(elId, isOnline, lastSeen, showWhenUnknown = true) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  if (isOnline) {
+    el.textContent = "";
+    el.classList.add("hidden");
+  } else if (lastSeen || showWhenUnknown) {
+    el.textContent = formatLastDataWib(lastSeen);
+    el.classList.remove("hidden");
+  }
+}
+
+function updateMiniStatusPill(elId, isOnline) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  if (isOnline) {
+    el.textContent = "Live";
+    el.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-[#0f6b64] border border-teal-200";
+  } else {
+    el.textContent = "Offline";
+    el.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200";
+  }
+}
+
 // ─── DOM & Animation Helpers ─────────────────────────────────────────────────
 function setText(id, text) {
   const el = document.getElementById(id);
@@ -271,8 +447,8 @@ function updateDom(changedNode, changedKey) {
     const data = window.liveData.sht[node] || {};
     const t   = data.temperature;
     const h   = data.humidity;
-    const ts  = data.lastSeen ? new Date(data.lastSeen).toLocaleTimeString("en-US", { timeZone: "Asia/Jakarta", hour12: false }) : "—";
-    const st  = window.liveData.status.nodes[node];
+    const ts  = data.lastSeen ? new Date(data.lastSeen).toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta", hour12: false }) : "—";
+    const st  = getShtEffectiveStatus(node);
     const leg = APP_CONFIG.MQTT.SHT_NODES[node]?.legacy ? `sht-${APP_CONFIG.MQTT.SHT_NODES[node].legacy.toLowerCase()}` : null;
 
     if (st === "online") activeNodesCount++;
@@ -284,7 +460,19 @@ function updateDom(changedNode, changedKey) {
     targets.forEach(tgt => {
       setText(`sht-${tgt}-temp`, t !== null ? t.toFixed(1) + " °C" : "—");
       setText(`sht-${tgt}-hum`,  h !== null ? h.toFixed(1) + " %RH" : "—");
-      setText(`sht-${tgt}-ts`,   ts !== "—" ? ts + " (UTC+7)" : "—");
+
+      const tsEl = document.getElementById(`sht-${tgt}-ts`);
+      if (tsEl) {
+        if (st === "online") {
+          tsEl.textContent = ts !== "—" ? ts : "—";
+          tsEl.classList.remove("text-slate-600", "font-medium");
+          tsEl.classList.add("text-slate-400");
+        } else {
+          tsEl.textContent = formatLastDataWib(data.lastSeen);
+          tsEl.classList.remove("text-slate-400");
+          tsEl.classList.add("text-slate-600", "font-medium");
+        }
+      }
 
       // Temperature progress bar (range 20°C - 35°C)
       if (t !== null) {
@@ -292,25 +480,25 @@ function updateDom(changedNode, changedKey) {
         setWidth(`sht-${tgt}-temp-bar`, tempPct);
         const bar = document.getElementById(`sht-${tgt}-temp-bar`);
         if (bar) {
-          bar.className = "h-1.5 rounded-full transition-all duration-500 " +
-            (t > 30 ? "bg-slate-500" : t > 27 ? "bg-slate-500" : "bg-teal-500");
+          bar.className = "h-1 rounded-full transition-all duration-500 " +
+            (st === "online" ? (t > 27 ? "bg-slate-500" : "bg-[#0f6b64]") : "bg-slate-300");
         }
       }
 
       // Status pill
       const pel = document.getElementById(`sht-${tgt}-pill`);
       if (pel) {
-        pel.textContent = st === "online" ? "Live" : st === "offline" ? "Offline" : "—";
+        pel.textContent = st === "online" ? "Live" : "Offline";
         pel.className   = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold " +
-          (st === "online" ? "bg-teal-50 text-teal-700 border border-teal-200" : "bg-slate-100 text-slate-500 border border-slate-200");
+          (st === "online" ? "bg-teal-50 text-[#0f6b64] border border-teal-200" : "bg-slate-100 text-slate-500 border border-slate-200");
       }
 
       // Evaluation status per node
       const comf = evalComfort(t, h);
-      setText(`sht-${tgt}-comfort`, comf.text.split(" ")[0]);
+      setText(`sht-${tgt}-comfort`, st === "online" ? comf.text.split(" ")[0] : "—");
 
       // Temperature text color threshold
-      setClass(`sht-${tgt}-temp`, thresholdClass(t, THR.temp_warn, THR.temp_bad));
+      setClass(`sht-${tgt}-temp`, st === "online" ? thresholdClass(t, THR.temp_warn, THR.temp_bad) : "live-unknown");
     });
   });
 
@@ -329,7 +517,7 @@ function updateDom(changedNode, changedKey) {
     }
 
     setText(domId, display);
-    if (tag === "airflow_speed") setText("nnzn-airflow-out", v !== null && v !== undefined ? v.toFixed(1) + " m/s" : "0.0 m/s");
+    if (tag === "airflow_speed") setText("nnzn-airflow-out", v !== null && v !== undefined ? v.toFixed(1) + " m/s" : "—");
 
     // Progress bar for Workstation Lux (target scale 500 lx)
     if (tag.startsWith("lx") && tag.endsWith("_lux") && v !== null) {
@@ -337,6 +525,34 @@ function updateDom(changedNode, changedKey) {
       setWidth(`${domId}-bar`, luxPct);
     }
   });
+
+  // Per-sensor Offline & Last data: DDMMYYYY HH:MM indicators
+  const co2On = getNnznSensorOnline("co2_co2");
+  updateMiniStatusPill("nnzn-co2-pill", co2On);
+  updateOfflineLastDataEl("nnzn-co2-last-data", co2On, window.liveData.nnzn["co2_co2"]?.lastSeen);
+
+  const airOn = getNnznSensorOnline("airflow_speed");
+  updateMiniStatusPill("nnzn-airflow-pill", airOn);
+  updateOfflineLastDataEl("nnzn-airflow-last-data", airOn, window.liveData.nnzn["airflow_speed"]?.lastSeen);
+  updateOfflineLastDataEl("nnzn-airflow-out-last-data", airOn, window.liveData.nnzn["airflow_speed"]?.lastSeen);
+
+  ["lx1_lux", "lx2_lux", "lx3_lux", "lx4_lux"].forEach((tag, idx) => {
+    const on = getNnznSensorOnline(tag);
+    updateOfflineLastDataEl(`nnzn-lx${idx + 1}-last-data`, on, window.liveData.nnzn[tag]?.lastSeen);
+  });
+  const anyLuxOn = ["lx1_lux", "lx2_lux", "lx3_lux", "lx4_lux"].some(t => getNnznSensorOnline(t));
+  updateMiniStatusPill("nnzn-lux-pill", anyLuxOn);
+
+  const outThOn = getNnznSensorOnline("th_out_temperature") || getNnznSensorOnline("th_out_humidity");
+  const outThLast = Math.max(window.liveData.nnzn["th_out_temperature"]?.lastSeen || 0, window.liveData.nnzn["th_out_humidity"]?.lastSeen || 0) || null;
+  updateMiniStatusPill("nnzn-out-th-pill", outThOn);
+  updateOfflineLastDataEl("nnzn-out-th-last-data", outThOn, outThLast);
+
+  const irrOn = getNnznSensorOnline("g_out_irradiance");
+  updateOfflineLastDataEl("nnzn-irradiance-last-data", irrOn, window.liveData.nnzn["g_out_irradiance"]?.lastSeen);
+
+  const lxOutOn = getNnznSensorOnline("lx_out_lux");
+  updateOfflineLastDataEl("nnzn-lx-out-last-data", lxOutOn, window.liveData.nnzn["lx_out_lux"]?.lastSeen);
 
   // Progress Bar & Level CO2
   const co2Val = window.liveData.nnzn["co2_co2"]?.value;
@@ -658,6 +874,7 @@ class MqttManager {
             window.liveData.sht[leg][prop] = val;
             window.liveData.sht[leg].lastSeen = Date.now();
           }
+          scheduleLastSeenSave();
           updateDom(node, prop);
         }
         return;
@@ -670,6 +887,7 @@ class MqttManager {
         if (sensorKey in APP_CONFIG.MQTT.NNZN_SENSORS) {
           window.liveData.nnzn[sensorKey].value    = val;
           window.liveData.nnzn[sensorKey].lastSeen = Date.now();
+          scheduleLastSeenSave();
           updateDom(null, sensorKey);
         }
       }
@@ -980,8 +1198,13 @@ window.SmartroomControl = {
 
 // ─── Initialize MQTT when Page Is Ready ──────────────────────────────────────
 document.addEventListener("DOMContentLoaded", () => {
+  loadLastSeenCache();
+  updateDom(null, "init");
+  fetchBackendLastSeen();
   window.mqttManager = new MqttManager();
   window.MqttClient = window.mqttManager;
   window.mqttManager.connect();
   window.SmartroomControl.startBackendSync();
+  // Periodically re-evaluate offline status and refresh last-seen labels
+  setInterval(() => updateDom(null, "tick"), 15000);
 });

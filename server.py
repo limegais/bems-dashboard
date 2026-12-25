@@ -573,6 +573,16 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json_response(200, smartroom_bridge.get_snapshot())
             return
 
+        # ── API Sensor Last-Seen Timestamps (PostgreSQL bems_db) ──────────────
+        if path == "/api/sensors/last-seen":
+            self.handle_api_sensors_last_seen()
+            return
+
+        # ── API Persistent Experiment Mode & Algorithm State ──────────────────
+        if path == "/api/experiment/state":
+            self.send_json_response(200, {"ok": True, "state": _load_experiment_state()})
+            return
+
         # ── API Multi-Objective Optimization (MOGA & MOPSO) ───────────────────
         if path == "/api/optimize":
             self.handle_api_optimize(query)
@@ -628,6 +638,11 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
         if path == "/api/optimize":
             data = self._read_json_body()
             self.handle_api_optimize_post(data)
+            return
+        if path == "/api/experiment/state":
+            data = self._read_json_body()
+            saved = _save_experiment_state(data)
+            self.send_json_response(200, {"ok": True, "state": saved})
             return
         self.send_error(404, "Not Found")
 
@@ -687,6 +702,85 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
             self.send_header("Content-Length", str(len(err)))
             self.end_headers()
             self.wfile.write(err)
+
+    def handle_api_sensors_last_seen(self):
+        result = {"source": "unavailable", "sht": {}, "nnzn": {}}
+        conn = get_pg_connection()
+        if not conn:
+            self.send_json_response(200, result)
+            return
+
+        alias_map = {
+            "sht-1": "sht-1", "sht-2": "sht-2", "sht-3": "sht-3",
+            "sht-4": "sht-4", "sht-5": "sht-5", "sht-6": "sht-6",
+            "sht-g": "sht-1", "sht-c": "sht-2", "sht-a": "sht-3",
+            "sht-d": "sht-4", "sht-h": "sht-5", "sht-e": "sht-6",
+        }
+
+        try:
+            with conn.cursor() as cur:
+                # Latest timestamp and values per SHT31 workstation
+                cur.execute("""
+                    SELECT DISTINCT ON (s.workstation_id)
+                           COALESCE(w.code, 'SHT-' || s.workstation_id) AS code,
+                           s.time,
+                           s.air_temperature,
+                           s.relative_humidity
+                    FROM bems_telemetry.sht31_readings s
+                    LEFT JOIN bems_core.workstations w ON s.workstation_id = w.id
+                    ORDER BY s.workstation_id, s.time DESC;
+                """)
+                for code, ts, temp, rh in cur.fetchall():
+                    key = alias_map.get(str(code).strip().lower(), str(code).strip().lower())
+                    if not ts:
+                        continue
+                    ts_iso = ts.isoformat() if hasattr(ts, "isoformat") else str(ts)
+                    prev = result["sht"].get(key)
+                    if not prev or ts_iso > prev["last_seen"]:
+                        result["sht"][key] = {
+                            "last_seen": ts_iso,
+                            "temperature": float(temp) if temp is not None else None,
+                            "humidity": float(rh) if rh is not None else None,
+                        }
+
+                # Latest non-null timestamp per NNZN weather / RS485 sensor column
+                nnzn_cols = [
+                    ("th_out_temperature", "outdoor_temp_c"),
+                    ("th_out_humidity",    "outdoor_rh_pct"),
+                    ("g_out_irradiance",   "solar_irradiance"),
+                    ("lx_out_lux",         "outdoor_lux"),
+                    ("lx1_lux",            "lux_wb1"),
+                    ("lx2_lux",            "lux_wb2"),
+                    ("lx3_lux",            "lux_wb3"),
+                    ("lx4_lux",            "lux_wb4"),
+                    ("co2_co2",            "co2_outdoor_ppm"),
+                    ("airflow_speed",      "airflow_speed_ms"),
+                ]
+                for tag, col in nnzn_cols:
+                    cur.execute(f"""
+                        SELECT time, {col}
+                        FROM bems_telemetry.nnzn_weather
+                        WHERE {col} IS NOT NULL
+                        ORDER BY time DESC
+                        LIMIT 1;
+                    """)
+                    row = cur.fetchone()
+                    if row and row[0]:
+                        ts_iso = row[0].isoformat() if hasattr(row[0], "isoformat") else str(row[0])
+                        result["nnzn"][tag] = {
+                            "last_seen": ts_iso,
+                            "value": float(row[1]) if row[1] is not None else None,
+                        }
+            result["source"] = "postgresql"
+        except Exception as e:
+            sys.stderr.write(f"[BEMS-Web] Error query sensor last-seen: {e}\n")
+        finally:
+            try:
+                conn.close()
+            except Exception:
+                pass
+
+        self.send_json_response(200, result)
 
     def handle_api_status(self):
         pg_conn = get_pg_connection()
@@ -875,12 +969,40 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
         conn = get_pg_connection()
         today_str = datetime.now().strftime("%Y-%m-%d")
 
+        def format_export_last_data(ts_val):
+            try:
+                if hasattr(ts_val, "astimezone"):
+                    dt_wib = ts_val.astimezone(timezone(timedelta(hours=7)))
+                    return dt_wib.strftime("%d%m%Y %H:%M")
+                s = str(ts_val).strip()
+                for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S"):
+                    try:
+                        return datetime.strptime(s[:19], fmt).strftime("%d%m%Y %H:%M")
+                    except ValueError:
+                        continue
+            except Exception:
+                pass
+            return "—"
+
+        def compute_export_status(ts_val, max_age_sec=180):
+            try:
+                wib_tz = timezone(timedelta(hours=7))
+                if hasattr(ts_val, "astimezone"):
+                    dt_wib = ts_val.astimezone(wib_tz) if ts_val.tzinfo else ts_val.replace(tzinfo=wib_tz)
+                else:
+                    dt_wib = datetime.strptime(str(ts_val).strip()[:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=wib_tz)
+                age = (datetime.now(wib_tz) - dt_wib).total_seconds()
+                return "Online" if age <= max_age_sec else "Offline"
+            except Exception:
+                return "Offline"
+
         if sensor_type == "weather":
             # Cuaca NNZN RS485
             writer.writerow([
                 "Timestamp (WIB)", "Device_ID", "Outdoor_Temp_C", "Outdoor_RH_Pct",
                 "Solar_Irradiance_Wm2", "Outdoor_Lux", "Lux_WB1", "Lux_WB2",
-                "Lux_WB3", "Lux_WB4", "CO2_Outdoor_PPM", "Airflow_Speed_ms", "Database_Source"
+                "Lux_WB3", "Lux_WB4", "CO2_Outdoor_PPM", "Airflow_Speed_ms",
+                "Status", "Last_Data", "Database_Source"
             ])
             filename = f"bems_weather_rs485_postgresql_{today_str}.csv"
             rows_written = 0
@@ -919,6 +1041,7 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
                             ts = r[0].strftime("%Y-%m-%d %H:%M:%S") if hasattr(r[0], "strftime") else str(r[0])
                             writer.writerow([
                                 ts, r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10], r[11],
+                                compute_export_status(r[0]), format_export_last_data(r[0]),
                                 "PostgreSQL bems_db (bems_telemetry.nnzn_weather)"
                             ])
                             rows_written += 1
@@ -929,15 +1052,17 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
 
             # Jika data di PostgreSQL masih kosong, tuliskan data live snapshot saat ini agar CSV tidak kosong
             if rows_written == 0:
-                now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                now_dt = datetime.now()
+                now_str = now_dt.strftime("%Y-%m-%d %H:%M:%S")
                 writer.writerow([
                     now_str, 4, 30.5, 66.0, 480.0, 11500, 410.0, 405.0, 395.0, 420.0, 520.0, 0.2,
+                    "Offline", now_dt.strftime("%d%m%Y %H:%M"),
                     "PostgreSQL Live Buffer (bems_telemetry.nnzn_weather)"
                 ])
 
         elif sensor_type == "occupancy":
             # Occupancy & Camera
-            writer.writerow(["Timestamp (WIB)", "Room_ID", "Headcount", "Motion_Detected", "Confidence", "Detection_Method", "Database_Source"])
+            writer.writerow(["Timestamp (WIB)", "Room_ID", "Headcount", "Motion_Detected", "Confidence", "Detection_Method", "Status", "Last_Data", "Database_Source"])
             filename = f"bems_occupancy_postgresql_{today_str}.csv"
             rows_written = 0
 
@@ -970,6 +1095,7 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
                             ts = r[0].strftime("%Y-%m-%d %H:%M:%S") if hasattr(r[0], "strftime") else str(r[0])
                             writer.writerow([
                                 ts, r[1], r[2], "TRUE" if r[3] else "FALSE", r[4], r[5],
+                                compute_export_status(r[0]), format_export_last_data(r[0]),
                                 "PostgreSQL bems_db (bems_telemetry.occupancy)"
                             ])
                             rows_written += 1
@@ -979,15 +1105,17 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
                     conn.close()
 
             if rows_written == 0:
-                now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-                writer.writerow([now_str, 1, 1, "TRUE", 0.95, "camera_yolo", "PostgreSQL Live Buffer (bems_telemetry.occupancy)"])
+                now_dt = datetime.now()
+                now_str = now_dt.strftime("%Y-%m-%d %H:%M:%S")
+                writer.writerow([now_str, 1, 1, "TRUE", 0.95, "camera_yolo", "Offline", now_dt.strftime("%d%m%Y %H:%M"), "PostgreSQL Live Buffer (bems_telemetry.occupancy)"])
 
         else:
             # SHT31 Workstation (6 Node Living Lab)
             writer.writerow([
                 "Timestamp (WIB)", "Workstation_Code", "Workstation_Name",
                 "Air_Temperature_C", "Relative_Humidity_Pct",
-                "Dew_Point_C", "Heat_Index_C", "MQTT_Topic", "Database_Source"
+                "Dew_Point_C", "Heat_Index_C", "MQTT_Topic",
+                "Status", "Last_Data", "Database_Source"
             ])
             filename = f"bems_sensors_sht31_postgresql_{today_str}.csv"
             rows_written = 0
@@ -1031,6 +1159,7 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
                             ts = r[0].strftime("%Y-%m-%d %H:%M:%S") if hasattr(r[0], "strftime") else str(r[0])
                             writer.writerow([
                                 ts, r[1], r[2], r[3], r[4], r[5], r[6], r[7],
+                                compute_export_status(r[0]), format_export_last_data(r[0]),
                                 "PostgreSQL bems_db (bems_telemetry.sht31_readings)"
                             ])
                             rows_written += 1
@@ -1041,7 +1170,8 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
 
             # Jika data di PostgreSQL masih kosong (misal belum ada snapshot), tuliskan 6 workstation aktif
             if rows_written == 0:
-                now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                now_dt = datetime.now()
+                now_str = now_dt.strftime("%Y-%m-%d %H:%M:%S")
                 ws_defaults = [
                     ("SHT-1", "Window (WB1)", 24.8, 58.0, 15.6, 25.1),
                     ("SHT-2", "Middle (WB2)", 24.5, 57.5, 15.3, 24.9),
@@ -1054,6 +1184,7 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
                     writer.writerow([
                         now_str, code, name, t, rh, dp, hi,
                         f"{code.lower()}/sensor/state",
+                        "Offline", now_dt.strftime("%d%m%Y %H:%M"),
                         "PostgreSQL Live Buffer (bems_telemetry.sht31_readings)"
                     ])
 
@@ -1164,7 +1295,7 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
         csv_buffer, writer, delim = get_csv_config(query)
 
         writer.writerow([
-            "Timestamp", "Channel_ID", "Channel_Name", "Tegangan_V", "Arus_A",
+            "Timestamp", "Channel_ID", "Channel_Name", "Status", "Last_Data", "Tegangan_V", "Arus_A",
             "Frekuensi_Hz", "Active_Power_kW", "Reactive_Power_VAR",
             "Apparent_Power_VA", "Power_Factor", "Energy_kWh",
             "Estimasi_Biaya_IDR", "Emisi_CO2_kg", "Database_Source"
@@ -1196,9 +1327,11 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
 
                     cost = round(kwh * TARIF_KWH, 2)
                     co2 = round(kwh * CARBON_FACTOR, 3)
+                    status_str = "Active" if tegangan > 50 else "Standby"
+                    last_data_str = datetime.strptime(str(ts)[:19], "%Y-%m-%d %H:%M:%S").strftime("%d%m%Y %H:%M") if ts and len(str(ts)) >= 19 else "—"
 
                     writer.writerow([
-                        ts, ch_id, ch_name, tegangan, arus, freq,
+                        ts, ch_id, ch_name, status_str, last_data_str, tegangan, arus, freq,
                         p_active, p_reactive, p_apparent, pf, kwh,
                         cost, co2, "MySQL Database (iotlabun_sbms via api_energy.php)"
                     ])
@@ -1238,9 +1371,11 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
 
                             for pr in rows:
                                 ts = pr[0].strftime("%Y-%m-%d %H:%M:%S") if hasattr(pr[0], "strftime") else str(pr[0])
+                                last_data_str = pr[0].astimezone(timezone(timedelta(hours=7))).strftime("%d%m%Y %H:%M") if hasattr(pr[0], "astimezone") else "—"
+                                status_str = "Active" if float(pr[3] or 0) > 50 else "Standby"
                                 p_kw = round(float(pr[5] or 0) / 1000.0, 3)
                                 writer.writerow([
-                                    ts, pr[1], pr[2], pr[3], pr[4], 50.0,
+                                    ts, pr[1], pr[2], status_str, last_data_str, pr[3], pr[4], 50.0,
                                     p_kw, 0.0, 0.0, pr[6], pr[7],
                                     pr[8], pr[9], "PostgreSQL Replica (bems_telemetry.pzem_readings)"
                                 ])
@@ -1257,8 +1392,10 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
             if live_data:
                 for k, ch_id, ch_lbl in [("ac", 1, "Air Conditioning"), ("outlet", 2, "Stop Kontak"), ("lamp", 3, "Lampu")]:
                     item = live_data.get(k, {})
+                    volt_v = float(item.get("tegangan", 220.0) or 0)
                     writer.writerow([
-                        now_str, ch_id, ch_lbl,
+                        now_str, ch_id, ch_lbl, "Active" if volt_v > 50 else "Standby",
+                        datetime.now().strftime("%d%m%Y %H:%M"),
                         item.get("tegangan", 220.0), item.get("arus", 0.0), item.get("frekuensi", 50.0),
                         item.get("active_power", 0.0), item.get("reactive_power", 0.0),
                         item.get("apparent_power", 0.0), 0.95, item.get("total_energy", 0.0),
@@ -1293,6 +1430,7 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
             "NNZN_Outdoor_Lux", "NNZN_Airflow_Speed_ms",
             "Occupancy_Count",
             "PZEM_AC_kW", "PZEM_Outlet_kW", "PZEM_Lamp_kW", "PZEM_Total_Active_Power_kW",
+            "Status", "Last_Data",
             "Sensor_Database", "Energy_Database"
         ])
 
@@ -1334,12 +1472,14 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
 
                     for sr in sensor_rows:
                         ts = sr[0].strftime("%Y-%m-%d %H:%M:%S") if hasattr(sr[0], "strftime") else str(sr[0])
+                        last_data_str = sr[0].astimezone(timezone(timedelta(hours=7))).strftime("%d%m%Y %H:%M") if hasattr(sr[0], "astimezone") else "—"
                         writer.writerow([
                             ts,
                             sr[1], sr[2],
                             31.2, 65.0, 480.0, 12500, 0.25,
                             1,
                             1.45, 0.42, 0.18, 2.05,
+                            "Online", last_data_str,
                             "PostgreSQL bems_db (port 5433)",
                             "MySQL Database iotlabun_sbms (api_energy.php)"
                         ])
@@ -1350,10 +1490,12 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
                 conn.close()
 
         if rows_written == 0:
-            now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            now_dt = datetime.now()
+            now_str = now_dt.strftime("%Y-%m-%d %H:%M:%S")
             writer.writerow([
                 now_str, 24.5, 58.0, 31.0, 65.0, 450.0, 12000, 0.2, 1,
                 1.50, 0.40, 0.20, 2.10,
+                "Offline", now_dt.strftime("%d%m%Y %H:%M"),
                 "PostgreSQL bems_db (port 5433)",
                 "MySQL Database iotlabun_sbms (api_energy.php)"
             ])
@@ -1372,6 +1514,112 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
 class ThreadingBemsServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
     daemon_threads = True
     allow_reuse_address = True
+
+
+# ── Persistent Experiment Mode / Algorithm State ──────────────────────────────
+EXPERIMENT_STATE_FILE = os.path.join(DIRECTORY, "data", "experiment_state.json")
+EXPERIMENT_STATE_LOCK = threading.Lock()
+VALID_EXPERIMENT_MODES = {"manual", "adaptive", "scheduling", "ml"}
+VALID_ML_ALGORITHMS = {"mopso", "moga", "ppo", "mpc", "fuzzy", "hybrid", "dqn", "rl"}
+
+def _load_experiment_state():
+    default = {
+        "activeMode": "manual",
+        "mlAlgorithm": "mopso",
+        "mlAlpha": 0.5,
+        "scheduleEntries": None,
+        "updatedAt": None,
+    }
+    # Try PostgreSQL first if table exists
+    conn = get_pg_connection()
+    if conn:
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT state_json, updated_at FROM bems_core.app_ui_state WHERE state_key = 'experiment_mode' LIMIT 1;")
+                row = cur.fetchone()
+                if row and row[0]:
+                    parsed = json.loads(row[0]) if isinstance(row[0], str) else row[0]
+                    if isinstance(parsed, dict):
+                        default.update(parsed)
+                        if row[1]:
+                            default["updatedAt"] = row[1].isoformat() if hasattr(row[1], "isoformat") else str(row[1])
+                        return default
+        except Exception:
+            pass
+        finally:
+            try:
+                conn.close()
+            except Exception:
+                pass
+    # Fallback to local JSON file
+    try:
+        if os.path.exists(EXPERIMENT_STATE_FILE):
+            with open(EXPERIMENT_STATE_FILE, "r", encoding="utf-8") as f:
+                parsed = json.load(f)
+                if isinstance(parsed, dict):
+                    default.update(parsed)
+    except Exception:
+        pass
+    return default
+
+def _save_experiment_state(patch):
+    with EXPERIMENT_STATE_LOCK:
+        cur_state = _load_experiment_state()
+        if "activeMode" in patch and str(patch["activeMode"]) in VALID_EXPERIMENT_MODES:
+            cur_state["activeMode"] = str(patch["activeMode"])
+        if "mlAlgorithm" in patch and str(patch["mlAlgorithm"]).lower() in VALID_ML_ALGORITHMS:
+            cur_state["mlAlgorithm"] = str(patch["mlAlgorithm"]).lower()
+        if "mlAlpha" in patch:
+            try:
+                cur_state["mlAlpha"] = max(0.0, min(1.0, float(patch["mlAlpha"])))
+            except (TypeError, ValueError):
+                pass
+        if "scheduleEntries" in patch and isinstance(patch["scheduleEntries"], list):
+            cur_state["scheduleEntries"] = patch["scheduleEntries"]
+        cur_state["updatedAt"] = datetime.now(timezone(timedelta(hours=7))).isoformat()
+
+        # Persist to JSON file (always works, survives restarts)
+        try:
+            os.makedirs(os.path.dirname(EXPERIMENT_STATE_FILE), exist_ok=True)
+            tmp = EXPERIMENT_STATE_FILE + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(cur_state, f, ensure_ascii=False, indent=2)
+            os.replace(tmp, EXPERIMENT_STATE_FILE)
+        except Exception as e:
+            sys.stderr.write(f"[BEMS-Web] Warning saving experiment_state.json: {e}\n")
+
+        # Also persist to PostgreSQL bems_core.app_ui_state when available
+        conn = get_pg_connection()
+        if conn:
+            try:
+                with conn.cursor() as cur:
+                    cur.execute("""
+                        CREATE TABLE IF NOT EXISTS bems_core.app_ui_state (
+                            state_key TEXT PRIMARY KEY,
+                            state_json JSONB NOT NULL,
+                            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                        );
+                    """)
+                    cur.execute("""
+                        INSERT INTO bems_core.app_ui_state (state_key, state_json, updated_at)
+                        VALUES ('experiment_mode', %s::jsonb, NOW())
+                        ON CONFLICT (state_key)
+                        DO UPDATE SET state_json = EXCLUDED.state_json, updated_at = NOW();
+                    """, (json.dumps(cur_state),))
+                conn.commit()
+            except Exception as e:
+                sys.stderr.write(f"[BEMS-Web] Note: PG app_ui_state save skipped: {e}\n")
+                try:
+                    conn.rollback()
+                except Exception:
+                    pass
+            finally:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
+
+        return cur_state
 
 
 def main():

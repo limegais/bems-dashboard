@@ -168,7 +168,7 @@
 
         </div>
 
-        <!-- Electrical Submeter (PZEM-004T Ch-3) & Daylight Harvesting Status Strip -->
+        <!-- Electrical Submeter (Ch-3) & Daylight Harvesting Status Strip -->
         <div class="bg-slate-50/80 rounded-xl border border-slate-200/90 p-3.5 flex flex-wrap items-center justify-between gap-4 text-xs font-mono">
           <div class="flex flex-wrap items-center gap-4">
             <div class="flex items-center gap-2">
@@ -606,7 +606,7 @@
               <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
               Lighting Electrical Demand (Watts) &amp; Current Load (PZEM Ch-3)
             </h3>
-            <p class="text-xs text-slate-400 mt-0.5">Actual electrical demand telemetry for 4 LED 70W fixtures via PZEM-004T.</p>
+            <p class="text-xs text-slate-400 mt-0.5">Actual electrical demand telemetry for 4 LED 70W fixtures.</p>
           </div>
           <div class="flex items-center gap-2">
             <span class="px-2.5 py-0.5 rounded-full text-xs font-bold font-mono bg-slate-50 text-slate-800 border border-slate-200">Max Installed Power: 280 W</span>
@@ -619,15 +619,15 @@
 
         <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs text-slate-500 font-mono mt-2">
           <span>Capacity: 4 LED Fixtures @ 70W (2 PWM Control Zones)</span>
-          <span class="text-slate-800 font-semibold">PZEM-004T Channel 3 Submeter Integration</span>
+          <span class="text-slate-800 font-semibold">Channel 3 Submeter Integration</span>
         </div>
       </section>
 
-      <!-- ── Lighting Submeter Electrical Telemetry Table (PZEM-004T Ch-3) ── -->
+      <!-- ── Lighting Submeter Electrical Telemetry Table ── -->
       <section aria-label="Lighting Electrical Telemetry Table" class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-2.5 border-b border-slate-100">
           <div>
-            <h2 class="text-sm font-bold text-slate-900">Lighting Submeter Electrical Telemetry Parameters (PZEM-004T Ch-3)</h2>
+            <h2 class="text-sm font-bold text-slate-900">Lighting Submeter Electrical Telemetry Parameters</h2>
             <p class="text-xs text-slate-500">Live values from MySQL database <code class="font-mono text-teal-700 bg-teal-50 px-1 py-0.5 rounded">iotlabun_sbms</code> updated every 3.5 seconds</p>
           </div>
           <span class="text-xs font-mono text-slate-500">Last Updated: <strong id="tbl-light-ts" class="text-slate-800">-- WIB</strong></span>

@@ -2,19 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>Operational & Environmental Monitoring Dashboard — BEMS Living Lab</title>
+<title>Dashboard — BEMS Living Lab</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="Real-time Building Energy Management System (BEMS) & Indoor Environmental Quality monitoring via MQTT." />
+<meta name="description" content="Building Energy Management System (BEMS) operational monitoring dashboard." />
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="assets/css/style.css?v=11" />
 <style>
-  /* SVG icon utilities */
   .icon-sm { width: 17px; height: 17px; display: inline-block; vertical-align: -2px; }
   .icon-md { width: 20px; height: 20px; display: inline-block; vertical-align: -3px; }
-  
-  /* Metric typography */
+
   .metric-val {
-    font-size: 1.8rem;
+    font-size: 1.75rem;
     font-weight: 700;
     line-height: 1.15;
     letter-spacing: -0.025em;
@@ -26,6 +24,15 @@
     font-weight: 500;
     color: #64748b;
     margin-left: 0.2rem;
+  }
+
+  .dash-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+  }
+  .dash-card:hover {
+    border-color: #cbd5e1;
   }
 
   /* Live value status classes */
@@ -41,530 +48,435 @@
   <div id="sidebar-root"></div>
   <div class="app-content flex-1 min-w-0">
     <div id="topbar-root" class="hidden"></div>
-    <main id="main-content" class="p-6 md:p-8 space-y-5 max-w-[1700px] mx-auto w-full">
-    <!-- ── Page Header ── -->
-    <section class="page-head">
-      <div class="flex flex-wrap items-center justify-between gap-4 pb-1">
+    <main id="main-content" class="p-5 md:p-7 space-y-6 max-w-[1640px] mx-auto w-full">
+
+      <!-- Page Header -->
+      <section class="flex flex-wrap items-end justify-between gap-4 pb-4 border-b border-slate-200">
         <div>
-          <h1 class="text-2xl lg:text-[1.75rem] font-bold text-slate-900 tracking-tight">Operational &amp; Environmental Monitoring</h1>
-          <p class="text-xs text-slate-500 mt-1">
-            Real-time telemetry summary for BEMS Living Lab.
-          </p>
+          <h1 class="text-2xl font-semibold text-slate-900 tracking-tight">Operational &amp; Environmental Monitoring</h1>
         </div>
-        <div class="flex items-center gap-4">
-          <div class="text-right flex flex-col items-end">
-            <div class="flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-teal-500" title="System Active (Live)"></span>
-              <span class="text-[10px] font-bold tracking-wider text-slate-400 uppercase font-mono">SYSTEM TIME (UTC+7)</span>
+        <div class="flex flex-wrap items-center gap-4">
+          <div class="text-right leading-tight">
+            <div class="flex items-center justify-end gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#0f6b64]"></span>
+              <span class="text-[11px] font-medium text-slate-500">UTC+7</span>
             </div>
-            <span id="mqtt-last-update-big" class="font-mono text-lg font-bold text-slate-800 leading-tight">--.--.-- (UTC+7)</span>
-            <div class="flex items-center gap-1 mt-0.5 text-[11px] font-mono text-slate-500">
-              <span class="text-slate-400">Refresh data:</span>
-              <button type="button" id="telemetry-countdown-badge" onclick="window.BemsClock ? window.BemsClock.refreshNow() : null" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200/80 font-bold transition-all cursor-pointer shadow-2xs" title="Click to refresh data now">
-                <svg class="w-3 h-3 text-teal-600" style="animation-duration: 3s;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                <span id="telemetry-countdown-val">5 sec</span>
-              </button>
-            </div>
+            <div id="mqtt-last-update-big" class="font-mono text-base font-semibold text-slate-900 tabular-nums">--:--:--</div>
           </div>
-          <button id="btn-index-export" onclick="window.BemsExport ? window.BemsExport.openModal('integrated_all') : null" class="px-4 py-2 rounded-lg bg-[#0f6b64] hover:bg-[#0b544e] text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 hover:shadow cursor-pointer" title="Export Complete Dataset (PostgreSQL Sensors & MySQL Energy)">
-            <svg class="w-3.5 h-3.5 text-teal-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-            Export Data (CSV)
+          <button type="button" id="telemetry-countdown-badge" onclick="window.BemsClock ? window.BemsClock.refreshNow() : null" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-medium cursor-pointer transition-colors" title="Refresh now">
+            <svg class="w-3.5 h-3.5 text-[#0f6b64]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span id="telemetry-countdown-val" class="font-mono tabular-nums">5 sec</span>
+          </button>
+          <button id="btn-index-export" onclick="window.BemsExport ? window.BemsExport.openModal('integrated_all') : null" class="px-3.5 py-2 rounded-lg bg-[#0f6b64] hover:bg-[#0b544e] text-white text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Export CSV
           </button>
         </div>
-      </div>
-      <!-- Hidden elements needed for JS telemetry updates -->
-      <div class="hidden">
-        <span id="mqtt-broker-status"></span>
-        <span id="mqtt-broker-text"></span>
-        <span id="mqtt-last-update"></span>
-      </div>
-    </section>
-
-    <!-- ── Executive KPI Summary Grid (6 Cards) ── -->
-    <section aria-label="Executive Summary">
-      <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3.5">
-
-        <!-- 1. Indoor Temperature -->
-        <div class="kpi-card bg-white rounded-xl border border-slate-200/90 shadow-sm p-4 flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Indoor Temperature</span>
-            <svg class="w-4 h-4 text-teal-600 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
-          </div>
-          <div class="mt-2">
-            <div class="text-3xl font-bold tracking-tight text-slate-900 font-mono"><span id="summary-avg-temp">28.4</span> <span class="text-sm font-normal text-slate-500 font-sans">°C</span></div>
-            <div class="mt-3">
-              <span id="summary-temp-status" class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-teal-50 text-teal-700 border border-teal-200">Comfortably Warm</span>
-            </div>
-          </div>
-          <p id="summary-temp-range" class="text-[11px] text-slate-400 mt-2 font-medium">Min 27.3°C · Max 29.8°C</p>
+        <!-- Hidden elements bound by telemetry script -->
+        <div class="hidden">
+          <span id="mqtt-broker-status"></span>
+          <span id="mqtt-broker-text"></span>
+          <span id="mqtt-last-update"></span>
         </div>
+      </section>
 
-        <!-- 2. Indoor Humidity -->
-        <div class="kpi-card bg-white rounded-xl border border-slate-200/90 shadow-sm p-4 flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Indoor Humidity</span>
-            <svg class="w-4 h-4 text-teal-600 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21.5c-3.59 0-6.5-2.91-6.5-6.5 0-3.3 4.14-8.83 5.92-11.08.3-.38.86-.38 1.16 0 1.78 2.25 5.92 7.78 5.92 11.08 0 3.59-2.91 6.5-6.5 6.5z"/></svg>
-          </div>
-          <div class="mt-2">
-            <div class="text-3xl font-bold tracking-tight text-slate-900 font-mono"><span id="summary-avg-hum">39.9</span> <span class="text-sm font-normal text-slate-500 font-sans">%RH</span></div>
-            <div class="mt-3">
-              <span id="summary-hum-status" class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-teal-50 text-teal-700 border border-teal-200">Standard Comfort</span>
-            </div>
-          </div>
-          <p class="text-[11px] text-slate-400 mt-2 font-medium">Relative Humidity (RH)</p>
-        </div>
+      <!-- KPI Summary (6 Cards) -->
+      <section aria-label="Key Metrics">
+        <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3.5">
 
-        <!-- 3. CO2 Air Quality -->
-        <div class="kpi-card bg-white rounded-xl border border-slate-200/90 shadow-sm p-4 flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">CO₂ Air Quality</span>
-            <svg class="w-4 h-4 text-teal-600 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 00-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
-          </div>
-            <div class="mt-2">
-              <div class="text-3xl font-bold tracking-tight text-slate-900 font-mono"><span id="summary-co2">578</span> <span class="text-sm font-normal text-slate-500 font-sans">ppm</span></div>
-              <div class="mt-3">
-                <span id="summary-co2-status" class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-teal-50 text-teal-700 border border-teal-200">Optimal (&lt;600)</span>
-              </div>
+          <div class="dash-card p-4 flex flex-col justify-between transition-colors">
+            <span class="text-xs font-medium text-slate-500">Indoor Temperature</span>
+            <div class="mt-2.5 flex items-baseline gap-1 tabular-nums">
+              <span id="summary-avg-temp" class="text-2xl font-semibold text-slate-900">—</span>
+              <span class="text-xs text-slate-500">°C</span>
             </div>
-            <p class="text-[11px] text-slate-400 mt-2 font-medium">CWT Sensor · Slave 17</p>
+            <div class="mt-2.5 flex flex-col gap-1.5">
+              <span id="summary-temp-status" class="w-fit inline-block px-2 py-0.5 text-[11px] font-medium rounded-md bg-teal-50 text-[#0f6b64] border border-teal-200">Awaiting Data</span>
+              <span id="summary-temp-range" class="text-[11px] text-slate-500 font-mono tabular-nums">—</span>
+            </div>
           </div>
 
-          <!-- 4. Workplane Lux -->
-          <div class="kpi-card bg-white rounded-xl border border-slate-200/90 shadow-sm p-4 flex flex-col justify-between">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Workplane Lux</span>
-              <svg class="w-4 h-4 text-slate-500 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <div class="dash-card p-4 flex flex-col justify-between transition-colors">
+            <span class="text-xs font-medium text-slate-500">Indoor Humidity</span>
+            <div class="mt-2.5 flex items-baseline gap-1 tabular-nums">
+              <span id="summary-avg-hum" class="text-2xl font-semibold text-slate-900">—</span>
+              <span class="text-xs text-slate-500">%RH</span>
             </div>
-            <div class="mt-2">
-              <div class="text-3xl font-bold tracking-tight text-slate-900 font-mono"><span id="summary-avg-lux">169</span> <span class="text-sm font-normal text-slate-500 font-sans">lx</span></div>
-              <div class="mt-3">
-                <span id="summary-lux-status" class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-slate-50 text-slate-800 border border-slate-200">Daylight Level</span>
-              </div>
+            <div class="mt-2.5">
+              <span id="summary-hum-status" class="w-fit inline-block px-2 py-0.5 text-[11px] font-medium rounded-md bg-teal-50 text-[#0f6b64] border border-teal-200">Awaiting Data</span>
             </div>
-            <p class="text-[11px] text-slate-400 mt-2 font-medium">Average WB1–WB4</p>
           </div>
 
-          <!-- 5. Outdoor Temperature -->
-          <div class="kpi-card bg-white rounded-xl border border-slate-200/90 shadow-sm p-4 flex flex-col justify-between">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Outdoor Temp</span>
-              <svg class="w-4 h-4 text-slate-500 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414M17.95 16.95l-1.414-1.414M7.05 7.05L5.636 5.636M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <div class="dash-card p-4 flex flex-col justify-between transition-colors">
+            <span class="text-xs font-medium text-slate-500">CO₂ Level</span>
+            <div class="mt-2.5 flex items-baseline gap-1 tabular-nums">
+              <span id="summary-co2" class="text-2xl font-semibold text-slate-900">—</span>
+              <span class="text-xs text-slate-500">ppm</span>
             </div>
-            <div class="mt-2">
-              <div class="flex items-baseline justify-between gap-1 whitespace-nowrap">
-                <div class="font-mono text-slate-900 tracking-tight"><span id="summary-out-temp" class="text-2xl xl:text-3xl font-bold">30.5</span> <span class="text-xs font-normal text-slate-500 font-sans">°C</span></div>
-                <span id="summary-out-hum" class="text-xs font-semibold text-teal-600 font-mono">46.6 %RH</span>
-              </div>
-              <div class="mt-3">
-                <span id="summary-delta-temp" class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-slate-50 text-slate-800 border border-slate-200">Delta: +2.1°C</span>
-              </div>
+            <div class="mt-2.5">
+              <span id="summary-co2-status" class="w-fit inline-block px-2 py-0.5 text-[11px] font-medium rounded-md bg-slate-100 text-slate-600 border border-slate-200">Awaiting Data</span>
             </div>
-            <p class="text-[11px] text-slate-400 mt-2 font-medium">FS74-485 · Slave 10</p>
           </div>
 
-          <!-- 6. Solar & Demand Load -->
-          <div class="kpi-card bg-white rounded-xl border border-slate-200/90 shadow-sm p-4 flex flex-col justify-between">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Solar &amp; Demand</span>
-              <svg class="w-4 h-4 text-teal-600 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          <div class="dash-card p-4 flex flex-col justify-between transition-colors">
+            <span class="text-xs font-medium text-slate-500">Workplane Lux</span>
+            <div class="mt-2.5 flex items-baseline gap-1 tabular-nums">
+              <span id="summary-avg-lux" class="text-2xl font-semibold text-slate-900">—</span>
+              <span class="text-xs text-slate-500">lx</span>
             </div>
-            <div class="mt-2">
-              <div class="flex items-baseline justify-between gap-1 whitespace-nowrap">
-                <div class="font-mono text-slate-900 tracking-tight"><span id="summary-power" class="text-2xl xl:text-3xl font-bold">21.1</span> <span class="text-xs font-normal text-slate-500 font-sans">kW</span></div>
-                <span id="summary-irradiance" class="text-xs font-semibold text-teal-600 font-mono">20 W/m²</span>
-              </div>
-              <div class="mt-3">
-                <span id="summary-active-nodes" class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-teal-50 text-teal-700 border border-teal-200">6 / 6 Active Nodes</span>
-              </div>
+            <div class="mt-2.5">
+              <span id="summary-lux-status" class="w-fit inline-block px-2 py-0.5 text-[11px] font-medium rounded-md bg-slate-100 text-slate-600 border border-slate-200">Awaiting Data</span>
             </div>
-            <p class="text-[11px] text-slate-400 mt-2 font-medium">HLS-SI Pyranometer</p>
+          </div>
+
+          <div class="dash-card p-4 flex flex-col justify-between transition-colors">
+            <span class="text-xs font-medium text-slate-500">Outdoor Temp</span>
+            <div class="mt-2.5 flex items-baseline justify-between gap-2 tabular-nums">
+              <div>
+                <span id="summary-out-temp" class="text-2xl font-semibold text-slate-900">—</span>
+                <span class="text-xs text-slate-500">°C</span>
+              </div>
+              <span id="summary-out-hum" class="text-xs font-medium text-slate-500 font-mono">—</span>
+            </div>
+            <div class="mt-2.5">
+              <span id="summary-delta-temp" class="w-fit inline-block px-2 py-0.5 text-[11px] font-medium rounded-md bg-slate-100 text-slate-600 border border-slate-200">Delta: —</span>
+            </div>
+          </div>
+
+          <div class="dash-card p-4 flex flex-col justify-between transition-colors">
+            <span class="text-xs font-medium text-slate-500">Solar &amp; Demand</span>
+            <div class="mt-2.5 flex items-baseline justify-between gap-2 tabular-nums">
+              <div>
+                <span id="summary-power" class="text-2xl font-semibold text-slate-900">—</span>
+                <span class="text-xs text-slate-500">kW</span>
+              </div>
+              <span id="summary-irradiance" class="text-xs font-medium text-slate-500 font-mono">—</span>
+            </div>
+            <div class="mt-2.5">
+              <span id="summary-active-nodes" class="w-fit inline-block px-2 py-0.5 text-[11px] font-medium rounded-md bg-teal-50 text-[#0f6b64] border border-teal-200">0 / 6 Active Nodes</span>
+            </div>
           </div>
 
         </div>
       </section>
 
-      <!-- ── Snapshot Alert Banner ── -->
-      <section aria-label="Environmental Evaluation Alert">
-        <div class="rounded-xl border border-slate-200/90 bg-slate-50/90 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-900 shadow-sm">
-          <div class="flex items-center gap-2">
-            <span class="text-slate-600 font-bold">ⓘ</span>
-            <span>Notice: Task illuminance alert. Average <strong id="alert-lux">169 lx</strong> against 500 lx target; Desk WB4 reading 0 lx. Average indoor temperature is within Comfortably Warm range (27–28.5°C).</span>
-          </div>
-          <div class="font-mono text-[11px] text-slate-700/80 shrink-0 font-medium">
-            SNAPSHOT <span id="alert-timestamp">21.05.00</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- ── Indoor Temperature & Humidity Distribution ── -->
-      <section aria-label="Indoor Temperature & Humidity Distribution">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-          <div>
-            <h2 class="text-base font-bold text-slate-900 tracking-tight">Indoor Temperature &amp; Humidity Distribution</h2>
-            <p class="text-xs text-slate-500 mt-0.5">
-              ESP32-C3 Mesh Nodes · 6× SHT31 Sensor Units · I2C Telemetry at 1.1 m height (Sitting Zone) · 60s reporting interval
-            </p>
-          </div>
-          <div class="flex items-center gap-1.5 text-xs">
-            <span class="text-slate-500 font-medium">Modbus Gateway</span>
-            <span class="inline-flex items-center gap-1 text-teal-700 font-semibold">
-              <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span> Online
-            </span>
+      <!-- Indoor Temperature & Humidity Distribution -->
+      <section aria-label="Indoor Temperature and Humidity Distribution">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-[15px] font-semibold text-slate-900 tracking-tight">Indoor Temperature &amp; Humidity Distribution</h2>
+          <div class="flex items-center gap-1.5 text-xs text-slate-500">
+            <span>Gateway</span>
+            <span id="nnzn-bridge-status" class="font-medium text-slate-800">Connecting</span>
           </div>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3.5">
 
-          <!-- SHT-1 (G) -->
-          <div class="node-pro-card">
+          <!-- SHT-1 -->
+          <div class="dash-card p-4 flex flex-col justify-between transition-colors">
             <div>
-              <div class="flex items-center justify-between mb-1">
-                <span class="text-xs font-bold text-slate-900">SHT-1</span>
-                <span id="sht-sht-1-pill" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200">
-                  <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span> Live
-                </span>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-900">SHT-1</span>
+                <span id="sht-sht-1-pill" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Offline</span>
               </div>
-              <p class="text-[11px] text-slate-500 mb-2">WB1 · Window Side</p>
-              <div>
-                <span class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">TEMP</span>
-                <div class="flex items-baseline justify-between mt-0.5">
-                  <span id="sht-sht-1-temp" class="text-2xl font-bold tracking-tight text-slate-900 font-mono">29.8 °C</span>
-                  <span id="sht-sht-1-comfort" class="text-[11px] font-medium text-slate-700">Warm</span>
+              <p class="text-[11px] text-slate-500 mt-0.5">WB1 · Window Side</p>
+              <div class="mt-3">
+                <div class="flex items-baseline justify-between">
+                  <span id="sht-sht-1-temp" class="text-xl font-semibold text-slate-900 font-mono tabular-nums">—</span>
+                  <span id="sht-sht-1-comfort" class="text-[11px] text-slate-500">—</span>
                 </div>
-                <div class="w-full bg-slate-100 rounded-full h-1 mt-1 overflow-hidden">
-                  <div id="sht-sht-1-temp-bar" class="bg-slate-500 h-1 rounded-full transition-all duration-500" style="width: 65%;"></div>
+                <div class="w-full bg-slate-100 rounded-full h-1 mt-1.5 overflow-hidden">
+                  <div id="sht-sht-1-temp-bar" class="bg-slate-300 h-1 rounded-full transition-all duration-500" style="width: 0%;"></div>
                 </div>
               </div>
               <div class="flex items-baseline justify-between mt-3 text-xs">
                 <span class="text-slate-500">Humidity</span>
-                <span id="sht-sht-1-hum" class="font-bold text-slate-900 font-mono">39.3 %RH</span>
+                <span id="sht-sht-1-hum" class="font-medium text-slate-900 font-mono tabular-nums">—</span>
               </div>
             </div>
-            <div class="mt-2.5 pt-2 border-t border-slate-100 text-[10px] text-slate-400 font-mono" id="sht-sht-1-ts">
-              21.05.00 (UTC+7)
-            </div>
+            <div class="mt-3 pt-2 border-t border-slate-100 text-[10px] text-slate-500 font-mono tabular-nums" id="sht-sht-1-ts">Last data: --</div>
           </div>
 
-          <!-- SHT-2 (C) -->
-          <div class="node-pro-card">
+          <!-- SHT-2 -->
+          <div class="dash-card p-4 flex flex-col justify-between transition-colors">
             <div>
-              <div class="flex items-center justify-between mb-1">
-                <span class="text-xs font-bold text-slate-900">SHT-2</span>
-                <span id="sht-sht-2-pill" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200">
-                  <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span> Live
-                </span>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-900">SHT-2</span>
+                <span id="sht-sht-2-pill" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Offline</span>
               </div>
-              <p class="text-[11px] text-slate-500 mb-2">WB2 · Center Lab</p>
-              <div>
-                <span class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">TEMP</span>
-                <div class="flex items-baseline justify-between mt-0.5">
-                  <span id="sht-sht-2-temp" class="text-2xl font-bold tracking-tight text-slate-900 font-mono">28.4 °C</span>
-                  <span id="sht-sht-2-comfort" class="text-[11px] font-medium text-slate-700">Warm</span>
+              <p class="text-[11px] text-slate-500 mt-0.5">WB2 · Center Lab</p>
+              <div class="mt-3">
+                <div class="flex items-baseline justify-between">
+                  <span id="sht-sht-2-temp" class="text-xl font-semibold text-slate-900 font-mono tabular-nums">—</span>
+                  <span id="sht-sht-2-comfort" class="text-[11px] text-slate-500">—</span>
                 </div>
-                <div class="w-full bg-slate-100 rounded-full h-1 mt-1 overflow-hidden">
-                  <div id="sht-sht-2-temp-bar" class="bg-slate-500 h-1 rounded-full transition-all duration-500" style="width: 55%;"></div>
+                <div class="w-full bg-slate-100 rounded-full h-1 mt-1.5 overflow-hidden">
+                  <div id="sht-sht-2-temp-bar" class="bg-slate-300 h-1 rounded-full transition-all duration-500" style="width: 0%;"></div>
                 </div>
               </div>
               <div class="flex items-baseline justify-between mt-3 text-xs">
                 <span class="text-slate-500">Humidity</span>
-                <span id="sht-sht-2-hum" class="font-bold text-slate-900 font-mono">40.0 %RH</span>
+                <span id="sht-sht-2-hum" class="font-medium text-slate-900 font-mono tabular-nums">—</span>
               </div>
             </div>
-            <div class="mt-2.5 pt-2 border-t border-slate-100 text-[10px] text-slate-400 font-mono" id="sht-sht-2-ts">
-              21.05.00 (UTC+7)
-            </div>
+            <div class="mt-3 pt-2 border-t border-slate-100 text-[10px] text-slate-500 font-mono tabular-nums" id="sht-sht-2-ts">Last data: --</div>
           </div>
 
-          <!-- SHT-3 (A) -->
-          <div class="node-pro-card">
+          <!-- SHT-3 -->
+          <div class="dash-card p-4 flex flex-col justify-between transition-colors">
             <div>
-              <div class="flex items-center justify-between mb-1">
-                <span class="text-xs font-bold text-slate-900">SHT-3</span>
-                <span id="sht-sht-3-pill" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200">
-                  <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span> Live
-                </span>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-900">SHT-3</span>
+                <span id="sht-sht-3-pill" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Offline</span>
               </div>
-              <p class="text-[11px] text-slate-500 mb-2">WB3 · Inner Zone</p>
-              <div>
-                <span class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">TEMP</span>
-                <div class="flex items-baseline justify-between mt-0.5">
-                  <span id="sht-sht-3-temp" class="text-2xl font-bold tracking-tight text-slate-900 font-mono">27.3 °C</span>
-                  <span id="sht-sht-3-comfort" class="text-[11px] font-medium text-slate-700">Warm</span>
+              <p class="text-[11px] text-slate-500 mt-0.5">WB3 · Inner Zone</p>
+              <div class="mt-3">
+                <div class="flex items-baseline justify-between">
+                  <span id="sht-sht-3-temp" class="text-xl font-semibold text-slate-900 font-mono tabular-nums">—</span>
+                  <span id="sht-sht-3-comfort" class="text-[11px] text-slate-500">—</span>
                 </div>
-                <div class="w-full bg-slate-100 rounded-full h-1 mt-1 overflow-hidden">
-                  <div id="sht-sht-3-temp-bar" class="bg-slate-500 h-1 rounded-full transition-all duration-500" style="width: 48%;"></div>
+                <div class="w-full bg-slate-100 rounded-full h-1 mt-1.5 overflow-hidden">
+                  <div id="sht-sht-3-temp-bar" class="bg-slate-300 h-1 rounded-full transition-all duration-500" style="width: 0%;"></div>
                 </div>
               </div>
               <div class="flex items-baseline justify-between mt-3 text-xs">
                 <span class="text-slate-500">Humidity</span>
-                <span id="sht-sht-3-hum" class="font-bold text-slate-900 font-mono">38.8 %RH</span>
+                <span id="sht-sht-3-hum" class="font-medium text-slate-900 font-mono tabular-nums">—</span>
               </div>
             </div>
-            <div class="mt-2.5 pt-2 border-t border-slate-100 text-[10px] text-slate-400 font-mono" id="sht-sht-3-ts">
-              21.05.00 (UTC+7)
-            </div>
+            <div class="mt-3 pt-2 border-t border-slate-100 text-[10px] text-slate-500 font-mono tabular-nums" id="sht-sht-3-ts">Last data: --</div>
           </div>
 
-          <!-- SHT-4 (D) -->
-          <div class="node-pro-card">
+          <!-- SHT-4 -->
+          <div class="dash-card p-4 flex flex-col justify-between transition-colors">
             <div>
-              <div class="flex items-center justify-between mb-1">
-                <span class="text-xs font-bold text-slate-900">SHT-4</span>
-                <span id="sht-sht-4-pill" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200">
-                  <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span> Live
-                </span>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-900">SHT-4</span>
+                <span id="sht-sht-4-pill" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Offline</span>
               </div>
-              <p class="text-[11px] text-slate-500 mb-2">WB4 · Right Side</p>
-              <div>
-                <span class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">TEMP</span>
-                <div class="flex items-baseline justify-between mt-0.5">
-                  <span id="sht-sht-4-temp" class="text-2xl font-bold tracking-tight text-slate-900 font-mono">29.0 °C</span>
-                  <span id="sht-sht-4-comfort" class="text-[11px] font-medium text-slate-700">Warm</span>
+              <p class="text-[11px] text-slate-500 mt-0.5">WB4 · Right Side</p>
+              <div class="mt-3">
+                <div class="flex items-baseline justify-between">
+                  <span id="sht-sht-4-temp" class="text-xl font-semibold text-slate-900 font-mono tabular-nums">—</span>
+                  <span id="sht-sht-4-comfort" class="text-[11px] text-slate-500">—</span>
                 </div>
-                <div class="w-full bg-slate-100 rounded-full h-1 mt-1 overflow-hidden">
-                  <div id="sht-sht-4-temp-bar" class="bg-slate-500 h-1 rounded-full transition-all duration-500" style="width: 60%;"></div>
+                <div class="w-full bg-slate-100 rounded-full h-1 mt-1.5 overflow-hidden">
+                  <div id="sht-sht-4-temp-bar" class="bg-slate-300 h-1 rounded-full transition-all duration-500" style="width: 0%;"></div>
                 </div>
               </div>
               <div class="flex items-baseline justify-between mt-3 text-xs">
                 <span class="text-slate-500">Humidity</span>
-                <span id="sht-sht-4-hum" class="font-bold text-slate-900 font-mono">39.7 %RH</span>
+                <span id="sht-sht-4-hum" class="font-medium text-slate-900 font-mono tabular-nums">—</span>
               </div>
             </div>
-            <div class="mt-2.5 pt-2 border-t border-slate-100 text-[10px] text-slate-400 font-mono" id="sht-sht-4-ts">
-              21.05.00 (UTC+7)
-            </div>
+            <div class="mt-3 pt-2 border-t border-slate-100 text-[10px] text-slate-500 font-mono tabular-nums" id="sht-sht-4-ts">Last data: --</div>
           </div>
 
-          <!-- SHT-5 (H) -->
-          <div class="node-pro-card">
+          <!-- SHT-5 -->
+          <div class="dash-card p-4 flex flex-col justify-between transition-colors">
             <div>
-              <div class="flex items-center justify-between mb-1">
-                <span class="text-xs font-bold text-slate-900">SHT-5</span>
-                <span id="sht-sht-5-pill" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200">
-                  <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span> Live
-                </span>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-900">SHT-5</span>
+                <span id="sht-sht-5-pill" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Offline</span>
               </div>
-              <p class="text-[11px] text-slate-500 mb-2">South Wall</p>
-              <div>
-                <span class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">TEMP</span>
-                <div class="flex items-baseline justify-between mt-0.5">
-                  <span id="sht-sht-5-temp" class="text-2xl font-bold tracking-tight text-slate-900 font-mono">28.0 °C</span>
-                  <span id="sht-sht-5-comfort" class="text-[11px] font-medium text-slate-700">Warm</span>
+              <p class="text-[11px] text-slate-500 mt-0.5">South Wall</p>
+              <div class="mt-3">
+                <div class="flex items-baseline justify-between">
+                  <span id="sht-sht-5-temp" class="text-xl font-semibold text-slate-900 font-mono tabular-nums">—</span>
+                  <span id="sht-sht-5-comfort" class="text-[11px] text-slate-500">—</span>
                 </div>
-                <div class="w-full bg-slate-100 rounded-full h-1 mt-1 overflow-hidden">
-                  <div id="sht-sht-5-temp-bar" class="bg-slate-500 h-1 rounded-full transition-all duration-500" style="width: 52%;"></div>
+                <div class="w-full bg-slate-100 rounded-full h-1 mt-1.5 overflow-hidden">
+                  <div id="sht-sht-5-temp-bar" class="bg-slate-300 h-1 rounded-full transition-all duration-500" style="width: 0%;"></div>
                 </div>
               </div>
               <div class="flex items-baseline justify-between mt-3 text-xs">
                 <span class="text-slate-500">Humidity</span>
-                <span id="sht-sht-5-hum" class="font-bold text-slate-900 font-mono">41.1 %RH</span>
+                <span id="sht-sht-5-hum" class="font-medium text-slate-900 font-mono tabular-nums">—</span>
               </div>
             </div>
-            <div class="mt-2.5 pt-2 border-t border-slate-100 text-[10px] text-slate-400 font-mono" id="sht-sht-5-ts">
-              21.05.00 (UTC+7)
-            </div>
+            <div class="mt-3 pt-2 border-t border-slate-100 text-[10px] text-slate-500 font-mono tabular-nums" id="sht-sht-5-ts">Last data: --</div>
           </div>
 
-          <!-- SHT-6 (E) -->
-          <div class="node-pro-card">
+          <!-- SHT-6 -->
+          <div class="dash-card p-4 flex flex-col justify-between transition-colors">
             <div>
-              <div class="flex items-center justify-between mb-1">
-                <span class="text-xs font-bold text-slate-900">SHT-6</span>
-                <span id="sht-sht-6-pill" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200">
-                  <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span> Live
-                </span>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-900">SHT-6</span>
+                <span id="sht-sht-6-pill" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Offline</span>
               </div>
-              <p class="text-[11px] text-slate-500 mb-2">South Hub</p>
-              <div>
-                <span class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">TEMP</span>
-                <div class="flex items-baseline justify-between mt-0.5">
-                  <span id="sht-sht-6-temp" class="text-2xl font-bold tracking-tight text-slate-900 font-mono">27.7 °C</span>
-                  <span id="sht-sht-6-comfort" class="text-[11px] font-medium text-slate-700">Warm</span>
+              <p class="text-[11px] text-slate-500 mt-0.5">South Hub</p>
+              <div class="mt-3">
+                <div class="flex items-baseline justify-between">
+                  <span id="sht-sht-6-temp" class="text-xl font-semibold text-slate-900 font-mono tabular-nums">—</span>
+                  <span id="sht-sht-6-comfort" class="text-[11px] text-slate-500">—</span>
                 </div>
-                <div class="w-full bg-slate-100 rounded-full h-1 mt-1 overflow-hidden">
-                  <div id="sht-sht-6-temp-bar" class="bg-slate-500 h-1 rounded-full transition-all duration-500" style="width: 50%;"></div>
+                <div class="w-full bg-slate-100 rounded-full h-1 mt-1.5 overflow-hidden">
+                  <div id="sht-sht-6-temp-bar" class="bg-slate-300 h-1 rounded-full transition-all duration-500" style="width: 0%;"></div>
                 </div>
               </div>
               <div class="flex items-baseline justify-between mt-3 text-xs">
                 <span class="text-slate-500">Humidity</span>
-                <span id="sht-sht-6-hum" class="font-bold text-slate-900 font-mono">40.8 %RH</span>
+                <span id="sht-sht-6-hum" class="font-medium text-slate-900 font-mono tabular-nums">—</span>
               </div>
             </div>
-            <div class="mt-2.5 pt-2 border-t border-slate-100 text-[10px] text-slate-400 font-mono" id="sht-sht-6-ts">
-              21.05.00 (UTC+7)
-            </div>
+            <div class="mt-3 pt-2 border-t border-slate-100 text-[10px] text-slate-500 font-mono tabular-nums" id="sht-sht-6-ts">Last data: --</div>
           </div>
 
         </div>
       </section>
 
-      <!-- ── Middle Section: RS485 Indoor & Outdoor Weather ── -->
-      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+      <!-- Middle Section: Indoor Sensors & Outdoor Weather -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
 
-        <!-- Indoor RS485 Matrix (7 Columns Span) -->
-        <section aria-label="Indoor RS485 Environmental Sensors" class="xl:col-span-7">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div>
-              <h2 class="text-base font-bold text-slate-900 tracking-tight">Indoor Environmental Sensors</h2>
-              <p class="text-xs text-slate-500 mt-0.5">RS485 Modbus RTU · NNZN-TCP232-600 Gateway · Modbus Bus 4800 8N1 · 10s Polling</p>
-            </div>
-            <span class="text-xs font-mono text-slate-400">Slave 13–18</span>
+        <!-- Indoor Environmental Sensors -->
+        <section aria-label="Indoor Environmental Sensors" class="xl:col-span-7 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-[15px] font-semibold text-slate-900 tracking-tight">Indoor Environmental Sensors</h2>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-            <!-- CO2 Sensor Panel -->
-            <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-4 flex flex-col justify-between">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 flex-1">
+            <!-- CO2 -->
+            <div class="dash-card p-4 flex flex-col justify-between transition-colors">
               <div>
-                <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">CO₂ CONCENTRATION</span>
-                <div class="text-3xl font-bold tracking-tight text-slate-900 mt-2 font-mono">
-                  <span id="nnzn-co2">578</span> <span class="text-sm font-normal text-slate-500 font-sans">ppm</span>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-medium text-slate-500">CO₂ Concentration</span>
+                  <span id="nnzn-co2-pill" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Offline</span>
+                </div>
+                <div class="mt-2.5 flex items-baseline gap-1 tabular-nums">
+                  <span id="nnzn-co2" class="text-2xl font-semibold text-slate-900 font-mono">—</span>
+                  <span class="text-xs text-slate-500">ppm</span>
                 </div>
                 <div class="mt-2.5">
-                  <span id="nnzn-co2-badge" class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-teal-50 text-teal-700 border border-teal-200">Optimal Quality (&lt;600 ppm)</span>
+                  <span id="nnzn-co2-badge" class="inline-block px-2 py-0.5 text-[11px] font-medium rounded-md bg-slate-100 text-slate-600 border border-slate-200">Awaiting Data</span>
                 </div>
                 <div class="w-full bg-slate-100 rounded-full h-1.5 mt-3 overflow-hidden">
-                  <div id="nnzn-co2-bar" class="bg-teal-500 h-1.5 rounded-full transition-all duration-700" style="width: 45%;"></div>
+                  <div id="nnzn-co2-bar" class="bg-[#0f6b64] h-1.5 rounded-full transition-all duration-700" style="width: 0%;"></div>
                 </div>
-                <div class="flex justify-between text-[10px] text-slate-400 font-medium mt-1 font-mono">
-                  <span>400 ppm</span>
-                  <span>Target &lt;800</span>
-                  <span>1000+ ppm</span>
+                <div class="flex justify-between text-[10px] text-slate-400 mt-1 font-mono">
+                  <span>400</span>
+                  <span>800</span>
+                  <span>1000+</span>
                 </div>
               </div>
-              <p class="text-[11px] text-slate-400 mt-3 font-medium">CWT Sensor (Slave 17) · Center Lab Zone</p>
+              <p id="nnzn-co2-last-data" class="mt-3 pt-2 border-t border-slate-100 text-[10px] text-slate-600 font-mono font-medium tabular-nums">Last data: --</p>
             </div>
 
-            <!-- Airflow Velocity Panel -->
-            <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-4 flex flex-col justify-between">
+            <!-- Air Velocity -->
+            <div class="dash-card p-4 flex flex-col justify-between transition-colors">
               <div>
-                <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">AIR VELOCITY</span>
-                <div class="text-3xl font-bold tracking-tight text-slate-900 mt-2 font-mono">
-                  <span id="nnzn-airflow">0.0</span> <span class="text-sm font-normal text-slate-500 font-sans">m/s</span>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-medium text-slate-500">Air Velocity</span>
+                  <span id="nnzn-airflow-pill" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Offline</span>
+                </div>
+                <div class="mt-2.5 flex items-baseline gap-1 tabular-nums">
+                  <span id="nnzn-airflow" class="text-2xl font-semibold text-slate-900 font-mono">—</span>
+                  <span class="text-xs text-slate-500">m/s</span>
                 </div>
                 <div class="mt-2.5">
-                  <span class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-teal-50 text-teal-700 border border-teal-200">Natural Draft</span>
-                </div>
-                <div class="flex items-center gap-1.5 text-xs text-slate-600 mt-3 font-medium">
-                  <span class="w-2 h-2 rounded-full bg-teal-500"></span>
-                  <span>Stable airflow (&lt; 0.2 m/s)</span>
+                  <span class="inline-block px-2 py-0.5 text-[11px] font-medium rounded-md bg-teal-50 text-[#0f6b64] border border-teal-200">Indoor Draft</span>
                 </div>
               </div>
-              <p class="text-[11px] text-slate-400 mt-3 font-medium">Halisense HLS-TDAS (Slave 18) · 1.1 m Elevation</p>
+              <p id="nnzn-airflow-last-data" class="mt-3 pt-2 border-t border-slate-100 text-[10px] text-slate-600 font-mono font-medium tabular-nums">Last data: --</p>
             </div>
 
-            <!-- Workstation Lux Summary / Distribution -->
-            <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-4 flex flex-col justify-between">
+            <!-- Desk Lux Distribution -->
+            <div class="dash-card p-4 flex flex-col justify-between transition-colors">
               <div>
-                <div class="flex items-center justify-between mb-2">
-                  <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">DESK LUX DISTRIBUTION</span>
-                  <span class="text-[10px] text-slate-700 font-medium">Target 500 lx</span>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="text-xs font-medium text-slate-500">Desk Illuminance</span>
+                  <span id="nnzn-lux-pill" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Offline</span>
                 </div>
-                <div class="space-y-2 mt-1">
-                  <!-- WB1 -->
+                <div class="space-y-2.5">
                   <div>
-                    <div class="flex justify-between text-xs font-medium text-slate-700">
+                    <div class="flex justify-between text-xs text-slate-700">
                       <span>Desk WB1</span>
-                      <span id="nnzn-lx1" class="font-bold font-mono">225 lx</span>
+                      <span id="nnzn-lx1" class="font-medium font-mono tabular-nums">—</span>
                     </div>
-                    <div class="w-full bg-slate-100 rounded-full h-1 mt-0.5 overflow-hidden">
-                      <div id="nnzn-lx1-bar" class="bg-slate-500 h-1 rounded-full" style="width: 45%;"></div>
+                    <div class="w-full bg-slate-100 rounded-full h-1 mt-1 overflow-hidden">
+                      <div id="nnzn-lx1-bar" class="bg-[#0f6b64] h-1 rounded-full" style="width: 0%;"></div>
                     </div>
+                    <div id="nnzn-lx1-last-data" class="text-[10px] text-slate-500 font-mono mt-0.5 tabular-nums">Last data: --</div>
                   </div>
-                  <!-- WB2 -->
                   <div>
-                    <div class="flex justify-between text-xs font-medium text-slate-700">
+                    <div class="flex justify-between text-xs text-slate-700">
                       <span>Desk WB2</span>
-                      <span id="nnzn-lx2" class="font-bold font-mono">131 lx</span>
+                      <span id="nnzn-lx2" class="font-medium font-mono tabular-nums">—</span>
                     </div>
-                    <div class="w-full bg-slate-100 rounded-full h-1 mt-0.5 overflow-hidden">
-                      <div id="nnzn-lx2-bar" class="bg-slate-500 h-1 rounded-full" style="width: 26%;"></div>
+                    <div class="w-full bg-slate-100 rounded-full h-1 mt-1 overflow-hidden">
+                      <div id="nnzn-lx2-bar" class="bg-[#0f6b64] h-1 rounded-full" style="width: 0%;"></div>
                     </div>
+                    <div id="nnzn-lx2-last-data" class="text-[10px] text-slate-500 font-mono mt-0.5 tabular-nums">Last data: --</div>
                   </div>
-                  <!-- WB3 -->
                   <div>
-                    <div class="flex justify-between text-xs font-medium text-slate-700">
+                    <div class="flex justify-between text-xs text-slate-700">
                       <span>Desk WB3</span>
-                      <span id="nnzn-lx3" class="font-bold font-mono">319 lx</span>
+                      <span id="nnzn-lx3" class="font-medium font-mono tabular-nums">—</span>
                     </div>
-                    <div class="w-full bg-slate-100 rounded-full h-1 mt-0.5 overflow-hidden">
-                      <div id="nnzn-lx3-bar" class="bg-slate-500 h-1 rounded-full" style="width: 64%;"></div>
+                    <div class="w-full bg-slate-100 rounded-full h-1 mt-1 overflow-hidden">
+                      <div id="nnzn-lx3-bar" class="bg-[#0f6b64] h-1 rounded-full" style="width: 0%;"></div>
                     </div>
+                    <div id="nnzn-lx3-last-data" class="text-[10px] text-slate-500 font-mono mt-0.5 tabular-nums">Last data: --</div>
                   </div>
-                  <!-- WB4 -->
                   <div>
-                    <div class="flex justify-between text-xs font-medium text-slate-700">
+                    <div class="flex justify-between text-xs text-slate-700">
                       <span>Desk WB4</span>
-                      <span id="nnzn-lx4" class="font-bold font-mono">0 lx</span>
+                      <span id="nnzn-lx4" class="font-medium font-mono tabular-nums">—</span>
                     </div>
-                    <div class="w-full bg-slate-100 rounded-full h-1 mt-0.5 overflow-hidden">
-                      <div id="nnzn-lx4-bar" class="bg-slate-200 h-1 rounded-full" style="width: 0%;"></div>
+                    <div class="w-full bg-slate-100 rounded-full h-1 mt-1 overflow-hidden">
+                      <div id="nnzn-lx4-bar" class="bg-[#0f6b64] h-1 rounded-full" style="width: 0%;"></div>
                     </div>
+                    <div id="nnzn-lx4-last-data" class="text-[10px] text-slate-500 font-mono mt-0.5 tabular-nums">Last data: --</div>
                   </div>
                 </div>
               </div>
-              <p class="text-[11px] text-slate-400 mt-2 font-medium">Desk Lux Sensors (Slave 13–16) · 0.8 m Elevation</p>
             </div>
           </div>
         </section>
 
-        <!-- Outdoor Station (5 Columns Span) -->
-        <section aria-label="Outdoor Weather Station" class="xl:col-span-5">
+        <!-- Outdoor Weather Station -->
+        <section aria-label="Outdoor Weather Station" class="xl:col-span-5 flex flex-col">
           <div class="flex items-center justify-between gap-2 mb-3">
-            <div>
-              <h2 class="text-base font-bold text-slate-900 tracking-tight">Outdoor Weather Station</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Exterior Sensors · Living Lab Building</p>
-            </div>
-            <span class="text-xs font-mono text-slate-400">Slave 10–12</span>
+            <h2 class="text-[15px] font-semibold text-slate-900 tracking-tight">Outdoor Weather Station</h2>
           </div>
 
-          <div class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-4 space-y-3.5">
+          <div class="dash-card p-4 flex-1 flex flex-col justify-between space-y-4">
             <!-- Outdoor Temp & RH -->
             <div>
               <div class="flex items-center justify-between mb-1">
-                <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">OUTDOOR TEMP &amp; RH</span>
-                <svg class="w-4 h-4 text-slate-500 stroke-[1.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414M17.95 16.95l-1.414-1.414M7.05 7.05L5.636 5.636M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                <span class="text-xs font-medium text-slate-500">Outdoor Temp &amp; RH</span>
+                <span id="nnzn-out-th-pill" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Offline</span>
               </div>
-              <div class="flex items-baseline justify-between">
-                <div>
-                  <span id="nnzn-th-temp" class="text-2xl font-bold text-slate-900 font-mono">30.5 °C</span>
-                  <span class="text-slate-400 mx-1">/</span>
-                  <span id="nnzn-th-hum" class="text-sm font-medium text-slate-600 font-mono">46.6 %RH</span>
-                </div>
-                <span class="text-[10px] text-slate-400 font-mono">FS74-485</span>
+              <div class="flex items-baseline gap-2 tabular-nums">
+                <span id="nnzn-th-temp" class="text-2xl font-semibold text-slate-900 font-mono">—</span>
+                <span class="text-slate-300">/</span>
+                <span id="nnzn-th-hum" class="text-sm font-medium text-slate-600 font-mono">—</span>
               </div>
+              <p id="nnzn-out-th-last-data" class="text-[10px] text-slate-500 font-mono mt-1 tabular-nums">Last data: --</p>
             </div>
 
             <!-- Solar Irradiance -->
-            <div class="pt-2 border-t border-slate-100">
-              <div class="flex items-center justify-between mb-1">
-                <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">SOLAR IRRADIANCE</span>
-                <span id="nnzn-irradiance" class="text-base font-bold text-slate-900 font-mono">20.0 W/m²</span>
+            <div class="pt-3 border-t border-slate-100">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-medium text-slate-500">Solar Irradiance</span>
+                <span id="nnzn-irradiance" class="text-base font-semibold text-slate-900 font-mono tabular-nums">—</span>
               </div>
-              <div class="w-full bg-slate-100 rounded-full h-1 overflow-hidden">
-                <div id="nnzn-irradiance-bar" class="bg-slate-500 h-1 rounded-full transition-all duration-700" style="width: 2%;"></div>
+              <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                <div id="nnzn-irradiance-bar" class="bg-slate-600 h-1.5 rounded-full transition-all duration-700" style="width: 0%;"></div>
               </div>
-              <div class="flex justify-between text-[10px] text-slate-400 mt-1 font-mono">
-                <span>0 W/m²</span>
-                <span>Halisense HLS-SI</span>
-                <span>1000 W/m²</span>
-              </div>
+              <p id="nnzn-irradiance-last-data" class="text-[10px] text-slate-500 font-mono mt-1 tabular-nums">Last data: --</p>
             </div>
 
-            <!-- Outdoor Lux & Airflow -->
-            <div class="grid grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+            <!-- Outdoor Lux & Wind Speed -->
+            <div class="grid grid-cols-2 gap-4 pt-3 border-t border-slate-100">
               <div>
-                <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">OUTDOOR LUX</span>
-                <div class="mt-0.5">
-                  <span id="nnzn-lx-out" class="text-xl font-bold text-slate-900 font-mono">5 lx</span>
-                  <span class="text-[10px] text-slate-400 ml-1">· Slave 12</span>
-                </div>
+                <span class="text-xs font-medium text-slate-500 block">Outdoor Lux</span>
+                <div id="nnzn-lx-out" class="text-lg font-semibold text-slate-900 font-mono tabular-nums mt-0.5">—</div>
+                <p id="nnzn-lx-out-last-data" class="text-[10px] text-slate-500 font-mono mt-0.5 tabular-nums">Last data: --</p>
               </div>
               <div>
-                <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">WIND SPEED</span>
-                <div class="mt-0.5">
-                  <span id="nnzn-airflow-out" class="text-xl font-bold text-slate-900 font-mono">0.0 m/s</span>
-                  <span class="text-[10px] text-slate-400 ml-1">· Slave 18</span>
-                </div>
+                <span class="text-xs font-medium text-slate-500 block">Wind Speed</span>
+                <div id="nnzn-airflow-out" class="text-lg font-semibold text-slate-900 font-mono tabular-nums mt-0.5">—</div>
+                <p id="nnzn-airflow-out-last-data" class="text-[10px] text-slate-500 font-mono mt-0.5 tabular-nums">Last data: --</p>
               </div>
             </div>
           </div>
@@ -572,135 +484,88 @@
 
       </div>
 
-      <!-- ── Bottom Section: Continuous Live Telemetry Chart & Detailed Condition ── -->
-      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+      <!-- Bottom Section: Telemetry Chart & Building Summary -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
 
-        <!-- Real-Time Dynamic Telemetry Chart (7 Columns Span) -->
-        <section class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5 xl:col-span-7 flex flex-col justify-between">
+        <!-- Live Telemetry Chart -->
+        <section class="dash-card p-5 xl:col-span-7 flex flex-col justify-between">
           <div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <div>
-                <h2 class="text-base font-bold text-slate-900 tracking-tight">Real-Time Telemetry Trends &amp; Energy Profile</h2>
-                <p class="text-xs text-slate-500 mt-0.5">
-                  Indoor vs outdoor temp vs solar irradiance · Continuous streaming telemetry
-                </p>
-              </div>
-              <div>
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-700 border border-teal-200">
-                  <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
-                  Continuous Stream
-                </span>
-              </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h2 class="text-[15px] font-semibold text-slate-900 tracking-tight">Live Temperature &amp; Solar Trend</h2>
+              <span class="text-[11px] font-mono text-slate-500 tabular-nums">Updated <span id="chart-sub-time-header">—</span></span>
             </div>
 
-            <!-- Legend Pills Row -->
-            <div class="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-600 mb-3">
+            <div class="flex flex-wrap items-center gap-4 text-xs text-slate-600 mb-3">
               <span class="flex items-center gap-1.5">
-                <span class="w-3 h-0.5 bg-teal-600 inline-block"></span>
-                Average Indoor Temp (°C)
+                <span class="w-3 h-0.5 bg-[#0f6b64] inline-block"></span>
+                Indoor Avg (°C)
               </span>
               <span class="flex items-center gap-1.5">
-                <span class="w-3 h-0.5 border-b-2 border-dashed border-teal-600 inline-block"></span>
-                Outdoor Temp (°C)
+                <span class="w-3 h-0.5 border-b-2 border-dashed border-slate-600 inline-block"></span>
+                Outdoor (°C)
               </span>
               <span class="flex items-center gap-1.5">
-                <span class="w-3 h-0.5 bg-slate-600 inline-block"></span>
-                Solar Irradiance (×10 W/m²)
+                <span class="w-3 h-0.5 bg-slate-400 inline-block"></span>
+                Solar (×10 W/m²)
               </span>
             </div>
 
-            <div class="w-full h-[255px] relative">
+            <div class="w-full h-[270px] relative">
               <canvas id="live-telemetry-chart"></canvas>
             </div>
-
-            <div class="flex justify-between text-[11px] text-slate-400 font-mono mt-1 px-1">
-              <span>Stream Start</span>
-              <span>Updated <span id="chart-sub-time-header">21.05.00</span></span>
-            </div>
-
-            <!-- Note Box Below Chart -->
-            <div class="mt-3 p-3 rounded-lg bg-slate-50 border border-slate-100 text-[11px] text-slate-500 leading-relaxed font-mono">
-              <div>Temperature: latest telemetry snapshot <span id="chart-sub-time">21.05.00</span> · Solar: last recorded reading <span id="chart-sub-rad">20 W/m²</span>.</div>
-              <div>Solar reference: 0 &rarr; 20 W/m² · 20.58.38–20.59.00 (UTC+7) baseline window.</div>
-            </div>
-          </div>
-
-          <div class="flex items-center justify-between text-[11px] text-slate-400 mt-3 pt-2.5 border-t border-slate-100 font-mono">
-            <span>X-Axis: Real-Time Timestamp (UTC+7)</span>
-            <span>Broker: 128.199.206.166:1883</span>
           </div>
         </section>
 
-        <!-- Condition Analysis & Building Summary (5 Columns Span) -->
-        <aside class="bg-white rounded-xl border border-slate-200/90 shadow-sm p-5 xl:col-span-5 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
-              <h2 class="text-base font-bold text-slate-900 tracking-tight">Building State Summary</h2>
-              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-teal-50 text-teal-700 border border-teal-200">
-                <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span> Live
-              </span>
-            </div>
-
-            <div class="space-y-2 text-xs">
-              <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
-                <span class="text-slate-500">Average Indoor Temp</span>
-                <strong id="summary-avg-temp-2" class="text-slate-900 font-mono text-sm">28.4 °C</strong>
-              </div>
-              <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
-                <span class="text-slate-500">Indoor Relative Humidity</span>
-                <strong id="summary-avg-hum-2" class="text-slate-900 font-mono text-sm">39.9 %RH</strong>
-              </div>
-              <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
-                <span class="text-slate-500">Lab CO₂ Level</span>
-                <strong id="summary-co2-2" class="text-slate-900 font-mono text-sm">578 ppm</strong>
-              </div>
-              <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
-                <span class="text-slate-500">Average Illuminance</span>
-                <strong id="summary-avg-lux-2" class="text-slate-900 font-mono text-sm">169 lx</strong>
-              </div>
-              <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
-                <span class="text-slate-500">Outdoor Temperature</span>
-                <strong id="summary-out-temp-2" class="text-slate-900 font-mono text-sm">30.5 °C</strong>
-              </div>
-              <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
-                <span class="text-slate-500">Temperature Delta (Out - In)</span>
-                <strong id="summary-temp-delta" class="text-slate-900 font-mono text-sm">+2.1 °C</strong>
-              </div>
-              <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
-                <div>
-                  <span class="text-slate-500 block">Dew Point</span>
-                  <span class="text-[10px] text-slate-400 font-mono">Reference 20.59.00 (UTC+7)</span>
-                </div>
-                <strong id="summary-dewpoint" class="text-slate-900 font-mono text-sm">13.3 °C</strong>
-              </div>
-              <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
-                <span class="text-slate-500">Thermal Comfort</span>
-                <strong id="summary-comfort-category" class="text-teal-700 font-semibold">Comfortably Warm (27–28.5°C)</strong>
-              </div>
-            </div>
+        <!-- Building State Summary -->
+        <aside class="dash-card p-5 xl:col-span-5 flex flex-col">
+          <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-slate-100">
+            <h2 class="text-[15px] font-semibold text-slate-900 tracking-tight">Building State Summary</h2>
           </div>
 
-          <div class="rounded-xl border border-teal-200/90 bg-teal-50/70 p-3 mt-4">
-            <div class="flex items-center gap-1.5 text-teal-800 font-semibold text-xs">
-              <span class="w-2 h-2 rounded-full bg-teal-600"></span>
-              Telemetry Stream Active
+          <div class="divide-y divide-slate-100 text-xs flex-1">
+            <div class="flex items-center justify-between py-2.5">
+              <span class="text-slate-500">Average Indoor Temp</span>
+              <strong id="summary-avg-temp-2" class="text-slate-900 font-mono text-sm tabular-nums">—</strong>
             </div>
-            <p class="text-[11px] text-teal-700 mt-1 leading-relaxed">
-              All metrics are bound to the live MQTT WebSocket channel. Inbound readings from ESP32 mesh nodes and Modbus RTU gateways render reactively.
-            </p>
+            <div class="flex items-center justify-between py-2.5">
+              <span class="text-slate-500">Indoor Relative Humidity</span>
+              <strong id="summary-avg-hum-2" class="text-slate-900 font-mono text-sm tabular-nums">—</strong>
+            </div>
+            <div class="flex items-center justify-between py-2.5">
+              <span class="text-slate-500">CO₂ Level</span>
+              <strong id="summary-co2-2" class="text-slate-900 font-mono text-sm tabular-nums">—</strong>
+            </div>
+            <div class="flex items-center justify-between py-2.5">
+              <span class="text-slate-500">Average Illuminance</span>
+              <strong id="summary-avg-lux-2" class="text-slate-900 font-mono text-sm tabular-nums">—</strong>
+            </div>
+            <div class="flex items-center justify-between py-2.5">
+              <span class="text-slate-500">Outdoor Temperature</span>
+              <strong id="summary-out-temp-2" class="text-slate-900 font-mono text-sm tabular-nums">—</strong>
+            </div>
+            <div class="flex items-center justify-between py-2.5">
+              <span class="text-slate-500">Temperature Delta (Out - In)</span>
+              <strong id="summary-temp-delta" class="text-slate-900 font-mono text-sm tabular-nums">—</strong>
+            </div>
+            <div class="flex items-center justify-between py-2.5">
+              <span class="text-slate-500">Dew Point</span>
+              <strong id="summary-dewpoint" class="text-slate-900 font-mono text-sm tabular-nums">—</strong>
+            </div>
+            <div class="flex items-center justify-between py-2.5">
+              <span class="text-slate-500">Thermal Comfort</span>
+              <strong id="summary-comfort-category" class="text-[#0f6b64] font-medium">—</strong>
+            </div>
           </div>
         </aside>
 
       </div>
 
-      <!-- ── Footer ── -->
-      <footer class="flex flex-wrap items-center justify-between text-xs text-slate-400 pt-4 border-t border-slate-200/70 px-1 mt-6">
-        <div>
-          <p class="font-medium text-slate-600">BEMS Living Lab · Department of Electrical &amp; Mechatronics Engineering, FT UNS</p>
-          <p class="text-[11px] text-slate-400 mt-0.5">Aggregate metrics reflect authoritative building management feeds. Reference snapshot timestamps ensure data integrity.</p>
-        </div>
-        <p class="font-mono text-right text-[11px]">Broker: 128.199.206.166:9001 (WS Bridge) · Last Updated: <span id="mqtt-last-update-footer" class="font-semibold text-slate-600">21.05.00</span></p>
+      <!-- Footer -->
+      <footer class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-4 border-t border-slate-200">
+        <span>BEMS Living Lab · FT UNS</span>
+        <span class="font-mono text-[11px] tabular-nums">Last updated <span id="mqtt-last-update-footer" class="text-slate-700 font-medium">—</span></span>
       </footer>
+
     </main>
   </div>
 </div>
@@ -715,98 +580,93 @@
 <script src="assets/js/services/page-data-service.js?v=8"></script>
 <script src="assets/js/services/export-service.js?v=17"></script>
 <script src="assets/js/components/layout.js?v=17"></script>
-<script src="assets/js/core/mqtt-client.js?v=11"></script>
+<script src="assets/js/core/mqtt-client.js?v=12"></script>
 <script src="assets/js/pages/page-init.js?v=8"></script>
 <script>
   renderSidebar("dashboard");
   initPageData("dashboard");
 
-  // Initialize Chart.js for Live Continuous Telemetry
   document.addEventListener("DOMContentLoaded", () => {
     const canvas = document.getElementById("live-telemetry-chart");
-    if (canvas) {
-      const ctx = canvas.getContext("2d");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
 
-      // Gradient background for indoor temperature
-      const gradientTeal = ctx.createLinearGradient(0, 0, 0, 220);
-      gradientTeal.addColorStop(0, "rgba(13, 148, 136, 0.18)");
-      gradientTeal.addColorStop(1, "rgba(13, 148, 136, 0.0)");
+    const gradientTeal = ctx.createLinearGradient(0, 0, 0, 240);
+    gradientTeal.addColorStop(0, "rgba(15, 107, 100, 0.14)");
+    gradientTeal.addColorStop(1, "rgba(15, 107, 100, 0.0)");
 
-      window.liveTelemetryChart = new Chart(ctx, {
-        type: "line",
-        data: {
-          labels: ["", "", "", "", "", "", "", "", "", ""],
-          datasets: [
-            {
-              label: "Average Indoor Temp (°C)",
-              data: [27.5, 28.1, 28.3, 28.4, 28.4, 28.4, 28.4, 28.4, 28.4, 28.4],
-              borderColor: "#0d9488",
-              backgroundColor: gradientTeal,
-              borderWidth: 2,
-              tension: 0.2,
-              fill: true,
-              pointRadius: 3,
-              pointHoverRadius: 5,
-              pointBackgroundColor: "#0d9488",
-            },
-            {
-              label: "Outdoor Temp (°C)",
-              data: [null, 30.5, 30.5, 30.5, 30.5, 30.5, 30.5, 30.5, 30.5, 30.5],
-              borderColor: "#475569",
-              backgroundColor: "transparent",
-              borderWidth: 1.8,
-              borderDash: [4, 4],
-              tension: 0.2,
-              pointRadius: 3,
-              pointHoverRadius: 5,
-              pointBackgroundColor: "#475569",
-            },
-            {
-              label: "Solar Irradiance (x10 W/m²)",
-              data: [null, null, null, null, null, null, null, null, null, 2.0],
-              borderColor: "#94a3b8",
-              backgroundColor: "transparent",
-              borderWidth: 1.8,
-              tension: 0.2,
-              pointRadius: 3.5,
-              pointHoverRadius: 5,
-              pointBackgroundColor: "#94a3b8",
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          animation: { duration: 300 },
-          interaction: { intersect: false, mode: "index" },
-          plugins: {
-            legend: {
-              display: false
-            },
-            tooltip: {
-              backgroundColor: "#0f172a",
-              titleFont: { size: 12, weight: "bold" },
-              bodyFont: { size: 12 },
-              padding: 10,
-              cornerRadius: 8,
-              boxPadding: 4,
-            }
+    window.liveTelemetryChart = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: [],
+        datasets: [
+          {
+            label: "Indoor Avg (°C)",
+            data: [],
+            borderColor: "#0f6b64",
+            backgroundColor: gradientTeal,
+            borderWidth: 2,
+            tension: 0.2,
+            fill: true,
+            pointRadius: 2.5,
+            pointHoverRadius: 5,
+            pointBackgroundColor: "#0f6b64",
           },
-          scales: {
-            x: {
-              grid: { display: false },
-              ticks: { display: false }
-            },
-            y: {
-              min: 0,
-              max: 35,
-              grid: { color: "#f1f5f9" },
-              ticks: { font: { size: 11 }, color: "#94a3b8", stepSize: 5 }
-            }
+          {
+            label: "Outdoor (°C)",
+            data: [],
+            borderColor: "#475569",
+            backgroundColor: "transparent",
+            borderWidth: 1.75,
+            borderDash: [4, 4],
+            tension: 0.2,
+            pointRadius: 2.5,
+            pointHoverRadius: 5,
+            pointBackgroundColor: "#475569",
+          },
+          {
+            label: "Solar (x10 W/m²)",
+            data: [],
+            borderColor: "#94a3b8",
+            backgroundColor: "transparent",
+            borderWidth: 1.75,
+            tension: 0.2,
+            pointRadius: 2.5,
+            pointHoverRadius: 5,
+            pointBackgroundColor: "#94a3b8",
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: { duration: 250 },
+        interaction: { intersect: false, mode: "index" },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: "#0f172a",
+            titleFont: { size: 12, weight: "bold" },
+            bodyFont: { size: 12 },
+            padding: 10,
+            cornerRadius: 6,
+            boxPadding: 4,
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { font: { size: 11 }, color: "#94a3b8", maxTicksLimit: 6 }
+          },
+          y: {
+            min: 0,
+            max: 40,
+            grid: { color: "#f1f5f9" },
+            ticks: { font: { size: 11 }, color: "#94a3b8", stepSize: 10 }
           }
         }
-      });
-    }
+      }
+    });
   });
 </script>
 </body>

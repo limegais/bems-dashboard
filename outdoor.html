@@ -273,62 +273,69 @@
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-left">
             <thead>
-              <tr class="bg-slate-50/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200/90">
-                <th class="py-3 px-4 font-mono">Sensor Tag Code</th>
-                <th class="py-3 px-4">Physical Sensor Description</th>
-                <th class="py-3 px-4 font-mono">Slave ID</th>
-                <th class="py-3 px-4 font-mono">Current Reading</th>
-                <th class="py-3 px-4 font-mono">MQTT State Topic</th>
-                <th class="py-3 px-4">Telemetry Status</th>
+              <tr class="bg-slate-50/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200/90 whitespace-nowrap">
+                <th class="py-3 px-3 font-mono">Node ID</th>
+                <th class="py-3 px-3 font-mono">Slave ID</th>
+                <th class="py-3 px-3">Zone / Location</th>
+                <th class="py-3 px-3 font-mono">MQTT Topic</th>
+                <th class="py-3 px-3">Description</th>
+                <th class="py-3 px-3 font-mono">Current Reading</th>
+                <th class="py-3 px-3 font-mono">Last Seen</th>
+                <th class="py-3 px-3 font-mono">Last Data</th>
+                <th class="py-3 px-3">Status</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100 font-mono text-slate-700">
+            <tbody class="divide-y divide-slate-100 font-mono text-slate-700 whitespace-nowrap">
               <tr class="hover:bg-slate-50/60 transition-colors">
-                <td class="py-3 px-4 font-bold text-slate-900">TH_OUT</td>
-                <td class="py-3 px-4 font-sans font-medium text-slate-600">Outdoor Temp &amp; Humidity (FS74-485)</td>
-                <td class="py-3 px-4 font-bold text-slate-700">Slave 10</td>
-                <td id="tbl-th-val" class="py-3 px-4 font-bold text-slate-900">30.5 °C / 46.6 %RH</td>
-                <td class="py-3 px-4 text-slate-400 text-[11px]">nnzn-weather/sensor/th_out_*/state</td>
-                <td class="py-3 px-4 font-sans">
-                  <span id="tbl-th-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span> Online
-                  </span>
+                <td class="py-3 px-3 font-bold text-slate-900">TH_OUT</td>
+                <td class="py-3 px-3 font-bold text-slate-700">Slave 10</td>
+                <td class="py-3 px-3 font-sans text-slate-600">Exterior Station</td>
+                <td class="py-3 px-3 text-slate-500 text-[11px]">nnzn-weather/sensor/th_out_*/state</td>
+                <td class="py-3 px-3 font-sans font-medium text-slate-600">Outdoor Temp &amp; Humidity (FS74-485)</td>
+                <td id="tbl-th-val" class="py-3 px-3 font-bold text-slate-900">—</td>
+                <td id="tbl-th-ts" class="py-3 px-3 text-slate-400">—</td>
+                <td id="tbl-th-lastdata" class="py-3 px-3 text-slate-600">Last data: --</td>
+                <td class="py-3 px-3 font-sans">
+                  <span id="tbl-th-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Offline</span>
                 </td>
               </tr>
               <tr class="hover:bg-slate-50/60 transition-colors">
-                <td class="py-3 px-4 font-bold text-slate-900">G_OUT</td>
-                <td class="py-3 px-4 font-sans font-medium text-slate-600">Solar Pyranometer (HLS-SI)</td>
-                <td class="py-3 px-4 font-bold text-slate-700">Slave 11</td>
-                <td id="tbl-irr-val" class="py-3 px-4 font-bold text-slate-700">20.0 W/m²</td>
-                <td class="py-3 px-4 text-slate-400 text-[11px]">nnzn-weather/sensor/g_out_irradiance/state</td>
-                <td class="py-3 px-4 font-sans">
-                  <span id="tbl-irr-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span> Online
-                  </span>
+                <td class="py-3 px-3 font-bold text-slate-900">G_OUT</td>
+                <td class="py-3 px-3 font-bold text-slate-700">Slave 11</td>
+                <td class="py-3 px-3 font-sans text-slate-600">Exterior Station</td>
+                <td class="py-3 px-3 text-slate-500 text-[11px]">nnzn-weather/sensor/g_out_irradiance/state</td>
+                <td class="py-3 px-3 font-sans font-medium text-slate-600">Solar Pyranometer (HLS-SI)</td>
+                <td id="tbl-irr-val" class="py-3 px-3 font-bold text-slate-700">—</td>
+                <td id="tbl-irr-ts" class="py-3 px-3 text-slate-400">—</td>
+                <td id="tbl-irr-lastdata" class="py-3 px-3 text-slate-600">Last data: --</td>
+                <td class="py-3 px-3 font-sans">
+                  <span id="tbl-irr-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Offline</span>
                 </td>
               </tr>
               <tr class="hover:bg-slate-50/60 transition-colors">
-                <td class="py-3 px-4 font-bold text-slate-900">LX_OUT</td>
-                <td class="py-3 px-4 font-sans font-medium text-slate-600">Outdoor Light Illuminance Sensor</td>
-                <td class="py-3 px-4 font-bold text-slate-700">Slave 12</td>
-                <td id="tbl-lxout-val" class="py-3 px-4 font-bold text-slate-700">5.0 lx</td>
-                <td class="py-3 px-4 text-slate-400 text-[11px]">nnzn-weather/sensor/lx_out_lux/state</td>
-                <td class="py-3 px-4 font-sans">
-                  <span id="tbl-lxout-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span> Online
-                  </span>
+                <td class="py-3 px-3 font-bold text-slate-900">LX_OUT</td>
+                <td class="py-3 px-3 font-bold text-slate-700">Slave 12</td>
+                <td class="py-3 px-3 font-sans text-slate-600">Exterior Station</td>
+                <td class="py-3 px-3 text-slate-500 text-[11px]">nnzn-weather/sensor/lx_out_lux/state</td>
+                <td class="py-3 px-3 font-sans font-medium text-slate-600">Outdoor Light Illuminance Sensor</td>
+                <td id="tbl-lxout-val" class="py-3 px-3 font-bold text-slate-700">—</td>
+                <td id="tbl-lxout-ts" class="py-3 px-3 text-slate-400">—</td>
+                <td id="tbl-lxout-lastdata" class="py-3 px-3 text-slate-600">Last data: --</td>
+                <td class="py-3 px-3 font-sans">
+                  <span id="tbl-lxout-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Offline</span>
                 </td>
               </tr>
               <tr class="hover:bg-slate-50/60 transition-colors">
-                <td class="py-3 px-4 font-bold text-slate-900">AIRFLOW</td>
-                <td class="py-3 px-4 font-sans font-medium text-slate-600">Airflow / Wind Velocity (HLS-DTAS)</td>
-                <td class="py-3 px-4 font-bold text-slate-700">Slave 18</td>
-                <td id="tbl-af-val" class="py-3 px-4 font-bold text-slate-900">0.0 m/s</td>
-                <td class="py-3 px-4 text-slate-400 text-[11px]">nnzn-weather/sensor/airflow_speed/state</td>
-                <td class="py-3 px-4 font-sans">
-                  <span id="tbl-af-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span> Online
-                  </span>
+                <td class="py-3 px-3 font-bold text-slate-900">AIRFLOW</td>
+                <td class="py-3 px-3 font-bold text-slate-700">Slave 18</td>
+                <td class="py-3 px-3 font-sans text-slate-600">Exterior / Intake</td>
+                <td class="py-3 px-3 text-slate-500 text-[11px]">nnzn-weather/sensor/airflow_speed/state</td>
+                <td class="py-3 px-3 font-sans font-medium text-slate-600">Airflow / Wind Velocity (HLS-DTAS)</td>
+                <td id="tbl-af-val" class="py-3 px-3 font-bold text-slate-900">—</td>
+                <td id="tbl-af-ts" class="py-3 px-3 text-slate-400">—</td>
+                <td id="tbl-af-lastdata" class="py-3 px-3 text-slate-600">Last data: --</td>
+                <td class="py-3 px-3 font-sans">
+                  <span id="tbl-af-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Offline</span>
                 </td>
               </tr>
             </tbody>
@@ -358,7 +365,7 @@
 <script src="assets/js/services/page-data-service.js?v=8"></script>
 <script src="assets/js/services/export-service.js?v=17"></script>
 <script src="assets/js/components/layout.js?v=17"></script>
-<script src="assets/js/core/mqtt-client.js?v=11"></script>
+<script src="assets/js/core/mqtt-client.js?v=12"></script>
 <script src="assets/js/pages/page-init.js?v=8"></script>
 <script>
   renderSidebar("outdoor");
@@ -420,23 +427,35 @@
     if (gval) gval.textContent = irr !== null && irr !== undefined ? Math.round(irr) : "—";
 
     /* ── Status table ── */
-    function pillHtml(val) {
-      const isOnline = val !== null && val !== undefined;
-      return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${ isOnline ?"bg-teal-50 text-teal-700 border border-teal-200" : "bg-slate-100 text-slate-500 border border-slate-200"
-      }"><span class="w-1.5 h-1.5 rounded-full ${isOnline ?"bg-teal-500" : "bg-slate-400"}"></span> ${isOnline ? "Online" : "—"}</span>`;
+    const tel = window.BemsTelemetry;
+    function pillHtml(isOnline) {
+      return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${ isOnline ?"bg-teal-50 text-[#0f6b64] border border-teal-200" : "bg-slate-100 text-slate-500 border border-slate-200"
+      }">${isOnline ? "Online" : "Offline"}</span>`;
     }
 
     const thTemp = n["th_out_temperature"]?.value;
     const thHum  = n["th_out_humidity"]?.value;
+    const thLast = Math.max(n["th_out_temperature"]?.lastSeen || 0, n["th_out_humidity"]?.lastSeen || 0) || null;
+    const thOn   = tel ? (tel.getNnznSensorOnline("th_out_temperature") || tel.getNnznSensorOnline("th_out_humidity")) : (thTemp !== null && thTemp !== undefined);
     const irrV   = n["g_out_irradiance"]?.value;
     const lxOut  = n["lx_out_lux"]?.value;
     const afV    = n["airflow_speed"]?.value;
 
-    function setTbl(valId, pillId, val, unit) {
+    function fmtTs(ms) {
+      return ms ? new Date(ms).toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta", hour12: false }) + " WIB" : "—";
+    }
+
+    function setTbl(tag, valId, pillId, tsId, ldId, val, unit) {
       const v = document.getElementById(valId);
       const p = document.getElementById(pillId);
+      const t = document.getElementById(tsId);
+      const l = document.getElementById(ldId);
+      const ms = n[tag]?.lastSeen || null;
+      const isOnline = tel ? tel.getNnznSensorOnline(tag) : (val !== null && val !== undefined);
       if (v) v.textContent = val !== null && val !== undefined ? val.toFixed(1) + " " + unit : "—";
-      if (p) p.innerHTML = pillHtml(val);
+      if (p) p.innerHTML = pillHtml(isOnline);
+      if (t) t.textContent = fmtTs(ms);
+      if (l) l.textContent = tel ? tel.formatDateTimeCompactWib(ms) : "—";
     }
 
     const thDisp = (thTemp !== null && thTemp !== undefined && thHum !== null && thHum !== undefined)
@@ -444,11 +463,15 @@
     const thEl = document.getElementById("tbl-th-val");
     if (thEl) thEl.textContent = thDisp;
     const thPill = document.getElementById("tbl-th-pill");
-    if (thPill) thPill.innerHTML = pillHtml(thTemp);
+    if (thPill) thPill.innerHTML = pillHtml(thOn);
+    const thTs = document.getElementById("tbl-th-ts");
+    if (thTs) thTs.textContent = fmtTs(thLast);
+    const thLd = document.getElementById("tbl-th-lastdata");
+    if (thLd) thLd.textContent = tel ? tel.formatDateTimeCompactWib(thLast) : "—";
 
-    setTbl("tbl-irr-val",   "tbl-irr-pill",   irrV,  "W/m²");
-    setTbl("tbl-lxout-val", "tbl-lxout-pill",  lxOut, "lx");
-    setTbl("tbl-af-val",    "tbl-af-pill",     afV,   "m/s");
+    setTbl("g_out_irradiance", "tbl-irr-val",   "tbl-irr-pill",   "tbl-irr-ts",   "tbl-irr-lastdata",   irrV,  "W/m²");
+    setTbl("lx_out_lux",       "tbl-lxout-val", "tbl-lxout-pill", "tbl-lxout-ts", "tbl-lxout-lastdata", lxOut, "lx");
+    setTbl("airflow_speed",    "tbl-af-val",    "tbl-af-pill",    "tbl-af-ts",    "tbl-af-lastdata",    afV,   "m/s");
 
     /* Update timestamps */
     const lu     = document.getElementById("mqtt-last-update");

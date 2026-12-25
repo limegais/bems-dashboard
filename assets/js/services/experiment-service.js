@@ -128,9 +128,75 @@
   };
 
   const SCHED_STORAGE_KEY = "bems_schedules_v1";
+  const EXP_STATE_STORAGE_KEY = "bems_experiment_state_v1";
   let adaptiveTimer = null;
   let scheduleTimer = null;
   let lastAppliedScheduleKey = null;
+  let _expSaveTimer = null;
+
+  function loadStoredExperimentState() {
+    try {
+      const raw = localStorage.getItem(EXP_STATE_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") return parsed;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function saveExperimentState(extra = {}) {
+    const payload = {
+      activeMode: state.activeMode,
+      mlAlgorithm: state.ml.algorithm,
+      mlAlpha: state.ml.tradeoffAlpha,
+      scheduleEntries: state.scheduleEntries,
+      updatedAt: new Date().toISOString(),
+      ...extra
+    };
+    try {
+      localStorage.setItem(EXP_STATE_STORAGE_KEY, JSON.stringify(payload));
+    } catch (e) {}
+
+    if (typeof window !== "undefined" && window.location && /^https?:/.test(window.location.protocol)) {
+      if (_expSaveTimer) clearTimeout(_expSaveTimer);
+      _expSaveTimer = setTimeout(() => {
+        fetch("/api/experiment/state", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        }).catch(() => {});
+      }, 200);
+    }
+  }
+
+  async function syncBackendExperimentState() {
+    if (typeof window === "undefined" || !window.location || !/^https?:/.test(window.location.protocol)) return;
+    try {
+      const res = await fetch("/api/experiment/state", { cache: "no-store" });
+      if (!res.ok) return;
+      const json = await res.json();
+      const remote = json?.state;
+      if (!remote || typeof remote !== "object") return;
+
+      if (Array.isArray(remote.scheduleEntries) && remote.scheduleEntries.length > 0) {
+        state.scheduleEntries = remote.scheduleEntries;
+        state.scheduleIdCounter = Math.max(...remote.scheduleEntries.map(s => Number(s.id) || 0), 0) + 1;
+        try { localStorage.setItem(SCHED_STORAGE_KEY, JSON.stringify(state.scheduleEntries)); } catch (e) {}
+        renderScheduleTable();
+      }
+
+      if (remote.mlAlgorithm && algorithms[remote.mlAlgorithm] && remote.mlAlgorithm !== state.ml.algorithm) {
+        setMlAlgorithm(remote.mlAlgorithm, false);
+      }
+      if (remote.mlAlpha !== undefined && remote.mlAlpha !== null && !isNaN(parseFloat(remote.mlAlpha))) {
+        setMlAlpha(remote.mlAlpha, false);
+      }
+      if (remote.activeMode && ["manual", "adaptive", "scheduling", "ml"].includes(remote.activeMode) && remote.activeMode !== state.activeMode) {
+        setMode(remote.activeMode, false, false);
+      }
+    } catch (e) {}
+  }
 
   function loadStoredSchedules() {
     try {
@@ -149,6 +215,7 @@
     try {
       localStorage.setItem(SCHED_STORAGE_KEY, JSON.stringify(state.scheduleEntries));
     } catch (e) {}
+    saveExperimentState();
   }
 
   function getLiveContext() {
@@ -182,9 +249,10 @@
   }
 
   // ── Mode Switcher ─────────────────────────────────────────────────────────────
-  function setMode(mode, shouldPublish = true) {
+  function setMode(mode, shouldPublish = true, persist = true) {
     if (!["manual", "adaptive", "scheduling", "ml"].includes(mode)) return;
     state.activeMode = mode;
+    if (persist) saveExperimentState();
 
     // Clear timers from previous automatic mode
     if (adaptiveTimer) { clearInterval(adaptiveTimer); adaptiveTimer = null; }
@@ -246,7 +314,7 @@
 
     if (mode === "adaptive") {
       state.lastAdaptiveCmd = null;
-      runAdaptiveCycle(true, true);
+      runAdaptiveCycle(shouldPublish, shouldPublish);
       adaptiveTimer = setInterval(() => runAdaptiveCycle(true, false), 30000);
     } else if (mode === "scheduling") {
       lastAppliedScheduleKey = null;
@@ -1051,9 +1119,10 @@
     }
   };
 
-  function setMlAlgorithm(algoKey) {
+  function setMlAlgorithm(algoKey, persist = true) {
     if (!algorithms[algoKey]) return;
     state.ml.algorithm = algoKey;
+    if (persist) saveExperimentState();
     const algo = algorithms[algoKey];
 
     // Update active button state
@@ -1085,9 +1154,10 @@
     }
   }
 
-  function setMlAlpha(val) {
+  function setMlAlpha(val, persist = true) {
     const alpha = parseFloat(val);
     state.ml.tradeoffAlpha = isNaN(alpha) ? 0.5 : Math.max(0, Math.min(1, alpha));
+    if (persist) saveExperimentState();
     const slider = document.getElementById("ml-alpha-slider");
     if (slider) slider.value = state.ml.tradeoffAlpha;
     setEl("ml-alpha-val", state.ml.tradeoffAlpha.toFixed(2));
@@ -1597,7 +1667,14 @@
   window.ExperimentService = {
     start() {
       loadStoredSchedules();
-      setMode("manual", false);
+      const savedState = loadStoredExperimentState() || {};
+      const initAlgo = (savedState.mlAlgorithm && algorithms[savedState.mlAlgorithm]) ? savedState.mlAlgorithm : "mopso";
+      const initMode = ["manual", "adaptive", "scheduling", "ml"].includes(savedState.activeMode) ? savedState.activeMode : "manual";
+      setMlAlgorithm(initAlgo, false);
+      if (savedState.mlAlpha !== undefined && savedState.mlAlpha !== null) {
+        setMlAlpha(savedState.mlAlpha, false);
+      }
+      setMode(initMode, false, false);
       renderAcPowerUi(true);
       renderAcSetpointUi(24);
       renderAcFanUi("med");
@@ -1606,12 +1683,12 @@
       renderLightZoneUi(1, 55);
       renderLightZoneUi(2, 70);
       renderLightPowerUi(true);
-      setMlAlgorithm("mopso");
       initCharts();
       renderScheduleTable();
       renderAuditLogTable();
       syncLiveData();
       syncHardwareFeedback();
+      syncBackendExperimentState();
       window.addEventListener("bems:mqtt-status", syncHardwareFeedback);
       window.addEventListener("bems:smartroom-ac-update", syncHardwareFeedback);
       window.addEventListener("bems:smartroom-lamp-update", syncHardwareFeedback);

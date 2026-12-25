@@ -136,7 +136,7 @@
       badge: "PostgreSQL bems_db",
       badgeClass: "bg-teal-100 text-teal-800",
       description: "Indoor environmental quality dataset from 6 living lab workbenches (SHT-1 to SHT-6).",
-      parameters: "Air Temperature (°C), Relative Humidity (RH %), Dew Point (°C), Heat Index (°C)",
+      parameters: "Air Temperature (°C), Relative Humidity (RH %), Dew Point (°C), Heat Index (°C), MQTT Topic, Status, Last Data",
       targetTable: "bems_telemetry.sht31_readings",
       defaultCategory: "sensors_sht31",
       options: null
@@ -147,7 +147,7 @@
       badge: "PostgreSQL bems_db",
       badgeClass: "bg-teal-100 text-teal-800",
       description: "Outdoor microclimate dataset from the integrated RS485 Modbus weather station.",
-      parameters: "Outdoor Temp (°C), Outdoor RH (%), Solar Radiation (W/m²), Illuminance (Lux), Outdoor CO₂ (ppm), Wind Speed (m/s)",
+      parameters: "Outdoor Temp (°C), Outdoor RH (%), Solar Radiation (W/m²), Illuminance (Lux), Outdoor CO₂ (ppm), Wind Speed (m/s), Status, Last Data",
       targetTable: "bems_telemetry.nnzn_weather",
       defaultCategory: "sensors_weather",
       options: null
@@ -158,7 +158,7 @@
       badge: "MySQL Energy",
       badgeClass: "bg-slate-100 text-slate-800",
       description: "Complete electrical energy submetering dataset: Inverter AC (Ch-1), Power Outlets (Ch-2), Lighting (Ch-3), and Total Building Power Demand.",
-      parameters: "Timestamp, Channel_ID, Channel_Name, Voltage (V), Current (A), Frequency (Hz), Active Power (kW), Reactive/Apparent Power, Power Factor, kWh, Cost (IDR), CO₂ Emission",
+      parameters: "Timestamp, Channel_ID, Channel_Name, Status, Last Data, Voltage (V), Current (A), Frequency (Hz), Active Power (kW), Reactive/Apparent Power, Power Factor, kWh, Cost (IDR), CO₂ Emission",
       targetTable: "MySQL iotlabun_sbms.data_energy",
       defaultCategory: "energy_all",
       options: null
@@ -169,7 +169,7 @@
       badge: "PostgreSQL bems_db",
       badgeClass: "bg-teal-100 text-teal-800",
       description: "Human presence detection and headcount dataset inside the living lab.",
-      parameters: "Timestamp, Room_ID, Headcount, Motion Detected, Confidence Level, Detection Method",
+      parameters: "Timestamp, Room_ID, Headcount, Motion Detected, Confidence Level, Detection Method, Status, Last Data",
       targetTable: "bems_telemetry.occupancy",
       defaultCategory: "sensors_occupancy",
       options: null
@@ -180,7 +180,7 @@
       badge: "MySQL Energy",
       badgeClass: "bg-slate-100 text-slate-800",
       description: "Electrical telemetry and power load history for the air conditioning unit (AC Split Inverter).",
-      parameters: "Timestamp, Voltage (V), Current (A), Frequency (Hz), Active Power (kW), Reactive/Apparent Power, Consumption (kWh), Cost & CO₂",
+      parameters: "Timestamp, Status, Last Data, Voltage (V), Current (A), Frequency (Hz), Active Power (kW), Reactive/Apparent Power, Consumption (kWh), Cost & CO₂",
       targetTable: "MySQL iotlabun_sbms (Ch-1 AC)",
       defaultCategory: "energy_ac",
       options: null

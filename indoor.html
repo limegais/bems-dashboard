@@ -474,93 +474,130 @@
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-left">
             <thead>
-              <tr class="bg-slate-50/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200/90">
-                <th class="py-3 px-4 font-mono">Node ID</th>
-                <th class="py-3 px-4">Zone / Location</th>
-                <th class="py-3 px-4 font-mono">Temp (°C)</th>
-                <th class="py-3 px-4 font-mono">Humidity (%RH)</th>
-                <th class="py-3 px-4 font-mono">Illuminance</th>
-                <th class="py-3 px-4 font-mono">Last Seen</th>
-                <th class="py-3 px-4">Telemetry Status</th>
+              <tr class="bg-slate-50/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200/90 whitespace-nowrap">
+                <th class="py-3 px-3 font-mono">Node ID</th>
+                <th class="py-3 px-3 font-mono">Slave ID</th>
+                <th class="py-3 px-3">Zone / Location</th>
+                <th class="py-3 px-3 font-mono">MQTT Topic</th>
+                <th class="py-3 px-3 font-mono">Temp (°C)</th>
+                <th class="py-3 px-3 font-mono">Humidity (%RH)</th>
+                <th class="py-3 px-3 font-mono">Illuminance</th>
+                <th class="py-3 px-3 font-mono">Last Seen</th>
+                <th class="py-3 px-3 font-mono">Last Data</th>
+                <th class="py-3 px-3">Status</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100 font-mono text-slate-700" id="sht-summary-tbody">
+            <tbody class="divide-y divide-slate-100 font-mono text-slate-700 whitespace-nowrap" id="sht-summary-tbody">
               <tr class="hover:bg-slate-50/60 transition-colors">
-                <td class="py-3 px-4 font-bold text-slate-900">SHT-1</td>
-                <td class="py-3 px-4 font-sans font-medium text-slate-600">Window Side · WB1</td>
-                <td id="tbl-sht-1-temp" class="py-3 px-4 font-bold text-slate-900">29.8</td>
-                <td id="tbl-sht-1-hum" class="py-3 px-4">40.0</td>
-                <td id="tbl-lx1" class="py-3 px-4 font-semibold text-slate-700">225 lx</td>
-                <td id="tbl-sht-1-ts" class="py-3 px-4 text-slate-400">21.05.00 WIB</td>
-                <td class="py-3 px-4 font-sans">
-                  <span id="tbl-sht-1-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span> Online
-                  </span>
+                <td class="py-3 px-3 font-bold text-slate-900">SHT-1</td>
+                <td class="py-3 px-3 text-slate-600">Slave 13</td>
+                <td class="py-3 px-3 font-sans font-medium text-slate-600">Window Side · WB1</td>
+                <td class="py-3 px-3 text-slate-500 text-[11px]">sht-1/sensor/+/state</td>
+                <td id="tbl-sht-1-temp" class="py-3 px-3 font-bold text-slate-900">—</td>
+                <td id="tbl-sht-1-hum" class="py-3 px-3">—</td>
+                <td id="tbl-lx1" class="py-3 px-3 font-semibold text-slate-700">—</td>
+                <td id="tbl-sht-1-ts" class="py-3 px-3 text-slate-400">—</td>
+                <td id="tbl-sht-1-lastdata" class="py-3 px-3 text-slate-600">Last data: --</td>
+                <td class="py-3 px-3 font-sans">
+                  <span id="tbl-sht-1-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Offline</span>
                 </td>
               </tr>
               <tr class="hover:bg-slate-50/60 transition-colors">
-                <td class="py-3 px-4 font-bold text-slate-900">SHT-2</td>
-                <td class="py-3 px-4 font-sans font-medium text-slate-600">Middle Lab · WB2</td>
-                <td id="tbl-sht-2-temp" class="py-3 px-4 font-bold text-slate-900">28.4</td>
-                <td id="tbl-sht-2-hum" class="py-3 px-4">40.0</td>
-                <td id="tbl-lx2" class="py-3 px-4 font-semibold text-slate-700">131 lx</td>
-                <td id="tbl-sht-2-ts" class="py-3 px-4 text-slate-400">21.05.00 WIB</td>
-                <td class="py-3 px-4 font-sans">
-                  <span id="tbl-sht-2-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span> Online
-                  </span>
+                <td class="py-3 px-3 font-bold text-slate-900">SHT-2</td>
+                <td class="py-3 px-3 text-slate-600">Slave 14</td>
+                <td class="py-3 px-3 font-sans font-medium text-slate-600">Middle Lab · WB2</td>
+                <td class="py-3 px-3 text-slate-500 text-[11px]">sht-2/sensor/+/state</td>
+                <td id="tbl-sht-2-temp" class="py-3 px-3 font-bold text-slate-900">—</td>
+                <td id="tbl-sht-2-hum" class="py-3 px-3">—</td>
+                <td id="tbl-lx2" class="py-3 px-3 font-semibold text-slate-700">—</td>
+                <td id="tbl-sht-2-ts" class="py-3 px-3 text-slate-400">—</td>
+                <td id="tbl-sht-2-lastdata" class="py-3 px-3 text-slate-600">Last data: --</td>
+                <td class="py-3 px-3 font-sans">
+                  <span id="tbl-sht-2-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Offline</span>
                 </td>
               </tr>
               <tr class="hover:bg-slate-50/60 transition-colors">
-                <td class="py-3 px-4 font-bold text-slate-900">SHT-3</td>
-                <td class="py-3 px-4 font-sans font-medium text-slate-600">Inner Zone · WB3</td>
-                <td id="tbl-sht-3-temp" class="py-3 px-4 font-bold text-slate-900">27.3</td>
-                <td id="tbl-sht-3-hum" class="py-3 px-4">38.8</td>
-                <td id="tbl-lx3" class="py-3 px-4 font-semibold text-slate-700">319 lx</td>
-                <td id="tbl-sht-3-ts" class="py-3 px-4 text-slate-400">21.05.00 WIB</td>
-                <td class="py-3 px-4 font-sans">
-                  <span id="tbl-sht-3-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span> Online
-                  </span>
+                <td class="py-3 px-3 font-bold text-slate-900">SHT-3</td>
+                <td class="py-3 px-3 text-slate-600">Slave 15</td>
+                <td class="py-3 px-3 font-sans font-medium text-slate-600">Inner Zone · WB3</td>
+                <td class="py-3 px-3 text-slate-500 text-[11px]">sht-3/sensor/+/state</td>
+                <td id="tbl-sht-3-temp" class="py-3 px-3 font-bold text-slate-900">—</td>
+                <td id="tbl-sht-3-hum" class="py-3 px-3">—</td>
+                <td id="tbl-lx3" class="py-3 px-3 font-semibold text-slate-700">—</td>
+                <td id="tbl-sht-3-ts" class="py-3 px-3 text-slate-400">—</td>
+                <td id="tbl-sht-3-lastdata" class="py-3 px-3 text-slate-600">Last data: --</td>
+                <td class="py-3 px-3 font-sans">
+                  <span id="tbl-sht-3-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Offline</span>
                 </td>
               </tr>
               <tr class="hover:bg-slate-50/60 transition-colors">
-                <td class="py-3 px-4 font-bold text-slate-900">SHT-4</td>
-                <td class="py-3 px-4 font-sans font-medium text-slate-600">Right Side · WB4</td>
-                <td id="tbl-sht-4-temp" class="py-3 px-4 font-bold text-slate-900">29.0</td>
-                <td id="tbl-sht-4-hum" class="py-3 px-4">39.7</td>
-                <td id="tbl-lx4" class="py-3 px-4 font-semibold text-slate-700">0 lx</td>
-                <td id="tbl-sht-4-ts" class="py-3 px-4 text-slate-400">21.05.00 WIB</td>
-                <td class="py-3 px-4 font-sans">
-                  <span id="tbl-sht-4-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span> Online
-                  </span>
+                <td class="py-3 px-3 font-bold text-slate-900">SHT-4</td>
+                <td class="py-3 px-3 text-slate-600">Slave 16</td>
+                <td class="py-3 px-3 font-sans font-medium text-slate-600">Right Side · WB4</td>
+                <td class="py-3 px-3 text-slate-500 text-[11px]">sht-4/sensor/+/state</td>
+                <td id="tbl-sht-4-temp" class="py-3 px-3 font-bold text-slate-900">—</td>
+                <td id="tbl-sht-4-hum" class="py-3 px-3">—</td>
+                <td id="tbl-lx4" class="py-3 px-3 font-semibold text-slate-700">—</td>
+                <td id="tbl-sht-4-ts" class="py-3 px-3 text-slate-400">—</td>
+                <td id="tbl-sht-4-lastdata" class="py-3 px-3 text-slate-600">Last data: --</td>
+                <td class="py-3 px-3 font-sans">
+                  <span id="tbl-sht-4-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Offline</span>
                 </td>
               </tr>
               <tr class="hover:bg-slate-50/60 transition-colors">
-                <td class="py-3 px-4 font-bold text-slate-900">SHT-5</td>
-                <td class="py-3 px-4 font-sans font-medium text-slate-600">South Wall</td>
-                <td id="tbl-sht-5-temp" class="py-3 px-4 font-bold text-slate-900">28.0</td>
-                <td id="tbl-sht-5-hum" class="py-3 px-4">41.1</td>
-                <td class="py-3 px-4 text-slate-400">—</td>
-                <td id="tbl-sht-5-ts" class="py-3 px-4 text-slate-400">21.05.00 WIB</td>
-                <td class="py-3 px-4 font-sans">
-                  <span id="tbl-sht-5-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span> Online
-                  </span>
+                <td class="py-3 px-3 font-bold text-slate-900">SHT-5</td>
+                <td class="py-3 px-3 text-slate-500">— (I2C)</td>
+                <td class="py-3 px-3 font-sans font-medium text-slate-600">South Wall</td>
+                <td class="py-3 px-3 text-slate-500 text-[11px]">sht-5/sensor/+/state</td>
+                <td id="tbl-sht-5-temp" class="py-3 px-3 font-bold text-slate-900">—</td>
+                <td id="tbl-sht-5-hum" class="py-3 px-3">—</td>
+                <td class="py-3 px-3 text-slate-400">—</td>
+                <td id="tbl-sht-5-ts" class="py-3 px-3 text-slate-400">—</td>
+                <td id="tbl-sht-5-lastdata" class="py-3 px-3 text-slate-600">Last data: --</td>
+                <td class="py-3 px-3 font-sans">
+                  <span id="tbl-sht-5-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Offline</span>
                 </td>
               </tr>
               <tr class="hover:bg-slate-50/60 transition-colors">
-                <td class="py-3 px-4 font-bold text-slate-900">SHT-6</td>
-                <td class="py-3 px-4 font-sans font-medium text-slate-600">South Hub</td>
-                <td id="tbl-sht-6-temp" class="py-3 px-4 font-bold text-slate-900">27.7</td>
-                <td id="tbl-sht-6-hum" class="py-3 px-4">40.8</td>
-                <td class="py-3 px-4 text-slate-400">—</td>
-                <td id="tbl-sht-6-ts" class="py-3 px-4 text-slate-400">21.05.00 WIB</td>
-                <td class="py-3 px-4 font-sans">
-                  <span id="tbl-sht-6-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span> Online
-                  </span>
+                <td class="py-3 px-3 font-bold text-slate-900">SHT-6</td>
+                <td class="py-3 px-3 text-slate-500">— (I2C)</td>
+                <td class="py-3 px-3 font-sans font-medium text-slate-600">South Hub</td>
+                <td class="py-3 px-3 text-slate-500 text-[11px]">sht-6/sensor/+/state</td>
+                <td id="tbl-sht-6-temp" class="py-3 px-3 font-bold text-slate-900">—</td>
+                <td id="tbl-sht-6-hum" class="py-3 px-3">—</td>
+                <td class="py-3 px-3 text-slate-400">—</td>
+                <td id="tbl-sht-6-ts" class="py-3 px-3 text-slate-400">—</td>
+                <td id="tbl-sht-6-lastdata" class="py-3 px-3 text-slate-600">Last data: --</td>
+                <td class="py-3 px-3 font-sans">
+                  <span id="tbl-sht-6-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Offline</span>
+                </td>
+              </tr>
+              <tr class="hover:bg-slate-50/60 transition-colors">
+                <td class="py-3 px-3 font-bold text-slate-900">CO2_CWT</td>
+                <td class="py-3 px-3 text-slate-600">Slave 17</td>
+                <td class="py-3 px-3 font-sans font-medium text-slate-600">Center Lab Zone</td>
+                <td class="py-3 px-3 text-slate-500 text-[11px]">nnzn-weather/sensor/co2_co2/state</td>
+                <td class="py-3 px-3 text-slate-400">—</td>
+                <td id="tbl-co2-val" class="py-3 px-3 font-semibold text-slate-800">—</td>
+                <td class="py-3 px-3 text-slate-400">—</td>
+                <td id="tbl-co2-ts" class="py-3 px-3 text-slate-400">—</td>
+                <td id="tbl-co2-lastdata" class="py-3 px-3 text-slate-600">Last data: --</td>
+                <td class="py-3 px-3 font-sans">
+                  <span id="tbl-co2-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Offline</span>
+                </td>
+              </tr>
+              <tr class="hover:bg-slate-50/60 transition-colors">
+                <td class="py-3 px-3 font-bold text-slate-900">AIRFLOW</td>
+                <td class="py-3 px-3 text-slate-600">Slave 18</td>
+                <td class="py-3 px-3 font-sans font-medium text-slate-600">Center Lab Zone</td>
+                <td class="py-3 px-3 text-slate-500 text-[11px]">nnzn-weather/sensor/airflow_speed/state</td>
+                <td class="py-3 px-3 text-slate-400">—</td>
+                <td id="tbl-airflow-val" class="py-3 px-3 font-semibold text-slate-800">—</td>
+                <td class="py-3 px-3 text-slate-400">—</td>
+                <td id="tbl-airflow-ts" class="py-3 px-3 text-slate-400">—</td>
+                <td id="tbl-airflow-lastdata" class="py-3 px-3 text-slate-600">Last data: --</td>
+                <td class="py-3 px-3 font-sans">
+                  <span id="tbl-airflow-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Offline</span>
                 </td>
               </tr>
             </tbody>
@@ -591,7 +628,7 @@
 <script src="assets/js/services/page-data-service.js?v=8"></script>
 <script src="assets/js/services/export-service.js?v=17"></script>
 <script src="assets/js/components/layout.js?v=17"></script>
-<script src="assets/js/core/mqtt-client.js?v=11"></script>
+<script src="assets/js/core/mqtt-client.js?v=12"></script>
 <script src="assets/js/pages/page-init.js?v=8"></script>
 <script>
   renderSidebar("indoor");
@@ -615,16 +652,19 @@
       const tempEl = document.getElementById(`tbl-${n}-temp`);
       const humEl  = document.getElementById(`tbl-${n}-hum`);
       const tsEl   = document.getElementById(`tbl-${n}-ts`);
+      const ldEl   = document.getElementById(`tbl-${n}-lastdata`);
       const pillEl = document.getElementById(`tbl-${n}-pill`);
+      const tel    = window.BemsTelemetry;
+      const effSt  = tel ? tel.getShtEffectiveStatus(n) : ld.status.nodes[n];
 
       if (tempEl && d.temperature !== null) tempEl.textContent = d.temperature.toFixed(1);
       if (humEl  && d.humidity    !== null) humEl.textContent  = d.humidity.toFixed(1);
-      if (tsEl   && d.lastSeen)             tsEl.textContent   = new Date(d.lastSeen).toLocaleTimeString("id-ID",{timeZone:"Asia/Jakarta",hour12:false}) + " WIB";
+      if (tsEl   && d.lastSeen)             tsEl.textContent   = new Date(d.lastSeen).toLocaleTimeString("en-GB",{timeZone:"Asia/Jakarta",hour12:false}) + " WIB";
+      if (ldEl)                             ldEl.textContent   = tel ? tel.formatDateTimeCompactWib(d.lastSeen) : "—";
       if (pillEl) {
-        const st = ld.status.nodes[n];
-        pillEl.textContent = st === "online" ? "Online" : st === "offline" ? "Offline" : "—";
-        pillEl.className   = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold " + 
-          (st === "online" ? "bg-teal-50 text-teal-700 border border-teal-200" : "bg-slate-100 text-slate-500 border border-slate-200");
+        pillEl.textContent = effSt === "online" ? "Online" : "Offline";
+        pillEl.className   = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold " +
+          (effSt === "online" ? "bg-teal-50 text-[#0f6b64] border border-teal-200" : "bg-slate-100 text-slate-500 border border-slate-200");
       }
 
       /* Lux in table */
@@ -635,6 +675,29 @@
         if (luxTd && lx !== null && lx !== undefined) luxTd.textContent = Math.round(lx) + " lx";
       }
     });
+
+    /* ── Mirror CO2 & Airflow rows in table ── */
+    const tel = window.BemsTelemetry;
+    const mirrorNnznRow = (tag, valId, unit, tsId, ldId, pillId, round = false) => {
+      const entry = ld.nnzn[tag];
+      const vEl = document.getElementById(valId);
+      const tEl = document.getElementById(tsId);
+      const lEl = document.getElementById(ldId);
+      const pEl = document.getElementById(pillId);
+      const on = tel ? tel.getNnznSensorOnline(tag) : (entry?.value !== null && entry?.value !== undefined);
+      if (vEl && entry?.value !== null && entry?.value !== undefined) {
+        vEl.textContent = (round ? Math.round(entry.value) : entry.value.toFixed(1)) + " " + unit;
+      }
+      if (tEl && entry?.lastSeen) tEl.textContent = new Date(entry.lastSeen).toLocaleTimeString("en-GB",{timeZone:"Asia/Jakarta",hour12:false}) + " WIB";
+      if (lEl) lEl.textContent = tel ? tel.formatDateTimeCompactWib(entry?.lastSeen) : "—";
+      if (pEl) {
+        pEl.textContent = on ? "Online" : "Offline";
+        pEl.className = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold " +
+          (on ? "bg-teal-50 text-[#0f6b64] border border-teal-200" : "bg-slate-100 text-slate-500 border border-slate-200");
+      }
+    };
+    mirrorNnznRow("co2_co2", "tbl-co2-val", "ppm", "tbl-co2-ts", "tbl-co2-lastdata", "tbl-co2-pill", true);
+    mirrorNnznRow("airflow_speed", "tbl-airflow-val", "m/s", "tbl-airflow-ts", "tbl-airflow-lastdata", "tbl-airflow-pill", false);
 
     /* ── CO₂ progress bar ── */
     const co2val = ld.nnzn["co2_co2"]?.value;

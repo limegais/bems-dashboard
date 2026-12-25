@@ -542,11 +542,19 @@
       });
     }
 
-    // Clothing preset select
+    // Clothing preset select (synced with Occupancy Monitoring via localStorage)
     const selClo = document.getElementById("calc-clo-select");
     if (selClo) {
+      try {
+        const savedClo = localStorage.getItem("bems_clo_value");
+        if (savedClo && Array.from(selClo.options).some(o => o.value === savedClo)) {
+          selClo.value = savedClo;
+          state.clo = parseFloat(savedClo);
+        }
+      } catch (e) {}
       selClo.addEventListener("change", (e) => {
         state.clo = parseFloat(e.target.value);
+        try { localStorage.setItem("bems_clo_value", e.target.value); } catch (err) {}
         updateKPIs();
       });
     }

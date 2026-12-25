@@ -331,20 +331,33 @@
               <span class="text-[10px] text-slate-400">Motion Classification</span>
             </div>
 
-          </div>
-
-          <!-- Explanation Banner from smartroom -->
-          <div class="mt-4 p-3 rounded-lg bg-teal-50/70 border border-teal-200/80 text-[11px] text-teal-800 leading-relaxed">
-            <div class="flex items-start gap-2">
-              <svg class="w-4 h-4 text-teal-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-              <span><strong>Adaptive Room Note:</strong> MET values are heuristically estimated from detected person motion on the camera to automatically adjust AC setpoints and lighting (ISO 7730).</span>
+            <!-- 9. CLO (Clothing) -->
+            <div class="p-3 rounded-lg border border-slate-200 bg-white col-span-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="cam-clo-select" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider font-mono">CLO (Clothing)</label>
+                <span id="cam-clo-val" class="font-mono text-xs font-semibold text-[#0f6b64]">0.50 clo</span>
+              </div>
+              <select id="cam-clo-select" class="mt-1.5 w-full text-xs font-mono bg-slate-50 border border-slate-200 rounded-md px-2 py-1.5 text-slate-800 focus:outline-none focus:border-[#0f6b64]">
+                <option value="0.35">0.35 clo — T-Shirt &amp; Shorts</option>
+                <option value="0.50" selected>0.50 clo — Short-Sleeve Shirt / Lab</option>
+                <option value="0.65">0.65 clo — Long-Sleeve &amp; Trousers</option>
+                <option value="1.00">1.00 clo — Formal Suit / Blazer</option>
+                <option value="1.20">1.20 clo — Jacket / Rainwear</option>
+              </select>
             </div>
+
           </div>
 
-          <!-- Last detected stamp -->
-          <div class="mt-3 flex items-center justify-between text-[11px] text-slate-400 font-mono">
-            <span>Last Detected:</span>
-            <span id="cam-last-seen-text" class="font-semibold text-slate-600">Now (Real-time)</span>
+          <!-- Last detected & Last Data stamps -->
+          <div class="mt-3 pt-2.5 border-t border-slate-100 space-y-1 text-[11px] text-slate-500 font-mono">
+            <div class="flex items-center justify-between">
+              <span>Last Seen:</span>
+              <span id="cam-last-seen-text" class="font-semibold text-slate-700">—</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span>Last Data:</span>
+              <span id="cam-last-data-text" class="font-semibold text-slate-700">Last data: --</span>
+            </div>
           </div>
 
         </section>
@@ -496,62 +509,69 @@
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-left">
             <thead>
-              <tr class="bg-slate-50/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200/90">
-                <th class="py-3 px-4 font-mono">Sensor Tag Code</th>
-                <th class="py-3 px-4">Device Description</th>
-                <th class="py-3 px-4 font-mono">Location / Zone</th>
-                <th class="py-3 px-4 font-mono">Reading Status</th>
-                <th class="py-3 px-4 font-mono">Topic / API Endpoint</th>
-                <th class="py-3 px-4">Telemetry Status</th>
+              <tr class="bg-slate-50/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200/90 whitespace-nowrap">
+                <th class="py-3 px-3 font-mono">Node ID</th>
+                <th class="py-3 px-3 font-mono">Slave ID</th>
+                <th class="py-3 px-3">Zone / Location</th>
+                <th class="py-3 px-3 font-mono">MQTT Topic</th>
+                <th class="py-3 px-3">Device</th>
+                <th class="py-3 px-3 font-mono">Reading</th>
+                <th class="py-3 px-3 font-mono">Last Seen</th>
+                <th class="py-3 px-3 font-mono">Last Data</th>
+                <th class="py-3 px-3">Status</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100 font-mono text-slate-700">
+            <tbody class="divide-y divide-slate-100 font-mono text-slate-700 whitespace-nowrap">
               <tr class="hover:bg-slate-50/60 transition-colors">
-                <td class="py-3 px-4 font-bold text-slate-900">CAM_YOLO</td>
-                <td class="py-3 px-4 font-sans font-medium text-slate-600">Edge Vision USB Camera (YOLOv8n)</td>
-                <td class="py-3 px-4 font-bold text-slate-700">Smart Room Lab A</td>
-                <td id="tbl-cam-reading" class="py-3 px-4 font-bold text-teal-700">2 Occupants Detected (92%)</td>
-                <td class="py-3 px-4 text-slate-400 text-[11px]">/video_feed · smartroom/camera/detection</td>
-                <td class="py-3 px-4 font-sans">
-                  <span id="tbl-cam-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span> Active
-                  </span>
+                <td class="py-3 px-3 font-bold text-slate-900">CAM_YOLO</td>
+                <td class="py-3 px-3 text-slate-500">— (USB/IP)</td>
+                <td class="py-3 px-3 font-sans font-semibold text-slate-700">Smart Room Lab A</td>
+                <td class="py-3 px-3 text-slate-500 text-[11px]">smartroom/camera/detection</td>
+                <td class="py-3 px-3 font-sans font-medium text-slate-600">Edge Vision Camera (YOLOv8n)</td>
+                <td id="tbl-cam-reading" class="py-3 px-3 font-bold text-[#0f6b64]">—</td>
+                <td id="tbl-cam-ts" class="py-3 px-3 text-slate-400">—</td>
+                <td id="tbl-cam-lastdata" class="py-3 px-3 text-slate-600">Last data: --</td>
+                <td class="py-3 px-3 font-sans">
+                  <span id="tbl-cam-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Offline</span>
                 </td>
               </tr>
               <tr class="hover:bg-slate-50/60 transition-colors">
-                <td class="py-3 px-4 font-bold text-slate-900">PIR_01</td>
-                <td class="py-3 px-4 font-sans font-medium text-slate-600">PIR Motion Detector Front Node</td>
-                <td class="py-3 px-4 font-bold text-slate-700">Lab A (Entryway)</td>
-                <td class="py-3 px-4 font-bold text-slate-900">Motion Detected</td>
-                <td class="py-3 px-4 text-slate-400 text-[11px]">smartroom/pir/node_1/state</td>
-                <td class="py-3 px-4 font-sans">
-                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span> Online
-                  </span>
+                <td class="py-3 px-3 font-bold text-slate-900">PIR_01</td>
+                <td class="py-3 px-3 text-slate-500">— (GPIO)</td>
+                <td class="py-3 px-3 font-sans font-semibold text-slate-700">Lab A (Entryway)</td>
+                <td class="py-3 px-3 text-slate-500 text-[11px]">smartroom/pir/node_1/state</td>
+                <td class="py-3 px-3 font-sans font-medium text-slate-600">PIR Motion Detector Front</td>
+                <td class="py-3 px-3 font-bold text-slate-900">—</td>
+                <td id="tbl-pir1-ts" class="py-3 px-3 text-slate-400">—</td>
+                <td id="tbl-pir1-lastdata" class="py-3 px-3 text-slate-600">Last data: --</td>
+                <td class="py-3 px-3 font-sans">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Standby</span>
                 </td>
               </tr>
               <tr class="hover:bg-slate-50/60 transition-colors">
-                <td class="py-3 px-4 font-bold text-slate-900">PIR_02</td>
-                <td class="py-3 px-4 font-sans font-medium text-slate-600">PIR Motion Detector Work Node</td>
-                <td class="py-3 px-4 font-bold text-slate-700">Lab B (Energy Research)</td>
-                <td class="py-3 px-4 font-bold text-slate-900">Motion Detected (Active)</td>
-                <td class="py-3 px-4 text-slate-400 text-[11px]">smartroom/pir/node_2/state</td>
-                <td class="py-3 px-4 font-sans">
-                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span> Online
-                  </span>
+                <td class="py-3 px-3 font-bold text-slate-900">PIR_02</td>
+                <td class="py-3 px-3 text-slate-500">— (GPIO)</td>
+                <td class="py-3 px-3 font-sans font-semibold text-slate-700">Lab B (Energy Research)</td>
+                <td class="py-3 px-3 text-slate-500 text-[11px]">smartroom/pir/node_2/state</td>
+                <td class="py-3 px-3 font-sans font-medium text-slate-600">PIR Motion Detector Work</td>
+                <td class="py-3 px-3 font-bold text-slate-900">—</td>
+                <td id="tbl-pir2-ts" class="py-3 px-3 text-slate-400">—</td>
+                <td id="tbl-pir2-lastdata" class="py-3 px-3 text-slate-600">Last data: --</td>
+                <td class="py-3 px-3 font-sans">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Standby</span>
                 </td>
               </tr>
               <tr class="hover:bg-slate-50/60 transition-colors">
-                <td class="py-3 px-4 font-bold text-slate-900">PIR_03</td>
-                <td class="py-3 px-4 font-sans font-medium text-slate-600">PIR Motion Detector Lounge</td>
-                <td class="py-3 px-4 font-bold text-slate-700">Lounge Area</td>
-                <td class="py-3 px-4 font-bold text-slate-400">No Motion (Timeout 5m)</td>
-                <td class="py-3 px-4 text-slate-400 text-[11px]">smartroom/pir/node_3/state</td>
-                <td class="py-3 px-4 font-sans">
-                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Standby
-                  </span>
+                <td class="py-3 px-3 font-bold text-slate-900">PIR_03</td>
+                <td class="py-3 px-3 text-slate-500">— (GPIO)</td>
+                <td class="py-3 px-3 font-sans font-semibold text-slate-700">Lounge Area</td>
+                <td class="py-3 px-3 text-slate-500 text-[11px]">smartroom/pir/node_3/state</td>
+                <td class="py-3 px-3 font-sans font-medium text-slate-600">PIR Motion Detector Lounge</td>
+                <td class="py-3 px-3 font-bold text-slate-500">—</td>
+                <td id="tbl-pir3-ts" class="py-3 px-3 text-slate-400">—</td>
+                <td id="tbl-pir3-lastdata" class="py-3 px-3 text-slate-600">Last data: --</td>
+                <td class="py-3 px-3 font-sans">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Standby</span>
                 </td>
               </tr>
             </tbody>
@@ -651,7 +671,7 @@
 <script src="assets/js/mock/page-data.js?v=9"></script>
 <script src="assets/js/services/page-data-service.js?v=9"></script>
 <script src="assets/js/components/layout.js?v=9"></script>
-<script src="assets/js/core/mqtt-client.js?v=11"></script>
+<script src="assets/js/core/mqtt-client.js?v=12"></script>
 <script src="assets/js/pages/page-init.js?v=9"></script>
 
 <script>
@@ -915,6 +935,23 @@
     if (tblRead) {
       tblRead.textContent = count > 0 ? `${count} Occupant${count === 1 ? "" : "s"} Detected (${conf}%)` : "Vacant (0 Occupants)";
     }
+    const nowMs = Date.now();
+    const lastSeenText = new Date(nowMs).toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta", hour12: false }) + " WIB";
+    const tel = window.BemsTelemetry;
+    const compactLd = tel ? tel.formatDateTimeCompactWib(nowMs) : "—";
+    const camLsEl = document.getElementById("cam-last-seen-text");
+    const camLdEl = document.getElementById("cam-last-data-text");
+    const tblCamTs = document.getElementById("tbl-cam-ts");
+    const tblCamLd = document.getElementById("tbl-cam-lastdata");
+    const tblCamPill = document.getElementById("tbl-cam-pill");
+    if (camLsEl) camLsEl.textContent = lastSeenText;
+    if (camLdEl) camLdEl.textContent = compactLd;
+    if (tblCamTs) tblCamTs.textContent = lastSeenText;
+    if (tblCamLd) tblCamLd.textContent = compactLd;
+    if (tblCamPill) {
+      tblCamPill.textContent = "Online";
+      tblCamPill.className = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-[#0f6b64] border border-teal-200";
+    }
   }
 
   /* ── MQTT Telemetry Listener Callback ── */
@@ -1036,6 +1073,26 @@
       clkOverlay.textContent = window.BemsClock.getWibTime() + " WIB";
     }
   }, 1000);
+
+  // Persist & sync CLO (Clothing Insulation) preference
+  (function initCloSelector() {
+    const sel = document.getElementById("cam-clo-select");
+    const lbl = document.getElementById("cam-clo-val");
+    if (!sel) return;
+    try {
+      const saved = localStorage.getItem("bems_clo_value");
+      if (saved && Array.from(sel.options).some(o => o.value === saved)) {
+        sel.value = saved;
+      }
+    } catch (e) {}
+    const sync = () => {
+      if (lbl) lbl.textContent = `${parseFloat(sel.value).toFixed(2)} clo`;
+      if (window.liveData && window.liveData.camera) window.liveData.camera.clo = parseFloat(sel.value);
+      try { localStorage.setItem("bems_clo_value", sel.value); } catch (e) {}
+    };
+    sel.addEventListener("change", sync);
+    sync();
+  })();
 
   // Poll camera status API every 4 seconds
   setInterval(checkCameraStatusApi, 4000);

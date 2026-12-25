@@ -490,7 +490,97 @@
     if (lampBadge) lampBadge.textContent = state.lampMethod.toUpperCase();
   }
 
+  function buildCustomSolution() {
+    const num = (id, def, min, max) => {
+      const v = parseFloat(document.getElementById(id)?.value);
+      return Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : def;
+    };
+    const acSetpoint = num("mopso-cust-tset", 24.5, 16, 30);
+    const fan = Math.round(num("mopso-cust-fan", 4, 1, 4));
+    const lampZ1Pct = Math.round(num("mopso-cust-z1", 50, 0, 100));
+    const lampZ2Pct = Math.round(num("mopso-cust-z2", 70, 0, 100));
+    const tOutdoor = num("mopso-cust-tout", 32, 20, 45);
+    const rhIndoor = num("mopso-cust-rh", 55, 20, 95);
+    const luxOutdoor = num("mopso-cust-lux", 1200, 0, 100000);
+    const headcount = Math.round(num("mopso-cust-occ", 3, 0, 30));
+    const met = num("mopso-cust-met", 1.1, 0.8, 2.5);
+    const clo = num("mopso-cust-clo", 0.50, 0.3, 1.5);
+
+    const models = window.BemsOptEngine?.models;
+    const fanVaMap = { 1: 0.12, 2: 0.25, 3: 0.42, 4: 0.28 };
+    const fanLabelMap = { 1: "Low", 2: "Medium", 3: "High", 4: "Auto" };
+    const va = fanVaMap[fan] || 0.25;
+
+    const acPowerKw = models ? models.acPower(acSetpoint, tOutdoor, fan) : 1.1;
+    const lampPowerKw = models ? models.lampPower(lampZ1Pct, lampZ2Pct) : (lampZ1Pct + lampZ2Pct) * 0.0014;
+    const outletKw = 0.35;
+    const totalPowerKw = acPowerKw + lampPowerKw + outletKw;
+    const baselineKw = state.result?.baselineEnergy || (models ? models.acPower(23.5, tOutdoor, 3) + models.lampPower(100, 100) + outletKw : 2.1);
+    const savingsPct = Math.max(0, Math.min(80, ((baselineKw - totalPowerKw) / Math.max(0.5, baselineKw)) * 100));
+    const tIndoor = models ? models.indoorTemp(acSetpoint, tOutdoor, headcount) : acSetpoint + 0.3;
+    const pmvVal = models ? models.pmv(tIndoor, rhIndoor, va, met, clo) : 0.1;
+    const ppdVal = models ? models.ppd(pmvVal) : 5.2;
+    const deskLux = models ? Math.round(models.deskLux(lampZ1Pct, lampZ2Pct, luxOutdoor)) : Math.round((lampZ1Pct + lampZ2Pct) * 2.1);
+    const dailyKwh = parseFloat((totalPowerKw * 10).toFixed(1));
+    const dailyCost = Math.round(dailyKwh * TARIF_KWH);
+
+    return {
+      id: "custom",
+      type: "Customize (Manual Input)",
+      label: "Custom Solution",
+      title: "Solution D: Customized Parameters (Manual Input)",
+      acSetpoint,
+      fan,
+      acFan: fanLabelMap[fan] || "Auto",
+      lampZ1Pct,
+      lampZ2Pct,
+      acPowerKw: parseFloat(acPowerKw.toFixed(2)),
+      lampPowerW: Math.round(lampPowerKw * 1000),
+      totalPowerKw: parseFloat(totalPowerKw.toFixed(2)),
+      dailyKwh,
+      dailyCost,
+      savingsPct: parseFloat(savingsPct.toFixed(1)),
+      pmv: `${pmvVal >= 0 ? "+" : ""}${pmvVal.toFixed(2)}`,
+      ppd: parseFloat(ppdVal.toFixed(1)),
+      deskLux,
+      comfortClass: Math.abs(pmvVal) <= 0.5 ? "Class A (ISO 7730)" : Math.abs(pmvVal) <= 0.7 ? "Class B" : "Class C",
+      explanation: `Manually customized solution (Tset ${acSetpoint.toFixed(1)}°C, Fan ${fanLabelMap[fan]}, Z1 ${lampZ1Pct}%, Z2 ${lampZ2Pct}%, Tout ${tOutdoor}°C, RH ${rhIndoor}%, Lux ${luxOutdoor}, ${headcount} people, ${met} met, ${clo} clo). Predicted PMV ${pmvVal >= 0 ? "+" : ""}${pmvVal.toFixed(2)} (PPD ${ppdVal.toFixed(1)}%) and desk illuminance ${deskLux} Lux.`
+    };
+  }
+
+  function applyCustomSolution() {
+    const sol = buildCustomSolution();
+    state.solutions.custom = sol;
+    state.selectedSolution = "custom";
+    const panel = document.getElementById("mopso-custom-panel");
+    if (panel) panel.classList.remove("hidden");
+    updateSolutionDetails(sol);
+  }
+
+  function applyCustomAndRerun() {
+    const swarmEl = document.getElementById("mopso-cust-swarm");
+    const iterEl = document.getElementById("mopso-cust-iter");
+    if (swarmEl) state.swarmSize = Math.max(10, Math.min(200, parseInt(swarmEl.value, 10) || 60));
+    if (iterEl) state.maxIter = Math.max(10, Math.min(300, parseInt(iterEl.value, 10) || 100));
+    state.solutions.custom = buildCustomSolution();
+    recomputeSwarm();
+  }
+
   function selectSolution(solKey) {
+    const panel = document.getElementById("mopso-custom-panel");
+    if (solKey === "custom") {
+      if (panel) panel.classList.remove("hidden");
+      try {
+        const savedClo = localStorage.getItem("bems_clo_value");
+        const cloEl = document.getElementById("mopso-cust-clo");
+        if (savedClo && cloEl) cloEl.value = savedClo;
+      } catch (e) {}
+      state.solutions.custom = buildCustomSolution();
+      state.selectedSolution = "custom";
+      updateSolutionDetails(state.solutions.custom);
+      return;
+    }
+    if (panel) panel.classList.add("hidden");
     if (!state.solutions || !state.solutions[solKey]) return;
     state.selectedSolution = solKey;
     updateSolutionDetails(state.solutions[solKey]);
@@ -560,6 +650,8 @@
       executeOptimization();
     },
     selectSolution,
+    applyCustomSolution,
+    applyCustomAndRerun,
     recomputeSwarm,
     setMode,
     onSubsystemChange,

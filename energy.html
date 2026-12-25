@@ -822,7 +822,11 @@
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="border-b border-slate-200 text-[11px] font-bold text-slate-400 uppercase tracking-wider bg-slate-50/70">
+              <tr class="border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider bg-slate-50/70 whitespace-nowrap">
+                <th class="py-2.5 px-3 font-mono">Node ID</th>
+                <th class="py-2.5 px-3 font-mono">Slave ID</th>
+                <th class="py-2.5 px-3">Zone / Location</th>
+                <th class="py-2.5 px-3 font-mono">MQTT Topic</th>
                 <th class="py-2.5 px-3">Channel</th>
                 <th class="py-2.5 px-3">Load / Channel</th>
                 <th class="py-2.5 px-3">Status</th>
@@ -832,13 +836,14 @@
                 <th class="py-2.5 px-3">Frequency</th>
                 <th class="py-2.5 px-3">PF</th>
                 <th class="py-2.5 px-3">Total Energy</th>
-                <th class="py-2.5 px-3">Sample Time</th>
+                <th class="py-2.5 px-3 font-mono">Last Seen</th>
+                <th class="py-2.5 px-3 font-mono">Last Data</th>
               </tr>
             </thead>
             <tbody id="energy-telemetry-tbody" class="divide-y divide-slate-100">
               <!-- Dynamically populated via energy-service.js -->
               <tr>
-                <td colspan="10" class="py-6 text-center text-xs text-slate-400 font-mono">
+                <td colspan="15" class="py-6 text-center text-xs text-slate-400 font-mono">
                   Connecting to MySQL database iotlabun_sbms...
                 </td>
               </tr>
@@ -869,7 +874,7 @@
 <script src="assets/js/services/page-data-service.js?v=8"></script>
 <script src="assets/js/services/export-service.js?v=17"></script>
 <script src="assets/js/components/layout.js?v=17"></script>
-<script src="assets/js/services/energy-service.js?v=8"></script>
+<script src="assets/js/services/energy-service.js?v=9"></script>
 <script>
   renderSidebar("energy");
 </script>

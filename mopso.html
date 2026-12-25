@@ -215,16 +215,90 @@
             <p class="text-xs text-slate-500">Select an optimal solution below to inspect its actuator configuration and mathematical explanation.</p>
           </div>
 
-          <!-- 3 Interactive Solution Selection Buttons -->
+          <!-- 4 Interactive Solution Selection Buttons -->
           <div class="flex flex-wrap items-center gap-2">
-            <button onclick="window.MopsoService.selectSolution('eco')" data-sol="eco" class="mopso-sol-btn px-3.5 py-2 rounded-xl text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:border-slate-300 transition-all">
+            <button onclick="window.MopsoService.selectSolution('eco')" data-sol="eco" class="mopso-sol-btn px-3.5 py-2 rounded-xl text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:border-slate-300 transition-all cursor-pointer">
               Solution A: Extreme Eco (Save 31.5%)
             </button>
-            <button onclick="window.MopsoService.selectSolution('knee')" data-sol="knee" class="mopso-sol-btn px-3.5 py-2 rounded-xl text-xs font-bold border-2 border-teal-700 bg-teal-50 text-teal-950 shadow-xs transition-all">
-              ⭐ Solution B: Best Compromise (Knee-Point)
+            <button onclick="window.MopsoService.selectSolution('knee')" data-sol="knee" class="mopso-sol-btn px-3.5 py-2 rounded-xl text-xs font-bold border-2 border-teal-700 bg-teal-50 text-teal-950 shadow-xs transition-all cursor-pointer">
+              Solution B: Best Compromise (Knee-Point)
             </button>
-            <button onclick="window.MopsoService.selectSolution('comfort')" data-sol="comfort" class="mopso-sol-btn px-3.5 py-2 rounded-xl text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:border-slate-300 transition-all">
+            <button onclick="window.MopsoService.selectSolution('comfort')" data-sol="comfort" class="mopso-sol-btn px-3.5 py-2 rounded-xl text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:border-slate-300 transition-all cursor-pointer">
               Solution C: Ultra Comfort (Save 12.0%)
+            </button>
+            <button onclick="window.MopsoService.selectSolution('custom')" data-sol="custom" class="mopso-sol-btn px-3.5 py-2 rounded-xl text-xs font-medium border border-slate-200 bg-white text-slate-600 hover:border-slate-300 transition-all cursor-pointer">
+              Solution D: Customize
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom Solution Manual Parameter Input Panel -->
+        <div id="mopso-custom-panel" class="hidden p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider font-mono">Customize Solution Parameters (Manual Input)</h3>
+            <span class="text-[11px] text-slate-500">All fields are evaluated directly with ISO 7730 PMV/PPD &amp; power models.</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
+            <div>
+              <label for="mopso-cust-tset" class="block text-[11px] font-semibold text-slate-600 mb-1">AC Setpoint (°C)</label>
+              <input id="mopso-cust-tset" type="number" min="16" max="30" step="0.5" value="24.5" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-mono text-slate-900" />
+            </div>
+            <div>
+              <label for="mopso-cust-fan" class="block text-[11px] font-semibold text-slate-600 mb-1">Fan Speed</label>
+              <select id="mopso-cust-fan" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-mono text-slate-900">
+                <option value="4" selected>Auto (4)</option>
+                <option value="3">High (3)</option>
+                <option value="2">Medium (2)</option>
+                <option value="1">Low (1)</option>
+              </select>
+            </div>
+            <div>
+              <label for="mopso-cust-z1" class="block text-[11px] font-semibold text-slate-600 mb-1">Lamp Z1 PWM (%)</label>
+              <input id="mopso-cust-z1" type="number" min="0" max="100" step="1" value="50" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-mono text-slate-900" />
+            </div>
+            <div>
+              <label for="mopso-cust-z2" class="block text-[11px] font-semibold text-slate-600 mb-1">Lamp Z2 PWM (%)</label>
+              <input id="mopso-cust-z2" type="number" min="0" max="100" step="1" value="70" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-mono text-slate-900" />
+            </div>
+            <div>
+              <label for="mopso-cust-tout" class="block text-[11px] font-semibold text-slate-600 mb-1">Outdoor Temp (°C)</label>
+              <input id="mopso-cust-tout" type="number" min="20" max="45" step="0.5" value="32" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-mono text-slate-900" />
+            </div>
+            <div>
+              <label for="mopso-cust-rh" class="block text-[11px] font-semibold text-slate-600 mb-1">Indoor RH (%)</label>
+              <input id="mopso-cust-rh" type="number" min="20" max="95" step="1" value="55" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-mono text-slate-900" />
+            </div>
+            <div>
+              <label for="mopso-cust-lux" class="block text-[11px] font-semibold text-slate-600 mb-1">Outdoor Lux (lx)</label>
+              <input id="mopso-cust-lux" type="number" min="0" max="100000" step="50" value="1200" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-mono text-slate-900" />
+            </div>
+            <div>
+              <label for="mopso-cust-occ" class="block text-[11px] font-semibold text-slate-600 mb-1">Occupancy (People)</label>
+              <input id="mopso-cust-occ" type="number" min="0" max="30" step="1" value="3" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-mono text-slate-900" />
+            </div>
+            <div>
+              <label for="mopso-cust-met" class="block text-[11px] font-semibold text-slate-600 mb-1">MET (Activity)</label>
+              <input id="mopso-cust-met" type="number" min="0.8" max="2.5" step="0.1" value="1.1" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-mono text-slate-900" />
+            </div>
+            <div>
+              <label for="mopso-cust-clo" class="block text-[11px] font-semibold text-slate-600 mb-1">CLO (Clothing)</label>
+              <input id="mopso-cust-clo" type="number" min="0.3" max="1.5" step="0.05" value="0.50" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-mono text-slate-900" />
+            </div>
+            <div>
+              <label for="mopso-cust-swarm" class="block text-[11px] font-semibold text-slate-600 mb-1">Swarm Size</label>
+              <input id="mopso-cust-swarm" type="number" min="10" max="200" step="5" value="60" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-mono text-slate-900" />
+            </div>
+            <div>
+              <label for="mopso-cust-iter" class="block text-[11px] font-semibold text-slate-600 mb-1">Max Iterations</label>
+              <input id="mopso-cust-iter" type="number" min="10" max="300" step="5" value="100" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-mono text-slate-900" />
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button type="button" onclick="window.MopsoService.applyCustomSolution()" class="px-4 py-2 rounded-lg bg-[#0f6b64] hover:bg-[#0b544e] text-white text-xs font-semibold cursor-pointer">
+              Apply Custom Parameters
+            </button>
+            <button type="button" onclick="window.MopsoService.applyCustomAndRerun()" class="px-4 py-2 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold cursor-pointer">
+              Re-Run MOPSO with Custom Size/Iter
             </button>
           </div>
         </div>
