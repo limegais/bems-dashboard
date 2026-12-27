@@ -153,15 +153,28 @@
     if (analyticsSection) analyticsSection.classList.toggle("hidden", !isAdmin);
     if (logSection) logSection.classList.toggle("hidden", !isAdmin);
     if (exportBtn) exportBtn.classList.toggle("hidden", !isAdmin);
-    if (resultsLockedNotice) resultsLockedNotice.classList.toggle("hidden", isAdmin);
+    if (resultsLockedNotice) resultsLockedNotice.classList.add("hidden");
     if (guestBanner) guestBanner.classList.toggle("hidden", isAdmin);
 
-    // Form column styling: in Admin mode side-by-side (lg:col-span-6) with charts (lg:col-span-6), in Guest mode centered (max-w-3xl)
+    const mainEl = document.getElementById("main-content");
+    const ratingGrid = document.getElementById("rating-cards-grid");
+    const tabSwitcher = document.getElementById("form-tab-switcher");
+    if (mainEl) mainEl.classList.toggle("guest-compact", !isAdmin);
+    if (tabSwitcher) tabSwitcher.classList.toggle("hidden", !isAdmin);
+
+    // Form column styling: Admin stacks in lg:col-span-6 next to charts; Guest puts Thermal & Visual side-by-side on 1 screen
     if (formsCol) {
       if (isAdmin) {
         formsCol.className = "lg:col-span-6 space-y-5 transition-all";
+        if (ratingGrid) ratingGrid.className = "grid grid-cols-1 gap-5";
       } else {
-        formsCol.className = "col-span-12 max-w-3xl mx-auto w-full space-y-5 transition-all";
+        formsCol.className = "col-span-12 w-full space-y-2.5 transition-all";
+        if (ratingGrid) ratingGrid.className = "grid grid-cols-1 lg:grid-cols-2 gap-3.5 items-stretch";
+        // Force both Thermal & Visual visible together for Guests
+        const secThermal = document.getElementById("thermal-rating-card");
+        const secVisual = document.getElementById("visual-rating-card");
+        if (secThermal) secThermal.classList.remove("hidden");
+        if (secVisual) secVisual.classList.remove("hidden");
       }
     }
 

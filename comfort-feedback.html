@@ -7,6 +7,37 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="assets/css/style.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    /* Single-screen compact layout for Guest mode (no scrolling required on desktop) */
+    .guest-compact { padding: 0.75rem 1.25rem !important; }
+    .guest-compact > * + * { margin-top: 0.6rem !important; }
+    .guest-compact .page-head h1 { font-size: 1.25rem !important; line-height: 1.2 !important; }
+    .guest-compact .page-subtitle { display: none !important; }
+    .guest-compact #guest-info-banner { padding: 0.45rem 0.85rem !important; font-size: 0.72rem !important; }
+    .guest-compact #guest-info-banner p.text-sm { font-size: 0.75rem !important; }
+    .guest-compact #zone-selector-card { padding: 0.55rem 0.9rem !important; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    .guest-compact #zone-selector-card > * + * { margin-top: 0 !important; }
+    .guest-compact #zone-selector-card p { display: none !important; }
+    .guest-compact #fb-room { width: auto; min-width: 240px; padding: 0.35rem 0.65rem !important; }
+    .guest-compact #thermal-rating-card,
+    .guest-compact #visual-rating-card { padding: 0.85rem 1rem !important; }
+    .guest-compact #thermal-rating-card > * + *,
+    .guest-compact #visual-rating-card > * + * { margin-top: 0.55rem !important; }
+    .guest-compact #thermal-rating-card .pb-3,
+    .guest-compact #visual-rating-card .pb-3 { padding-bottom: 0.45rem !important; }
+    .guest-compact #thermal-rating-card .p-3\.5,
+    .guest-compact #visual-rating-card .p-3\.5 { padding: 0.55rem 0.7rem !important; }
+    .guest-compact #thermal-rating-card .space-y-2\.5 > * + *,
+    .guest-compact #visual-rating-card .space-y-2\.5 > * + * { margin-top: 0.35rem !important; }
+    .guest-compact #thermal-rating-card button.thermal-tsv-btn,
+    .guest-compact #thermal-rating-card button.thermal-sat-btn,
+    .guest-compact #visual-rating-card button.visual-lsv-btn,
+    .guest-compact #visual-rating-card button.visual-vsav-btn { padding: 0.32rem 0.2rem !important; }
+    .guest-compact #thermal-rating-card button.thermal-tpv-btn,
+    .guest-compact #visual-rating-card button.visual-lpv-btn { padding: 0.35rem 0.5rem !important; }
+    .guest-compact #thermal-comment,
+    .guest-compact #visual-comment { height: 2.25rem !important; padding: 0.35rem 0.6rem !important; resize: none; }
+  </style>
 </head>
 <body class="app-body">
 <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -46,14 +77,9 @@
       </section>
 
       <!-- ── Guest Banner ── -->
-      <div id="guest-info-banner" class="hidden max-w-3xl mx-auto w-full p-4 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div>
-            <p class="font-bold text-slate-900 text-sm">Guest Mode — BEMS Living Lab Comfort Evaluation Form</p>
-            <p class="text-slate-600 mt-0.5">Please complete the thermal and visual comfort evaluation form below. Per privacy &amp; security policy, <strong>aggregated data summaries &amp; satisfaction charts are accessible only to Administrators</strong>.</p>
-          </div>
-        </div>
-        <a href="login.html" class="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-teal-800 font-bold hover:bg-slate-100 transition-colors shadow-2xs">
+      <div id="guest-info-banner" class="hidden w-full px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs flex flex-wrap items-center justify-between gap-2">
+        <p class="font-medium text-slate-700 text-xs"><strong class="text-slate-900">Guest Mode</strong> — Complete both Thermal &amp; Visual evaluations below (100% anonymous).</p>
+        <a href="login.html" class="px-3 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 hover:text-[#0f6b64] font-semibold hover:bg-slate-100 transition-colors">
           Admin Login &rarr;
         </a>
       </div>
@@ -132,7 +158,7 @@
         <div id="forms-column" class="lg:col-span-6 space-y-5">
 
           <!-- Work Zone Selector & Tab Switcher -->
-          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 space-y-3">
+          <div id="zone-selector-card" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 space-y-3">
             <div class="flex items-center justify-between">
               <div>
                 <label for="fb-room" class="font-bold text-slate-800 text-xs block">Your Zone / Workbench:</label>
@@ -147,7 +173,7 @@
               <option value="Workbench 4 (Kanan)">Workbench 4 (Right-Side Desk Area)</option>
             </select>
 
-            <div class="p-1 bg-slate-100 rounded-xl flex items-center gap-1 text-xs font-semibold">
+            <div id="form-tab-switcher" class="p-1 bg-slate-100 rounded-xl flex items-center gap-1 text-xs font-semibold">
               <button type="button" id="tab-btn-all" onclick="window.ComfortService.switchTab('all')" class="flex-1 py-1.5 px-2 rounded-lg text-center transition-all flex items-center justify-center bg-white text-slate-900 font-bold border border-slate-200 cursor-pointer">
                 <span>Combined (All)</span>
               </button>
@@ -159,6 +185,8 @@
               </button>
             </div>
           </div>
+
+          <div id="rating-cards-grid" class="grid grid-cols-1 gap-5">
 
           <!-- ═════════════════════════════════════════════════════════════════ -->
           <!-- 1. THERMAL COMFORT RATING FORM (3 OFFICIAL ASHRAE 55 QUESTIONS)   -->
@@ -483,15 +511,10 @@
               </button>
             </div>
           </div>
+          </div><!-- /#rating-cards-grid -->
 
-          <!-- Protected notice for Guests -->
-          <div id="guest-results-locked" class="hidden p-4 rounded-xl border border-slate-200/90 bg-slate-50/80 shadow-2xs text-slate-600 text-xs space-y-2">
-            <div class="flex items-center gap-2 text-slate-800 font-bold">
-              <svg class="w-4 h-4 text-teal-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-              <span>Evaluation Results Accessible to Administrators Only</span>
-            </div>
-            <p class="leading-relaxed text-[11px] text-slate-500">Survey data you submit is processed directly by the BEMS Living Lab smart algorithm to optimize AC temperature and room lighting intensity. All statistical chart summaries and voting logs are restricted to BEMS Administrators.</p>
-          </div>
+          <!-- Protected notice for Guests (hidden in compact single-screen mode) -->
+          <div id="guest-results-locked" class="hidden"></div>
 
         </div>
 
