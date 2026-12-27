@@ -8,33 +8,102 @@
   <link rel="stylesheet" href="assets/css/style.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <style>
-    /* Single-screen compact layout for Guest mode (no scrolling required) */
-    .guest-compact { padding: 0.65rem 1.25rem !important; }
-    .guest-compact > * + * { margin-top: 0.5rem !important; }
-    .guest-compact .page-head h1 { font-size: 1.2rem !important; line-height: 1.2 !important; }
-    .guest-compact .page-subtitle { display: none !important; }
-    .guest-compact #guest-info-banner { padding: 0.35rem 0.75rem !important; font-size: 0.72rem !important; }
-    .guest-compact #thermal-rating-card,
-    .guest-compact #visual-rating-card { padding: 0.75rem 0.9rem !important; }
-    .guest-compact #thermal-rating-card > * + *,
-    .guest-compact #visual-rating-card > * + * { margin-top: 0.45rem !important; }
-    .guest-compact #thermal-rating-card .pb-3,
-    .guest-compact #visual-rating-card .pb-3 { padding-bottom: 0.4rem !important; }
-    .guest-compact #thermal-rating-card p.text-\[11px\],
-    .guest-compact #visual-rating-card p.text-\[11px\] { display: none !important; }
-    .guest-compact #thermal-rating-card .p-3\.5,
-    .guest-compact #visual-rating-card .p-3\.5 { padding: 0.45rem 0.6rem !important; }
-    .guest-compact #thermal-rating-card .space-y-2\.5 > * + *,
-    .guest-compact #visual-rating-card .space-y-2\.5 > * + * { margin-top: 0.3rem !important; }
-    .guest-compact #thermal-rating-card button.thermal-tsv-btn,
-    .guest-compact #thermal-rating-card button.thermal-sat-btn,
-    .guest-compact #visual-rating-card button.visual-lsv-btn,
-    .guest-compact #visual-rating-card button.visual-vsav-btn { padding: 0.35rem 0.15rem !important; }
-    .guest-compact #thermal-rating-card button.thermal-tpv-btn,
-    .guest-compact #visual-rating-card button.visual-lpv-btn { padding: 0.38rem 0.4rem !important; }
-    .guest-compact #thermal-comment,
-    .guest-compact #visual-comment { height: 2.15rem !important; padding: 0.3rem 0.6rem !important; resize: none; }
-    .guest-compact footer { display: none !important; }
+    /* One-screen summary layout — fits on a single desktop viewport without page scrolling */
+    .one-screen-main {
+      padding: 0.6rem 1.1rem !important;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .one-screen-main > * + * { margin-top: 0 !important; }
+    .one-screen-main .page-head h1 { font-size: 1.2rem !important; line-height: 1.15 !important; }
+    .one-screen-main .page-subtitle { display: none !important; }
+    .one-screen-main #guest-info-banner { padding: 0.35rem 0.75rem !important; font-size: 0.72rem !important; }
+
+    /* Compact 4 KPI cards */
+    .one-screen-main #kpi-section { gap: 0.5rem !important; }
+    .one-screen-main #kpi-section > div {
+      padding: 0.5rem 0.75rem !important;
+      border-radius: 0.75rem !important;
+    }
+    .one-screen-main #kpi-section > div > div:first-child > div.flex { margin-bottom: 0.1rem !important; }
+    .one-screen-main #kpi-section > div > div:first-child strong { font-size: 1.25rem !important; line-height: 1.2 !important; }
+    .one-screen-main #kpi-section > div > div:first-child p { font-size: 10px !important; margin-top: 0 !important; }
+    .one-screen-main #kpi-section > div > div:last-child { display: none !important; }
+
+    /* Compact main grid */
+    .one-screen-main #main-content-section { gap: 0.6rem !important; }
+    .one-screen-main #rating-cards-grid { gap: 0.5rem !important; }
+
+    /* Compact Thermal & Visual form cards */
+    .one-screen-main #thermal-rating-card,
+    .one-screen-main #visual-rating-card {
+      padding: 0.65rem 0.85rem !important;
+      border-radius: 0.75rem !important;
+    }
+    .one-screen-main #thermal-rating-card > * + *,
+    .one-screen-main #visual-rating-card > * + * { margin-top: 0.35rem !important; }
+    .one-screen-main #thermal-rating-card .pb-3,
+    .one-screen-main #visual-rating-card .pb-3 { padding-bottom: 0.3rem !important; }
+    .one-screen-main #thermal-rating-card .w-8.h-8,
+    .one-screen-main #visual-rating-card .w-8.h-8 { width: 1.65rem !important; height: 1.65rem !important; border-radius: 0.5rem !important; }
+    .one-screen-main #thermal-rating-card h2,
+    .one-screen-main #visual-rating-card h2 { font-size: 0.82rem !important; }
+    .one-screen-main #thermal-rating-card p.text-\[11px\],
+    .one-screen-main #visual-rating-card p.text-\[11px\],
+    .one-screen-main #thermal-rating-card p.italic,
+    .one-screen-main #visual-rating-card p.italic { display: none !important; }
+    .one-screen-main #thermal-rating-card .p-3\.5,
+    .one-screen-main #visual-rating-card .p-3\.5 { padding: 0.38rem 0.55rem !important; border-radius: 0.6rem !important; }
+    .one-screen-main #thermal-rating-card .space-y-2\.5 > * + *,
+    .one-screen-main #visual-rating-card .space-y-2\.5 > * + * { margin-top: 0.25rem !important; }
+    .one-screen-main #thermal-rating-card h3,
+    .one-screen-main #visual-rating-card h3 { font-size: 0.72rem !important; }
+    .one-screen-main #thermal-rating-card button.thermal-tsv-btn,
+    .one-screen-main #thermal-rating-card button.thermal-sat-btn,
+    .one-screen-main #visual-rating-card button.visual-lsv-btn,
+    .one-screen-main #visual-rating-card button.visual-vsav-btn { padding: 0.22rem 0.1rem !important; border-radius: 0.45rem !important; }
+    .one-screen-main #thermal-rating-card button.thermal-tpv-btn,
+    .one-screen-main #visual-rating-card button.visual-lpv-btn { padding: 0.24rem 0.35rem !important; border-radius: 0.45rem !important; }
+    .one-screen-main #thermal-rating-card label[for="thermal-comment"],
+    .one-screen-main #visual-rating-card label[for="visual-comment"] { display: none !important; }
+    .one-screen-main #thermal-comment,
+    .one-screen-main #visual-comment { height: 1.95rem !important; padding: 0.25rem 0.55rem !important; font-size: 0.7rem !important; resize: none; }
+    .one-screen-main #thermal-rating-card button[onclick*="submit"],
+    .one-screen-main #visual-rating-card button[onclick*="submit"],
+    .one-screen-main #thermal-rating-card button[onclick*="reset"],
+    .one-screen-main #visual-rating-card button[onclick*="reset"] { padding: 0.38rem 0.85rem !important; font-size: 0.7rem !important; }
+
+    /* Compact Analytics column (2 charts side-by-side vertically inside 1 screen) */
+    .one-screen-main #analytics-section { gap: 0.45rem !important; }
+    .one-screen-main #analytics-section > * + * { margin-top: 0.45rem !important; }
+    .one-screen-main #analytics-section > div:first-child { padding: 0.4rem 0.75rem !important; border-radius: 0.75rem !important; }
+    .one-screen-main #charts-thermal-section > * + *,
+    .one-screen-main #charts-visual-section > * + * { margin-top: 0.45rem !important; }
+    .one-screen-main #charts-thermal-section > div,
+    .one-screen-main #charts-visual-section > div { padding: 0.6rem 0.85rem !important; border-radius: 0.75rem !important; }
+    .one-screen-main #charts-thermal-section > div > * + *,
+    .one-screen-main #charts-visual-section > div > * + * { margin-top: 0.3rem !important; }
+    .one-screen-main #charts-thermal-section .pb-2\.5,
+    .one-screen-main #charts-visual-section .pb-2\.5 { padding-bottom: 0.3rem !important; }
+    .one-screen-main #charts-thermal-section h3,
+    .one-screen-main #charts-visual-section h3 { font-size: 0.78rem !important; }
+    .one-screen-main #charts-thermal-section p,
+    .one-screen-main #charts-visual-section p { display: none !important; }
+    .one-screen-main #charts-thermal-section .h-\[210px\],
+    .one-screen-main #charts-visual-section .h-\[210px\] { height: 155px !important; }
+
+    /* Compact Recent Feedback Log */
+    .one-screen-main #recent-log-section { padding: 0.5rem 0.85rem !important; border-radius: 0.75rem !important; }
+    .one-screen-main #recent-log-section > * + * { margin-top: 0.3rem !important; }
+    .one-screen-main #recent-log-section .pb-2\.5 { padding-bottom: 0.25rem !important; }
+    .one-screen-main #recent-log-section p { display: none !important; }
+    .one-screen-main #recent-log-section .overflow-x-auto { max-height: 112px; overflow-y: auto; }
+    .one-screen-main #recent-log-section th,
+    .one-screen-main #recent-log-section td { padding: 0.25rem 0.5rem !important; font-size: 11px !important; }
+
+    /* Hide footer to maximize vertical viewport space */
+    .one-screen-main footer { display: none !important; }
   </style>
 </head>
 <body class="app-body">
@@ -42,8 +111,8 @@
 <div class="app-layout flex">
   <div id="sidebar-root"></div>
   <div class="app-content flex-1 min-w-0">
-    <div id="topbar-root"></div>
-    <main id="main-content" class="app-main p-6 space-y-6">
+    <div id="topbar-root" class="hidden"></div>
+    <main id="main-content" class="app-main one-screen-main">
 
       <!-- ── Page Header & Context Bar ── -->
       <section class="page-head">
@@ -642,7 +711,7 @@
 <script src="assets/js/services/export-service.js?v=27"></script>
 <script src="assets/js/components/layout.js?v=27"></script>
 <script src="assets/js/core/mqtt-client.js"></script>
-<script src="assets/js/services/comfort-service.js?v=28"></script>
+<script src="assets/js/services/comfort-service.js?v=29"></script>
 <script src="assets/js/pages/page-init.js?v=27"></script>
 
 <script>

@@ -159,14 +159,14 @@
     const mainEl = document.getElementById("main-content");
     const topbarEl = document.getElementById("topbar-root");
     const ratingGrid = document.getElementById("rating-cards-grid");
-    if (mainEl) mainEl.classList.toggle("guest-compact", !isAdmin);
-    if (topbarEl) topbarEl.classList.toggle("hidden", !isAdmin);
+    if (mainEl) mainEl.classList.add("one-screen-main");
+    if (topbarEl) topbarEl.classList.add("hidden");
 
-    // Form column styling: Admin stacks in lg:col-span-6 next to charts; Guest puts Thermal & Visual side-by-side on 1 screen
+    // Form column styling: Admin stacks compactly in lg:col-span-6 next to charts; Guest puts Thermal & Visual side-by-side across full width
     if (formsCol) {
       if (isAdmin) {
-        formsCol.className = "lg:col-span-6 space-y-5 transition-all";
-        if (ratingGrid) ratingGrid.className = "grid grid-cols-1 gap-5";
+        formsCol.className = "lg:col-span-6 space-y-2 transition-all";
+        if (ratingGrid) ratingGrid.className = "grid grid-cols-1 gap-2";
       } else {
         formsCol.className = "col-span-12 w-full space-y-2 transition-all";
         if (ratingGrid) ratingGrid.className = "grid grid-cols-1 lg:grid-cols-2 gap-3.5 items-stretch";
