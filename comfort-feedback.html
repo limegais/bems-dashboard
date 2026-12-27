@@ -8,35 +8,33 @@
   <link rel="stylesheet" href="assets/css/style.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <style>
-    /* Single-screen compact layout for Guest mode (no scrolling required on desktop) */
-    .guest-compact { padding: 0.75rem 1.25rem !important; }
-    .guest-compact > * + * { margin-top: 0.6rem !important; }
-    .guest-compact .page-head h1 { font-size: 1.25rem !important; line-height: 1.2 !important; }
+    /* Single-screen compact layout for Guest mode (no scrolling required) */
+    .guest-compact { padding: 0.65rem 1.25rem !important; }
+    .guest-compact > * + * { margin-top: 0.5rem !important; }
+    .guest-compact .page-head h1 { font-size: 1.2rem !important; line-height: 1.2 !important; }
     .guest-compact .page-subtitle { display: none !important; }
-    .guest-compact #guest-info-banner { padding: 0.45rem 0.85rem !important; font-size: 0.72rem !important; }
-    .guest-compact #guest-info-banner p.text-sm { font-size: 0.75rem !important; }
-    .guest-compact #zone-selector-card { padding: 0.55rem 0.9rem !important; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
-    .guest-compact #zone-selector-card > * + * { margin-top: 0 !important; }
-    .guest-compact #zone-selector-card p { display: none !important; }
-    .guest-compact #fb-room { width: auto; min-width: 240px; padding: 0.35rem 0.65rem !important; }
+    .guest-compact #guest-info-banner { padding: 0.35rem 0.75rem !important; font-size: 0.72rem !important; }
     .guest-compact #thermal-rating-card,
-    .guest-compact #visual-rating-card { padding: 0.85rem 1rem !important; }
+    .guest-compact #visual-rating-card { padding: 0.75rem 0.9rem !important; }
     .guest-compact #thermal-rating-card > * + *,
-    .guest-compact #visual-rating-card > * + * { margin-top: 0.55rem !important; }
+    .guest-compact #visual-rating-card > * + * { margin-top: 0.45rem !important; }
     .guest-compact #thermal-rating-card .pb-3,
-    .guest-compact #visual-rating-card .pb-3 { padding-bottom: 0.45rem !important; }
+    .guest-compact #visual-rating-card .pb-3 { padding-bottom: 0.4rem !important; }
+    .guest-compact #thermal-rating-card p.text-\[11px\],
+    .guest-compact #visual-rating-card p.text-\[11px\] { display: none !important; }
     .guest-compact #thermal-rating-card .p-3\.5,
-    .guest-compact #visual-rating-card .p-3\.5 { padding: 0.55rem 0.7rem !important; }
+    .guest-compact #visual-rating-card .p-3\.5 { padding: 0.45rem 0.6rem !important; }
     .guest-compact #thermal-rating-card .space-y-2\.5 > * + *,
-    .guest-compact #visual-rating-card .space-y-2\.5 > * + * { margin-top: 0.35rem !important; }
+    .guest-compact #visual-rating-card .space-y-2\.5 > * + * { margin-top: 0.3rem !important; }
     .guest-compact #thermal-rating-card button.thermal-tsv-btn,
     .guest-compact #thermal-rating-card button.thermal-sat-btn,
     .guest-compact #visual-rating-card button.visual-lsv-btn,
-    .guest-compact #visual-rating-card button.visual-vsav-btn { padding: 0.32rem 0.2rem !important; }
+    .guest-compact #visual-rating-card button.visual-vsav-btn { padding: 0.35rem 0.15rem !important; }
     .guest-compact #thermal-rating-card button.thermal-tpv-btn,
-    .guest-compact #visual-rating-card button.visual-lpv-btn { padding: 0.35rem 0.5rem !important; }
+    .guest-compact #visual-rating-card button.visual-lpv-btn { padding: 0.38rem 0.4rem !important; }
     .guest-compact #thermal-comment,
-    .guest-compact #visual-comment { height: 2.25rem !important; padding: 0.35rem 0.6rem !important; resize: none; }
+    .guest-compact #visual-comment { height: 2.15rem !important; padding: 0.3rem 0.6rem !important; resize: none; }
+    .guest-compact footer { display: none !important; }
   </style>
 </head>
 <body class="app-body">
@@ -157,36 +155,10 @@
         <!-- Evaluation Form Column (Col 6 on Desktop for Admin, Centered Col 12 for Guest) -->
         <div id="forms-column" class="lg:col-span-6 space-y-5">
 
-          <!-- Work Zone Selector & Tab Switcher -->
-          <div id="zone-selector-card" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <div>
-                <label for="fb-room" class="font-bold text-slate-800 text-xs block">Your Zone / Workbench:</label>
-                <p class="text-[11px] text-slate-400">Select your desk position in the BEMS Smart Room</p>
-              </div>
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600 font-mono">100% Anonymous</span>
-            </div>
-            <select id="fb-room" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-sans bg-white focus:outline-none focus:ring-2 focus:ring-teal-700 text-xs">
-              <option value="Workbench 1 (Jendela)">Workbench 1 (Near West Window Facade)</option>
-              <option value="Workbench 2 (Tengah)" selected>Workbench 2 (Center Workbench)</option>
-              <option value="Workbench 3 (Dalam)">Workbench 3 (Inner Area / Core)</option>
-              <option value="Workbench 4 (Kanan)">Workbench 4 (Right-Side Desk Area)</option>
-            </select>
+          <!-- Overall Room (no zone/tab selector needed) -->
+          <input type="hidden" id="fb-room" value="Overall Room" />
 
-            <div id="form-tab-switcher" class="p-1 bg-slate-100 rounded-xl flex items-center gap-1 text-xs font-semibold">
-              <button type="button" id="tab-btn-all" onclick="window.ComfortService.switchTab('all')" class="flex-1 py-1.5 px-2 rounded-lg text-center transition-all flex items-center justify-center bg-white text-slate-900 font-bold border border-slate-200 cursor-pointer">
-                <span>Combined (All)</span>
-              </button>
-              <button type="button" id="tab-btn-thermal" onclick="window.ComfortService.switchTab('thermal')" class="flex-1 py-1.5 px-2 rounded-lg text-center transition-all flex items-center justify-center text-slate-600 hover:text-slate-900 font-medium cursor-pointer">
-                <span>Thermal (Temp)</span>
-              </button>
-              <button type="button" id="tab-btn-visual" onclick="window.ComfortService.switchTab('visual')" class="flex-1 py-1.5 px-2 rounded-lg text-center transition-all flex items-center justify-center text-slate-600 hover:text-slate-900 font-medium cursor-pointer">
-                <span>Visual (Light)</span>
-              </button>
-            </div>
-          </div>
-
-          <div id="rating-cards-grid" class="grid grid-cols-1 gap-5">
+          <div id="rating-cards-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 items-stretch">
 
           <!-- ═════════════════════════════════════════════════════════════════ -->
           <!-- 1. THERMAL COMFORT RATING FORM (3 OFFICIAL ASHRAE 55 QUESTIONS)   -->
@@ -670,7 +642,7 @@
 <script src="assets/js/services/export-service.js?v=27"></script>
 <script src="assets/js/components/layout.js?v=27"></script>
 <script src="assets/js/core/mqtt-client.js"></script>
-<script src="assets/js/services/comfort-service.js?v=27"></script>
+<script src="assets/js/services/comfort-service.js?v=28"></script>
 <script src="assets/js/pages/page-init.js?v=27"></script>
 
 <script>

@@ -157,10 +157,10 @@
     if (guestBanner) guestBanner.classList.toggle("hidden", isAdmin);
 
     const mainEl = document.getElementById("main-content");
+    const topbarEl = document.getElementById("topbar-root");
     const ratingGrid = document.getElementById("rating-cards-grid");
-    const tabSwitcher = document.getElementById("form-tab-switcher");
     if (mainEl) mainEl.classList.toggle("guest-compact", !isAdmin);
-    if (tabSwitcher) tabSwitcher.classList.toggle("hidden", !isAdmin);
+    if (topbarEl) topbarEl.classList.toggle("hidden", !isAdmin);
 
     // Form column styling: Admin stacks in lg:col-span-6 next to charts; Guest puts Thermal & Visual side-by-side on 1 screen
     if (formsCol) {
@@ -168,14 +168,14 @@
         formsCol.className = "lg:col-span-6 space-y-5 transition-all";
         if (ratingGrid) ratingGrid.className = "grid grid-cols-1 gap-5";
       } else {
-        formsCol.className = "col-span-12 w-full space-y-2.5 transition-all";
+        formsCol.className = "col-span-12 w-full space-y-2 transition-all";
         if (ratingGrid) ratingGrid.className = "grid grid-cols-1 lg:grid-cols-2 gap-3.5 items-stretch";
-        // Force both Thermal & Visual visible together for Guests
-        const secThermal = document.getElementById("thermal-rating-card");
-        const secVisual = document.getElementById("visual-rating-card");
-        if (secThermal) secThermal.classList.remove("hidden");
-        if (secVisual) secVisual.classList.remove("hidden");
       }
+      // Always show both Thermal & Visual together (no tab switching needed)
+      const secThermal = document.getElementById("thermal-rating-card");
+      const secVisual = document.getElementById("visual-rating-card");
+      if (secThermal) secThermal.classList.remove("hidden");
+      if (secVisual) secVisual.classList.remove("hidden");
     }
 
     // Toggle admin preview switch
