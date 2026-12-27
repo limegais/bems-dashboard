@@ -960,7 +960,7 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
 
     def handle_export_sensors_csv(self, query):
         """Export sensor telemetri dari PostgreSQL (bems_telemetry.sht31_readings / weather / occupancy)"""
-        limit = min(int(query.get("limit", [50000])[0]), 100000)
+        limit = min(int(query.get("limit", [50000])[0]), 500000)
         from_date = query.get("from", [""])[0].strip()
         to_date = query.get("to", [""])[0].strip()
         sensor_type = query.get("type", ["sht31"])[0]
@@ -1037,11 +1037,17 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
                             """, (limit,))
                             rows = cur.fetchall()
 
+                        # Query actual latest weather timestamp once so Status reflects live sensor state
+                        cur.execute("SELECT MAX(time) FROM bems_telemetry.nnzn_weather;")
+                        latest_w_ts = (cur.fetchone() or [None])[0]
+                        w_status = compute_export_status(latest_w_ts) if latest_w_ts else "Offline"
+                        w_last_data = format_export_last_data(latest_w_ts) if latest_w_ts else "—"
+
                         for r in rows:
                             ts = r[0].strftime("%Y-%m-%d %H:%M:%S") if hasattr(r[0], "strftime") else str(r[0])
                             writer.writerow([
                                 ts, r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10], r[11],
-                                compute_export_status(r[0]), format_export_last_data(r[0]),
+                                w_status, w_last_data,
                                 "PostgreSQL bems_db (bems_telemetry.nnzn_weather)"
                             ])
                             rows_written += 1
@@ -1091,11 +1097,17 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
                             """, (limit,))
                             rows = cur.fetchall()
 
+                        # Query actual latest occupancy timestamp once so Status reflects live sensor state
+                        cur.execute("SELECT MAX(time) FROM bems_telemetry.occupancy;")
+                        latest_occ_ts = (cur.fetchone() or [None])[0]
+                        occ_status = compute_export_status(latest_occ_ts) if latest_occ_ts else "Offline"
+                        occ_last_data = format_export_last_data(latest_occ_ts) if latest_occ_ts else "—"
+
                         for r in rows:
                             ts = r[0].strftime("%Y-%m-%d %H:%M:%S") if hasattr(r[0], "strftime") else str(r[0])
                             writer.writerow([
                                 ts, r[1], r[2], "TRUE" if r[3] else "FALSE", r[4], r[5],
-                                compute_export_status(r[0]), format_export_last_data(r[0]),
+                                occ_status, occ_last_data,
                                 "PostgreSQL bems_db (bems_telemetry.occupancy)"
                             ])
                             rows_written += 1
@@ -1155,11 +1167,22 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
                             """, (limit,))
                             rows = cur.fetchall()
 
+                        # Query actual latest timestamp per SHT31 workstation once so Status reflects live sensor state
+                        cur.execute("""
+                            SELECT COALESCE(w.code, 'SHT-' || s.workstation_id) AS code, MAX(s.time)
+                            FROM bems_telemetry.sht31_readings s
+                            LEFT JOIN bems_core.workstations w ON s.workstation_id = w.id
+                            GROUP BY 1;
+                        """)
+                        latest_sht_map = {str(code).strip().lower(): lts for code, lts in cur.fetchall() if lts}
+
                         for r in rows:
                             ts = r[0].strftime("%Y-%m-%d %H:%M:%S") if hasattr(r[0], "strftime") else str(r[0])
+                            ws_key = str(r[1]).strip().lower()
+                            latest_ts = latest_sht_map.get(ws_key, r[0])
                             writer.writerow([
                                 ts, r[1], r[2], r[3], r[4], r[5], r[6], r[7],
-                                compute_export_status(r[0]), format_export_last_data(r[0]),
+                                compute_export_status(latest_ts), format_export_last_data(latest_ts),
                                 "PostgreSQL bems_db (bems_telemetry.sht31_readings)"
                             ])
                             rows_written += 1
@@ -1206,7 +1229,7 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
 
     def handle_export_lighting_metrics_csv(self, query):
         """Export 5 parameter iluminansi (E_avg, U0, E_min, IC, VDI) dari PostgreSQL bems_telemetry.lighting_metrics"""
-        limit = min(int(query.get("limit", [50000])[0]), 100000)
+        limit = min(int(query.get("limit", [50000])[0]), 500000)
         from_date = query.get("from", [""])[0].strip()
         to_date = query.get("to", [""])[0].strip()
 
@@ -1418,7 +1441,7 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
         """Export dataset gabungan lengkap: Sensor PostgreSQL + Energi MySQL"""
         from_date = query.get("from", [""])[0].strip()
         to_date = query.get("to", [""])[0].strip()
-        limit = min(int(query.get("limit", [50000])[0]), 100000)
+        limit = min(int(query.get("limit", [50000])[0]), 500000)
         today_str = datetime.now().strftime("%Y-%m-%d")
 
         csv_buffer, writer, delim = get_csv_config(query)
