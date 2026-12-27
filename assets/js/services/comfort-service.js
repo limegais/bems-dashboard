@@ -162,13 +162,16 @@
     if (mainEl) mainEl.classList.add("one-screen-main");
     if (topbarEl) topbarEl.classList.add("hidden");
 
-    // Form column styling: Admin stacks compactly in lg:col-span-6 next to charts; Guest puts Thermal & Visual side-by-side across full width
+    // Admin: 3 columns on 1 screen — Thermal + Visual (col-span-8, 2-col grid) | Charts (col-span-4)
+    // Guest: full-width 2 columns (col-span-12) — Thermal | Visual
+    const analyticsCol = document.getElementById("analytics-section");
     if (formsCol) {
       if (isAdmin) {
-        formsCol.className = "lg:col-span-6 space-y-2 transition-all";
-        if (ratingGrid) ratingGrid.className = "grid grid-cols-1 gap-2";
+        formsCol.className = "lg:col-span-8 transition-all";
+        if (analyticsCol) analyticsCol.className = "lg:col-span-4 flex flex-col gap-1.5";
+        if (ratingGrid) ratingGrid.className = "grid grid-cols-1 lg:grid-cols-2 gap-2 items-stretch";
       } else {
-        formsCol.className = "col-span-12 w-full space-y-2 transition-all";
+        formsCol.className = "lg:col-span-12 col-span-12 w-full transition-all";
         if (ratingGrid) ratingGrid.className = "grid grid-cols-1 lg:grid-cols-2 gap-3.5 items-stretch";
       }
       // Always show both Thermal & Visual together (no tab switching needed)
