@@ -466,7 +466,7 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label for="export-modal-from" class="block text-[11px] text-slate-500 mb-0.5">From Date:</label>
                 <input type="date" id="export-modal-from" value="${d7Str}" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 font-mono text-xs focus:ring-1 focus:ring-teal-500 focus:border-teal-500">
@@ -474,6 +474,16 @@
               <div>
                 <label for="export-modal-to" class="block text-[11px] text-slate-500 mb-0.5">To Date:</label>
                 <input type="date" id="export-modal-to" value="${todayStr}" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 font-mono text-xs focus:ring-1 focus:ring-teal-500 focus:border-teal-500">
+              </div>
+              <div>
+                <label for="export-modal-interval" class="block text-[11px] text-slate-500 mb-0.5">Sampling Interval:</label>
+                <select id="export-modal-interval" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 font-mono text-xs bg-white focus:ring-1 focus:ring-teal-500 focus:border-teal-500">
+                  <option value="1m" selected>1 Min Average</option>
+                  <option value="5m">5 Min Average</option>
+                  <option value="15m">15 Min Average</option>
+                  <option value="1h">1 Hour Average</option>
+                  <option value="raw">Raw Data</option>
+                </select>
               </div>
             </div>
           </div>
@@ -583,6 +593,7 @@
       const todayStr = toDateInput(new Date());
       const fromDate = modal.querySelector("#export-modal-from").value || todayStr;
       const toDate = modal.querySelector("#export-modal-to").value || todayStr;
+      const interval = modal.querySelector("#export-modal-interval")?.value || "1m";
       const delimiter = modal.querySelector('input[name="export-delim"]:checked')?.value || ";";
       const btn = modal.querySelector("#bems-export-submit");
       const statusBox = modal.querySelector("#export-status-box");
@@ -595,31 +606,34 @@
 
       try {
         if (selected === "sensors_sht31") {
-          statusBox.textContent = "Querying PostgreSQL bems_db: bems_telemetry.sht31_readings...";
+          statusBox.textContent = `Querying PostgreSQL bems_db: sht31_readings (${interval})...`;
           await downloadFromServerApi("/api/export/sensors.csv", {
             type: "sht31",
             from: fromDate,
             to: toDate,
-            limit: 50000,
+            interval: interval,
+            limit: 100000,
             delimiter: delimiter
-          }, `bems_sensors_sht31_${fromDate}_to_${toDate}.csv`);
+          }, `bems_sensors_sht31_${interval}_${fromDate}_to_${toDate}.csv`);
         } else if (selected === "sensors_weather") {
-          statusBox.textContent = "Querying PostgreSQL bems_db: bems_telemetry.nnzn_weather...";
+          statusBox.textContent = `Querying PostgreSQL bems_db: nnzn_weather (${interval})...`;
           await downloadFromServerApi("/api/export/weather.csv", {
             from: fromDate,
             to: toDate,
-            limit: 50000,
+            interval: interval,
+            limit: 100000,
             delimiter: delimiter
-          }, `bems_weather_rs485_${fromDate}_to_${toDate}.csv`);
+          }, `bems_weather_rs485_${interval}_${fromDate}_to_${toDate}.csv`);
         } else if (selected === "sensors_occupancy") {
-          statusBox.textContent = "Querying PostgreSQL bems_db: bems_telemetry.occupancy...";
+          statusBox.textContent = `Querying PostgreSQL bems_db: occupancy (${interval})...`;
           await downloadFromServerApi("/api/export/sensors.csv", {
             type: "occupancy",
             from: fromDate,
             to: toDate,
-            limit: 50000,
+            interval: interval,
+            limit: 100000,
             delimiter: delimiter
-          }, `bems_occupancy_${fromDate}_to_${toDate}.csv`);
+          }, `bems_occupancy_${interval}_${fromDate}_to_${toDate}.csv`);
         } else if (selected === "energy_all" || selected === "energy") {
           statusBox.textContent = "Fetching energy data for all channels from MySQL...";
           try {
@@ -660,13 +674,14 @@
             }, `bems_energy_mysql_outlets_${fromDate}_to_${toDate}.csv`);
           }
         } else if (selected === "lighting_metrics") {
-          statusBox.textContent = "Querying PostgreSQL bems_db: bems_telemetry.lighting_metrics...";
+          statusBox.textContent = `Querying PostgreSQL bems_db: lighting_metrics (${interval})...`;
           await downloadFromServerApi("/api/export/lighting_metrics.csv", {
             from: fromDate,
             to: toDate,
-            limit: 50000,
+            interval: interval,
+            limit: 100000,
             delimiter: delimiter
-          }, `bems_lighting_metrics_${fromDate}_to_${toDate}.csv`);
+          }, `bems_lighting_metrics_${interval}_${fromDate}_to_${toDate}.csv`);
         } else if (selected === "energy_lighting") {
           statusBox.textContent = "Fetching Lighting submeter data (Ch-3) from MySQL...";
           try {

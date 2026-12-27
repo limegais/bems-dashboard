@@ -964,6 +964,20 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
         from_date = query.get("from", [""])[0].strip()
         to_date = query.get("to", [""])[0].strip()
         sensor_type = query.get("type", ["sht31"])[0]
+        interval = query.get("interval", ["1m"])[0].strip().lower()
+
+        def build_bucket_expr(col, iv):
+            if iv == "raw":
+                return None
+            if iv == "5m":
+                return f"date_trunc('hour', {col}) + floor(extract(minute FROM {col}) / 5) * interval '5 minutes'"
+            if iv == "15m":
+                return f"date_trunc('hour', {col}) + floor(extract(minute FROM {col}) / 15) * interval '15 minutes'"
+            if iv == "1h":
+                return f"date_trunc('hour', {col})"
+            return f"date_trunc('minute', {col})"
+
+        bucket_label = {"raw": "raw", "1m": "1m_avg", "5m": "5m_avg", "15m": "15m_avg", "1h": "1h_avg"}.get(interval, "1m_avg")
 
         csv_buffer, writer, delim = get_csv_config(query)
         conn = get_pg_connection()
@@ -1004,7 +1018,7 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
                 "Lux_WB3", "Lux_WB4", "CO2_Outdoor_PPM", "Airflow_Speed_ms",
                 "Status", "Last_Data", "Database_Source"
             ])
-            filename = f"bems_weather_rs485_postgresql_{today_str}.csv"
+            filename = f"bems_weather_rs485_{bucket_label}_{today_str}.csv"
             rows_written = 0
 
             if conn:
@@ -1012,15 +1026,37 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
                     with conn.cursor() as cur:
                         where_sql, params = build_date_filter("time", from_date, to_date)
                         order_dir = "ASC" if where_sql else "DESC"
-                        sql = f"""
-                            SELECT time, device_id, outdoor_temp_c, outdoor_rh_pct,
-                                   solar_irradiance, outdoor_lux, lux_wb1, lux_wb2,
-                                   lux_wb3, lux_wb4, co2_outdoor_ppm, airflow_speed_ms
-                            FROM bems_telemetry.nnzn_weather
-                            {where_sql}
-                            ORDER BY time {order_dir}
-                            LIMIT %s;
-                        """
+                        bucket_expr = build_bucket_expr("time", interval)
+                        if bucket_expr:
+                            sql = f"""
+                                SELECT {bucket_expr} AS bucket_time,
+                                       MAX(device_id) AS device_id,
+                                       ROUND(AVG(outdoor_temp_c)::numeric, 2),
+                                       ROUND(AVG(outdoor_rh_pct)::numeric, 2),
+                                       ROUND(AVG(solar_irradiance)::numeric, 2),
+                                       ROUND(AVG(outdoor_lux)::numeric, 2),
+                                       ROUND(AVG(lux_wb1)::numeric, 2),
+                                       ROUND(AVG(lux_wb2)::numeric, 2),
+                                       ROUND(AVG(lux_wb3)::numeric, 2),
+                                       ROUND(AVG(lux_wb4)::numeric, 2),
+                                       ROUND(AVG(co2_outdoor_ppm)::numeric, 2),
+                                       ROUND(AVG(airflow_speed_ms)::numeric, 2)
+                                FROM bems_telemetry.nnzn_weather
+                                {where_sql}
+                                GROUP BY bucket_time
+                                ORDER BY bucket_time {order_dir}
+                                LIMIT %s;
+                            """
+                        else:
+                            sql = f"""
+                                SELECT time, device_id, outdoor_temp_c, outdoor_rh_pct,
+                                       solar_irradiance, outdoor_lux, lux_wb1, lux_wb2,
+                                       lux_wb3, lux_wb4, co2_outdoor_ppm, airflow_speed_ms
+                                FROM bems_telemetry.nnzn_weather
+                                {where_sql}
+                                ORDER BY time {order_dir}
+                                LIMIT %s;
+                            """
                         params.append(limit)
                         cur.execute(sql, tuple(params))
                         rows = cur.fetchall()
@@ -1069,7 +1105,7 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
         elif sensor_type == "occupancy":
             # Occupancy & Camera
             writer.writerow(["Timestamp (WIB)", "Room_ID", "Headcount", "Motion_Detected", "Confidence", "Detection_Method", "Status", "Last_Data", "Database_Source"])
-            filename = f"bems_occupancy_postgresql_{today_str}.csv"
+            filename = f"bems_occupancy_{bucket_label}_{today_str}.csv"
             rows_written = 0
 
             if conn:
@@ -1077,13 +1113,29 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
                     with conn.cursor() as cur:
                         where_sql, params = build_date_filter("time", from_date, to_date)
                         order_dir = "ASC" if where_sql else "DESC"
-                        sql = f"""
-                            SELECT time, room_id, headcount, motion_detected, detection_confidence, detection_method
-                            FROM bems_telemetry.occupancy
-                            {where_sql}
-                            ORDER BY time {order_dir}
-                            LIMIT %s;
-                        """
+                        bucket_expr = build_bucket_expr("time", interval)
+                        if bucket_expr:
+                            sql = f"""
+                                SELECT {bucket_expr} AS bucket_time,
+                                       room_id,
+                                       ROUND(AVG(headcount)::numeric, 0)::int,
+                                       bool_or(motion_detected),
+                                       ROUND(AVG(detection_confidence)::numeric, 3),
+                                       MAX(detection_method)
+                                FROM bems_telemetry.occupancy
+                                {where_sql}
+                                GROUP BY bucket_time, room_id
+                                ORDER BY bucket_time {order_dir}
+                                LIMIT %s;
+                            """
+                        else:
+                            sql = f"""
+                                SELECT time, room_id, headcount, motion_detected, detection_confidence, detection_method
+                                FROM bems_telemetry.occupancy
+                                {where_sql}
+                                ORDER BY time {order_dir}
+                                LIMIT %s;
+                            """
                         params.append(limit)
                         cur.execute(sql, tuple(params))
                         rows = cur.fetchall()
@@ -1129,7 +1181,7 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
                 "Dew_Point_C", "Heat_Index_C", "MQTT_Topic",
                 "Status", "Last_Data", "Database_Source"
             ])
-            filename = f"bems_sensors_sht31_postgresql_{today_str}.csv"
+            filename = f"bems_sensors_sht31_{bucket_label}_{today_str}.csv"
             rows_written = 0
 
             if conn:
@@ -1137,17 +1189,36 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
                     with conn.cursor() as cur:
                         where_sql, params = build_date_filter("s.time", from_date, to_date)
                         order_dir = "ASC" if where_sql else "DESC"
-                        sql = f"""
-                            SELECT s.time, COALESCE(w.code, 'SHT-' || s.workstation_id),
-                                   COALESCE(w.label, 'Workstation ' || s.workstation_id),
-                                   s.air_temperature, s.relative_humidity,
-                                   s.dew_point_c, s.heat_index_c, s.mqtt_topic
-                            FROM bems_telemetry.sht31_readings s
-                            LEFT JOIN bems_core.workstations w ON s.workstation_id = w.id
-                            {where_sql}
-                            ORDER BY s.time {order_dir}
-                            LIMIT %s;
-                        """
+                        bucket_expr = build_bucket_expr("s.time", interval)
+                        if bucket_expr:
+                            sql = f"""
+                                SELECT {bucket_expr} AS bucket_time,
+                                       COALESCE(w.code, 'SHT-' || s.workstation_id) AS ws_code,
+                                       COALESCE(w.label, 'Workstation ' || s.workstation_id) AS ws_label,
+                                       ROUND(AVG(s.air_temperature)::numeric, 2),
+                                       ROUND(AVG(s.relative_humidity)::numeric, 2),
+                                       ROUND(AVG(s.dew_point_c)::numeric, 2),
+                                       ROUND(AVG(s.heat_index_c)::numeric, 2),
+                                       MAX(s.mqtt_topic)
+                                FROM bems_telemetry.sht31_readings s
+                                LEFT JOIN bems_core.workstations w ON s.workstation_id = w.id
+                                {where_sql}
+                                GROUP BY bucket_time, s.workstation_id, ws_code, ws_label
+                                ORDER BY bucket_time {order_dir}, ws_code ASC
+                                LIMIT %s;
+                            """
+                        else:
+                            sql = f"""
+                                SELECT s.time, COALESCE(w.code, 'SHT-' || s.workstation_id),
+                                       COALESCE(w.label, 'Workstation ' || s.workstation_id),
+                                       s.air_temperature, s.relative_humidity,
+                                       s.dew_point_c, s.heat_index_c, s.mqtt_topic
+                                FROM bems_telemetry.sht31_readings s
+                                LEFT JOIN bems_core.workstations w ON s.workstation_id = w.id
+                                {where_sql}
+                                ORDER BY s.time {order_dir}
+                                LIMIT %s;
+                            """
                         params.append(limit)
                         cur.execute(sql, tuple(params))
                         rows = cur.fetchall()
@@ -1232,6 +1303,8 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
         limit = min(int(query.get("limit", [50000])[0]), 500000)
         from_date = query.get("from", [""])[0].strip()
         to_date = query.get("to", [""])[0].strip()
+        interval = query.get("interval", ["1m"])[0].strip().lower()
+        bucket_label = {"raw": "raw", "1m": "1m_avg", "5m": "5m_avg", "15m": "15m_avg", "1h": "1h_avg"}.get(interval, "1m_avg")
 
         csv_buffer, writer, delim = get_csv_config(query)
         today_str = datetime.now().strftime("%Y-%m-%d")
@@ -1242,7 +1315,7 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
             "Lux_WB1_Window", "Lux_WB2_Middle", "Lux_WB3_Inner", "Lux_WB4_Right",
             "Target_Lux_SNI", "Compliance_Status", "Database_Source"
         ])
-        filename = f"bems_lighting_metrics_postgresql_{today_str}.csv"
+        filename = f"bems_lighting_metrics_{bucket_label}_{today_str}.csv"
         rows_written = 0
 
         conn = get_pg_connection()
@@ -1251,15 +1324,42 @@ class BemsRequestHandler(http.server.SimpleHTTPRequestHandler):
                 with conn.cursor() as cur:
                     where_sql, params = build_date_filter("time", from_date, to_date)
                     order_dir = "ASC" if where_sql else "DESC"
-                    sql = f"""
-                        SELECT time, room_id, avg_illuminance, illuminance_uniformity,
-                               min_illuminance, compliance_pct, visual_discomfort_idx,
-                               lux_wb1, lux_wb2, lux_wb3, lux_wb4, target_lux, compliance_status
-                        FROM bems_telemetry.lighting_metrics
-                        {where_sql}
-                        ORDER BY time {order_dir}
-                        LIMIT %s;
-                    """
+                    if interval == "raw":
+                        sql = f"""
+                            SELECT time, room_id, avg_illuminance, illuminance_uniformity,
+                                   min_illuminance, compliance_pct, visual_discomfort_idx,
+                                   lux_wb1, lux_wb2, lux_wb3, lux_wb4, target_lux, compliance_status
+                            FROM bems_telemetry.lighting_metrics
+                            {where_sql}
+                            ORDER BY time {order_dir}
+                            LIMIT %s;
+                        """
+                    else:
+                        b_expr = (
+                            "date_trunc('hour', time) + floor(extract(minute FROM time) / 5) * interval '5 minutes'" if interval == "5m" else
+                            "date_trunc('hour', time) + floor(extract(minute FROM time) / 15) * interval '15 minutes'" if interval == "15m" else
+                            "date_trunc('hour', time)" if interval == "1h" else
+                            "date_trunc('minute', time)"
+                        )
+                        sql = f"""
+                            SELECT {b_expr} AS bucket_time, room_id,
+                                   ROUND(AVG(avg_illuminance)::numeric, 2),
+                                   ROUND(AVG(illuminance_uniformity)::numeric, 3),
+                                   ROUND(AVG(min_illuminance)::numeric, 2),
+                                   ROUND(AVG(compliance_pct)::numeric, 2),
+                                   ROUND(AVG(visual_discomfort_idx)::numeric, 2),
+                                   ROUND(AVG(lux_wb1)::numeric, 2),
+                                   ROUND(AVG(lux_wb2)::numeric, 2),
+                                   ROUND(AVG(lux_wb3)::numeric, 2),
+                                   ROUND(AVG(lux_wb4)::numeric, 2),
+                                   MAX(target_lux),
+                                   MAX(compliance_status)
+                            FROM bems_telemetry.lighting_metrics
+                            {where_sql}
+                            GROUP BY bucket_time, room_id
+                            ORDER BY bucket_time {order_dir}
+                            LIMIT %s;
+                        """
                     params.append(limit)
                     cur.execute(sql, tuple(params))
                     rows = cur.fetchall()
