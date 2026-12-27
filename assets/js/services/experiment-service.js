@@ -1090,6 +1090,24 @@
       typicalSavings: "20% – 26%",
       hyperparams: "Population: 50 | Generations: 60 | Crossover: 0.85 | Mutation: 0.05"
     },
+    mopso_pred: {
+      name: "MOPSO + Prediction (Energy, Indoor, Occupancy, Outdoor)",
+      tag: "Predictive Swarm",
+      badgeClass: "bg-teal-50 text-teal-800 border-teal-200",
+      description: "Combines 30-minute lookahead forecasts (Energy demand, Indoor T/RH, Occupancy count, and Outdoor weather/lux) with Multi-Objective Particle Swarm Optimization for proactive control.",
+      advantages: "Prevents reactive overshoot by pre-adjusting AC & lighting before peak load or occupancy shifts.",
+      typicalSavings: "25% – 32%",
+      hyperparams: "Particles: 48 | Iter: 44 | Inputs: Energy + Indoor + Occupancy + Outdoor (+30m)"
+    },
+    moga_pred: {
+      name: "MOGA + Prediction (Energy, Indoor, Occupancy, Outdoor)",
+      tag: "Predictive Genetic",
+      badgeClass: "bg-teal-50 text-teal-800 border-teal-200",
+      description: "Combines 30-minute lookahead forecasts (Energy demand, Indoor T/RH, Occupancy count, and Outdoor weather/lux) with NSGA-II evolutionary sorting for proactive Pareto setpoints.",
+      advantages: "Strong global convergence with proactive comfort & energy balancing under changing loads.",
+      typicalSavings: "24% – 31%",
+      hyperparams: "Population: 48 | Gen: 44 | Inputs: Energy + Indoor + Occupancy + Outdoor (+30m)"
+    },
     rl: {
       name: "Deep Reinforcement Learning (DDPG / PPO)",
       tag: "Neural Agent",
@@ -1119,6 +1137,13 @@
     }
   };
 
+  function formatAlgoLabel(algoKey) {
+    if (algoKey === "mopso_pred") return "MOPSO + Prediction";
+    if (algoKey === "moga_pred") return "MOGA + Prediction";
+    if (algoKey === "lstm_mpc") return "LSTM-MPC";
+    return String(algoKey || "").toUpperCase();
+  }
+
   function setMlAlgorithm(algoKey, persist = true) {
     if (!algorithms[algoKey]) return;
     state.ml.algorithm = algoKey;
@@ -1141,14 +1166,15 @@
     setEl("ml-selected-params", algo.hyperparams);
 
     const runBtn = document.getElementById("btn-run-optimizer");
+    const algoLabel = formatAlgoLabel(algoKey);
     if (runBtn && !state.ml.isOptimizing) {
-      runBtn.innerHTML = `<svg class="w-4 h-4 mr-1.5 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg> Run ${algoKey.toUpperCase()} Optimization`;
+      runBtn.innerHTML = `<svg class="w-4 h-4 mr-1.5 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg> Run ${algoLabel} Optimization`;
     }
 
     if (state.activeMode === "ml") {
       const topBadge = document.getElementById("active-mode-badge");
       if (topBadge) {
-        topBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-current"></span> ${algoKey.toUpperCase()} AI Optimization Active`;
+        topBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-current"></span> ${algoLabel} AI Optimization Active`;
       }
       addAuditLog("AI ENGINE", "Select AI Algorithm", algo.name, true);
     }
@@ -1186,7 +1212,7 @@
     const btn = document.getElementById("btn-run-optimizer");
     if (btn) {
       btn.disabled = true;
-      btn.innerHTML = `<svg class="w-4 h-4 animate-spin mr-1.5" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg> Running ${state.ml.algorithm.toUpperCase()}...`;
+      btn.innerHTML = `<svg class="w-4 h-4 animate-spin mr-1.5" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg> Running ${formatAlgoLabel(state.ml.algorithm)}...`;
     }
 
     const progBar = document.getElementById("ml-progress-bar");
@@ -1212,9 +1238,10 @@
   function finishOptimization() {
     state.ml.isOptimizing = false;
     const btn = document.getElementById("btn-run-optimizer");
+    const algoLabel = formatAlgoLabel(state.ml.algorithm);
     if (btn) {
       btn.disabled = false;
-      btn.innerHTML = `<svg class="w-4 h-4 mr-1.5 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg> Run ${state.ml.algorithm.toUpperCase()} Optimization`;
+      btn.innerHTML = `<svg class="w-4 h-4 mr-1.5 text-teal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg> Run ${algoLabel} Optimization`;
     }
 
     const progContainer = document.getElementById("ml-progress-container");
@@ -1244,7 +1271,7 @@
     setEl("res-ai-pmv", results.predictedPmv);
     setEl("res-ai-ppd", `${results.predictedPpd}%`);
     setEl("res-ai-class", results.comfortIndex);
-    setEl("res-ai-algo", state.ml.algorithm.toUpperCase());
+    setEl("res-ai-algo", algoLabel);
 
     const resultBox = document.getElementById("ml-results-card");
     if (resultBox) {
@@ -1252,8 +1279,11 @@
       resultBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
-    addAuditLog("AI ENGINE", `${state.ml.algorithm.toUpperCase()} Converged`,
-      `Solution: ${results.recommendedSetpoint}°C / Fan ${results.recommendedFan} / Z1 ${results.recommendedZone1}% / Z2 ${results.recommendedZone2}% (Savings ${results.energySavingsPct}%)`, true);
+    const predNote = results.predictionContext
+      ? ` | Pred ${results.predictionContext.horizon}: E ${results.predictionContext.energyKw} kW, In ${results.predictionContext.tIndoor}°C/${results.predictionContext.rhIndoor}%, Occ ${results.predictionContext.headcount}, Out ${results.predictionContext.tOutdoor}°C/${results.predictionContext.luxOutdoor} lx`
+      : "";
+    addAuditLog("AI ENGINE", `${algoLabel} Converged`,
+      `Solution: ${results.recommendedSetpoint}°C / Fan ${results.recommendedFan} / Z1 ${results.recommendedZone1}% / Z2 ${results.recommendedZone2}% (Savings ${results.energySavingsPct}%)${predNote}`, true);
     updateParetoChart();
   }
 

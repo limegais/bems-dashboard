@@ -1555,23 +1555,57 @@
       currentSetpoint: Number.isFinite(opts.currentSetpoint) ? opts.currentSetpoint : 24.0,
     };
 
+    const isPredictiveVariant = algoKey === "mopso_pred" || algoKey === "moga_pred";
+    let predictionContext = null;
+
+    if (isPredictiveVariant) {
+      // 1-step ahead lookahead across all 4 domains: Outdoor, Indoor, Occupancy, Energy
+      const nowWibHr = Number(new Date().toLocaleString("en-GB", { timeZone: "Asia/Jakarta", hour: "2-digit", hour12: false })) || 12;
+      const isDaytime = nowWibHr >= 6 && nowWibHr <= 17;
+      const solarSlope = isDaytime ? Math.cos(((nowWibHr - 6) / 11) * Math.PI) : -0.3;
+      const workActive = nowWibHr >= 8 && nowWibHr <= 16;
+
+      const tOutdoorPred = clampVal(parseFloat((fullCtx.tOutdoor + solarSlope * 0.9).toFixed(1)), 22, 40);
+      const luxOutdoorPred = clampVal(Math.round(fullCtx.luxOutdoor + solarSlope * 180), 0, 80000);
+      const headcountPred = clampVal(Math.round(fullCtx.headcount + (workActive ? 0.6 : -0.5)), 0, 25);
+      const tIndoorPred = clampVal(parseFloat((fullCtx.tIndoor + (tOutdoorPred - fullCtx.tIndoor) * 0.08 + headcountPred * 0.06).toFixed(1)), 20, 32);
+      const rhIndoorPred = clampVal(parseFloat((fullCtx.rhIndoor + (workActive ? -0.8 : 0.8)).toFixed(1)), 35, 80);
+      const energyPredKw = parseFloat((modelAcPower(fullCtx.currentSetpoint, tOutdoorPred, 2) + modelLampPower(55, 70)).toFixed(2));
+
+      fullCtx.tOutdoor = tOutdoorPred;
+      fullCtx.luxOutdoor = luxOutdoorPred;
+      fullCtx.headcount = headcountPred;
+      fullCtx.tIndoor = tIndoorPred;
+      fullCtx.rhIndoor = rhIndoorPred;
+
+      predictionContext = {
+        horizon: "+30 min",
+        energyKw: energyPredKw,
+        tIndoor: tIndoorPred,
+        rhIndoor: rhIndoorPred,
+        headcount: headcountPred,
+        tOutdoor: tOutdoorPred,
+        luxOutdoor: luxOutdoorPred,
+      };
+    }
+
     const baselineEnergy = modelAcPower(24.0, fullCtx.tOutdoor, 2) + modelLampPower(100, 100);
     let selectedVars;
     let dominatedPts = [];
     let paretoPts = [];
     let convergenceSteps = 36;
 
-    if (algoKey === "mopso" || algoKey === "moga") {
-      const optMode = algoKey === "moga" ? "all_moga" : "all_mopso";
+    if (algoKey === "mopso" || algoKey === "moga" || isPredictiveVariant) {
+      const optMode = (algoKey === "moga" || algoKey === "moga_pred") ? "all_moga" : "all_mopso";
       const engine = new BEMSOptimizer();
       const res = engine.run({
         mode: optMode,
         ctx: fullCtx,
         params: {
-          popSize: 40,
-          generations: 36,
-          swarmSize: 40,
-          maxIter: 36
+          popSize: isPredictiveVariant ? 48 : 40,
+          generations: isPredictiveVariant ? 44 : 36,
+          swarmSize: isPredictiveVariant ? 48 : 40,
+          maxIter: isPredictiveVariant ? 44 : 36
         }
       });
       const pf = res.paretoFront || [];
@@ -1661,6 +1695,7 @@
       comfortIndex: Math.abs(pmv) <= 0.5 ? "Class A (Very Comfortable ISO 7730)" : Math.abs(pmv) <= 0.7 ? "Class B (Meets Standard)" : "Class C (Adaptation)",
       convergenceGen: convergenceSteps,
       objectiveValue: parseFloat(energy.toFixed(3)),
+      predictionContext,
       paretoChart: {
         dominated: dominatedPts,
         pareto: paretoPts,

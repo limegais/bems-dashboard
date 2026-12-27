@@ -1643,7 +1643,7 @@ class ThreadingBemsServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
 EXPERIMENT_STATE_FILE = os.path.join(DIRECTORY, "data", "experiment_state.json")
 EXPERIMENT_STATE_LOCK = threading.Lock()
 VALID_EXPERIMENT_MODES = {"manual", "adaptive", "scheduling", "ml"}
-VALID_ML_ALGORITHMS = {"mopso", "moga", "ppo", "mpc", "fuzzy", "hybrid", "dqn", "rl"}
+VALID_ML_ALGORITHMS = {"mopso", "moga", "mopso_pred", "moga_pred", "lstm_mpc", "ppo", "mpc", "fuzzy", "hybrid", "dqn", "rl"}
 
 def _load_experiment_state():
     default = {

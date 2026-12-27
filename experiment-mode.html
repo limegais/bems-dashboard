@@ -532,10 +532,13 @@
             <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-slate-50 text-slate-800 border border-slate-200">Multi-Algorithm Lab</span>
           </div>
 
-          <!-- 5 Algorithm Picker Cards -->
+          <!-- 7 Algorithm Picker Cards (includes MOPSO/MOGA + Prediction) -->
           <div>
-            <label class="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-2 font-mono">Select AI Algorithm:</label>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <label class="text-xs font-bold text-slate-500 uppercase tracking-wider font-mono">Select AI Algorithm:</label>
+              <span class="text-[11px] font-mono text-slate-500">Research Phases: 1. Manual &rarr; 2. Scheduling (2 wks) &rarr; 3. MOPSO / MOGA / +Prediction</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
 
               <!-- Card 1: MOPSO -->
               <div onclick="window.ExperimentService.setMlAlgorithm('mopso')" data-algo="mopso" class="ml-algo-card p-3 rounded-xl border-2 border-teal-600 bg-teal-50/60 shadow-2xs transition-all cursor-pointer">
@@ -557,7 +560,27 @@
                 <span class="text-[10px] text-slate-500 mt-2 block font-mono">Savings: 20% – 26%</span>
               </div>
 
-              <!-- Card 3: Deep RL -->
+              <!-- Card 3: MOPSO + Prediction -->
+              <div onclick="window.ExperimentService.setMlAlgorithm('mopso_pred')" data-algo="mopso_pred" class="ml-algo-card p-3 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition-all cursor-pointer">
+                <div class="flex items-center justify-between mb-1">
+                  <strong class="text-xs font-bold text-slate-900">MOPSO + Prediction</strong>
+                  <span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-teal-100 text-teal-800 font-mono">Swarm+Pred</span>
+                </div>
+                <p class="text-[11px] text-slate-600 font-medium">Energy, Indoor, Occupancy &amp; Outdoor</p>
+                <span class="text-[10px] text-slate-500 mt-2 block font-mono">Savings: 25% – 32%</span>
+              </div>
+
+              <!-- Card 4: MOGA + Prediction -->
+              <div onclick="window.ExperimentService.setMlAlgorithm('moga_pred')" data-algo="moga_pred" class="ml-algo-card p-3 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition-all cursor-pointer">
+                <div class="flex items-center justify-between mb-1">
+                  <strong class="text-xs font-bold text-slate-900">MOGA + Prediction</strong>
+                  <span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-teal-100 text-teal-800 font-mono">GA+Pred</span>
+                </div>
+                <p class="text-[11px] text-slate-600 font-medium">Energy, Indoor, Occupancy &amp; Outdoor</p>
+                <span class="text-[10px] text-slate-500 mt-2 block font-mono">Savings: 24% – 31%</span>
+              </div>
+
+              <!-- Card 5: Deep RL -->
               <div onclick="window.ExperimentService.setMlAlgorithm('rl')" data-algo="rl" class="ml-algo-card p-3 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition-all cursor-pointer">
                 <div class="flex items-center justify-between mb-1">
                   <strong class="text-xs font-bold text-slate-900">Deep RL (PPO)</strong>
@@ -567,7 +590,7 @@
                 <span class="text-[10px] text-slate-500 mt-2 block font-mono">Savings: 24% – 31%</span>
               </div>
 
-              <!-- Card 4: LSTM-MPC -->
+              <!-- Card 6: LSTM-MPC -->
               <div onclick="window.ExperimentService.setMlAlgorithm('lstm_mpc')" data-algo="lstm_mpc" class="ml-algo-card p-3 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition-all cursor-pointer">
                 <div class="flex items-center justify-between mb-1">
                   <strong class="text-xs font-bold text-slate-900">LSTM-MPC</strong>
@@ -577,7 +600,7 @@
                 <span class="text-[10px] text-slate-500 mt-2 block font-mono">Savings: 18% – 25%</span>
               </div>
 
-              <!-- Card 5: Fuzzy Logic -->
+              <!-- Card 7: Fuzzy Logic -->
               <div onclick="window.ExperimentService.setMlAlgorithm('fuzzy')" data-algo="fuzzy" class="ml-algo-card p-3 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition-all cursor-pointer">
                 <div class="flex items-center justify-between mb-1">
                   <strong class="text-xs font-bold text-slate-900">Fuzzy Logic</strong>
@@ -832,8 +855,8 @@
 <script src="assets/js/services/export-service.js?v=17"></script>
 <script src="assets/js/components/layout.js?v=17"></script>
 <script src="assets/js/core/mqtt-client.js?v=24"></script>
-<script src="assets/js/core/optimization-engine.js?v=24"></script>
-<script src="assets/js/services/experiment-service.js?v=25"></script>
+<script src="assets/js/core/optimization-engine.js?v=25"></script>
+<script src="assets/js/services/experiment-service.js?v=26"></script>
 <script src="assets/js/pages/page-init.js"></script>
 
 <script>
